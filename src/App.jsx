@@ -177,6 +177,11 @@ import { CaloriesSheet } from './screens/CaloriesSheet';
 import { SpaceSwitcherSheet } from './screens/SpaceSwitcherSheet';
 import { CoachingSpace } from './screens/CoachingSpace';
 import { NutritionScreen } from './screens/NutritionScreen';
+import { makeCloudSync } from './lib/cloudSync';
+import { makeCoaching } from './lib/coaching';
+import { makeCoachChat } from './lib/coachChat';
+import { makeAuth } from './lib/auth';
+import { makeFriends } from './lib/friends';
 
 export function App() {
   let [isLoaded, setIsLoaded] = useState(false);
@@ -5843,377 +5848,152 @@ export function App() {
     });
     return supabaseRef.current;
   };
-  let buildBackup = async () => {
-    let o = {};
-    for (let u of body.entries) {
-      for (let c of u.photoKeys || []) {
-        let p = photoCache[c];
-        if (!p) {
-          try {
-            p = (await window.storage.get(c))?.value;
-          } catch {}
-        }
-        if (p) {
-          o[c] = p;
-        }
-      }
-    }
-    return {
-      programs: programs,
-      history: history,
-      body: body,
-      exNotes: exerciseNotes,
-      kcalLog: kcalLog,
-      reviews: reviews,
-      monthReviews: monthReviews,
-      exercises: exercises,
-      customMuscles: muscles,
-      customEquips: equipments,
-      coachLib: coachLibrary,
-      settings: settings,
-      photosData: o,
-      savedAt: new Date().toISOString(),
-    };
-  };
-  let readLocalData = async () => {
-    let o = async (P) => {
-      try {
-        let A = await window.storage.get(P);
-        if (A?.value != null) {
-          return JSON.parse(A.value);
-        } else {
-          return null;
-        }
-      } catch {
-        return null;
-      }
-    };
-    let u = await o('gymlog-history');
-    let c = await o('gymlog-programs');
-    let p = await o('gymlog-body');
-    let m = Array.isArray(u) && u.length >= (history?.length || 0) ? u : history || [];
-    let x = Array.isArray(c) && c.length >= (programs?.length || 0) ? c : programs || [];
-    let w =
-      p && (p.entries?.length || 0) >= (body?.entries?.length || 0)
-        ? p
-        : body || {
-            entries: [],
-          };
-    let N = Date.now() - 31536000000;
-    let _ = (m || [])
-      .filter((P) => (P.date || 0) >= N)
-      .map((P) => ({
-        id: P.id,
-        name: P.name,
-        date: P.date,
-        duration: P.duration,
-        ...(P.review
-          ? {
-              review: P.review,
-            }
-          : {}),
-        exercises: (P.exercises || []).map((A) => {
-          let R = {
-            name: A.name,
-            kind: A.kind || 'strength',
-          };
-          if (A.equip) {
-            R.equip = A.equip;
-            if (equipLabelFromId(A.equip)) {
-              R.equipL = equipLabelFromId(A.equip);
-            }
-          }
-          if (A.sessionNote) {
-            R.sessionNote = A.sessionNote;
-          }
-          R.sets = (A.sets || []).map((q) => {
-            let F = {};
-            if (q.weight != null && q.weight !== '') {
-              F.weight = q.weight;
-            }
-            if (q.reps != null && q.reps !== '') {
-              F.reps = q.reps;
-            }
-            if (q.rpe != null && q.rpe !== '') {
-              F.rpe = q.rpe;
-            }
-            if (q.min != null && q.min !== '') {
-              F.min = q.min;
-            }
-            if (q.sec != null && q.sec !== '') {
-              F.sec = q.sec;
-            }
-            if (q.speed != null && q.speed !== '') {
-              F.speed = q.speed;
-            }
-            if (q.incline != null && q.incline !== '') {
-              F.incline = q.incline;
-            }
-            if (q.durSec != null) {
-              F.durSec = q.durSec;
-            }
-            return F;
-          });
-          return R;
-        }),
-      }));
-    let v = (w?.entries || [])
-      .filter((P) => P.weight != null && P.weight !== '')
-      .map((P) => ({
-        date: P.date,
-        weight: P.weight,
-      }))
-      .sort((P, A) => P.date - A.date);
-    let k = (x || []).map((P) => ({
-      id: P.id,
-      name: P.name,
-      solo: !!P.solo,
-      routines: (P.routines || []).map((A) => ({
-        name: A.name,
-        exercises: (A.exercises || []).map((R) => ({
-          name: R.name,
-          sets: R.sets,
-          kind: R.kind || 'strength',
-          equip: R.equip || null,
-          muscle: R.muscle || null,
-          equipL: equipLabelFromId(R.equip),
-          muscleL: muscleLabelFromId(R.muscle),
-          cardioType: R.cardioType || null,
-          target: R.target || null,
-          items: R.items || null,
-        })),
-      })),
-    }));
-    return {
-      recentWorkouts: _,
-      weights: v,
-      programs: k,
-      updatedAt: new Date().toISOString(),
-    };
-  };
+  let {
+    buildBackup,
+    readLocalData,
+    dataHash,
+    pullCloudData,
+    pushCloudData,
+    backupNow,
+    restoreBackup,
+    loadLastBackupInfo,
+    restoreFromData,
+  } = makeCloudSync(() => ({
+    body,
+    coachLibrary,
+    connectSupabase,
+    equipments,
+    exerciseNotes,
+    exercises,
+    history,
+    kcalLog,
+    lastSyncedHashRef,
+    loadMyProfile,
+    monthReviews,
+    muscles,
+    myCoach,
+    myProfile,
+    photoCache,
+    programs,
+    pushCoachData,
+    pushMySharedData,
+    reviews,
+    setAuthBusy,
+    setAuthMessage,
+    setBody,
+    setCoachLibrary,
+    setEquipments,
+    setExerciseNotes,
+    setExercises,
+    setHistory,
+    setKcalLog,
+    setLastBackup,
+    setMonthReviews,
+    setMuscles,
+    setPhotoCache,
+    setPrograms,
+    setReviews,
+    setSettings,
+    setSyncReady,
+    setSyncStatus,
+    settings,
+    syncLoadedRef,
+    user,
+  }));
+
   let coachDataMonths = 6;
   let coachDataMaxWorkouts = 40;
-  let buildCoachPayload = async () => {
-    let o = async ($) => {
-      try {
-        let ee = await window.storage.get($);
-        if (ee?.value != null) {
-          return JSON.parse(ee.value);
-        } else {
-          return null;
-        }
-      } catch {
-        return null;
-      }
-    };
-    let u = await o('gymlog-history');
-    let c = await o('gymlog-body');
-    let p = await o('gymlog-programs');
-    let m = await o('gymlog-reviews');
-    let x = await o('gymlog-settings');
-    let w = Array.isArray(u) && u.length >= (history?.length || 0) ? u : history || [];
-    let N =
-      c && (c.entries?.length || 0) >= (body?.entries?.length || 0)
-        ? c
-        : body || {
-            entries: [],
-          };
-    let _ = Array.isArray(p) && p.length >= (programs?.length || 0) ? p : programs || [];
-    let v = Array.isArray(m) ? m : reviews || [];
-    let k = x || settings || {};
-    let P = Date.now() - 31536000000;
-    let A = (w || [])
-      .filter(($) => ($.date || 0) >= P)
-      .map(($) => ({
-        id: $.id,
-        name: $.name,
-        date: $.date,
-        duration: $.duration,
-        program: $.program || null,
-        routineId: $.routineId || null,
-        ...($.review
-          ? {
-              review: $.review,
-            }
-          : {}),
-        exercises: ($.exercises || []).map((ee) => ({
-          name: ee.name,
-          kind: ee.kind || 'strength',
-          equip: ee.equip || null,
-          equipL: equipLabelFromId(ee.equip || null),
-          ...(ee.sessionNote
-            ? {
-                sessionNote: ee.sessionNote,
-              }
-            : {}),
-          sets: (ee.sets || []).map((H) => {
-            let se = {};
-            ['weight', 'reps', 'rpe', 'min', 'sec', 'speed', 'incline', 'durSec'].forEach((Ce) => {
-              if (H[Ce] != null && H[Ce] !== '') {
-                se[Ce] = H[Ce];
-              }
-            });
-            return se;
-          }),
-        })),
-      }));
-    let R = (N.entries || []).slice().sort(($, ee) => ee.date - $.date);
-    let q = R.map(($) => ({
-      id: $.id,
-      date: $.date,
-      weight: $.weight ?? null,
-      ...($.weighins
-        ? {
-            weighins: $.weighins,
-          }
-        : {}),
-      ...(Object.keys($.vals || {}).length
-        ? {
-            vals: $.vals,
-          }
-        : {}),
-      ...($.nutrition
-        ? {
-            nutrition: $.nutrition,
-          }
-        : {}),
-      ...($.note
-        ? {
-            note: $.note,
-          }
-        : {}),
-      photoKeys: $.photoKeys || [],
+  let {
+    loadCoaching,
+    subscribeCoaching,
+    unsubscribeCoaching,
+    searchAthletes,
+    proposeCoaching,
+    acceptCoaching,
+    declineCoaching,
+    updateCoachManages,
+    updateCoachingCadence,
+    openAthlete,
+    pushCoachData,
+    buildCoachPayload,
+    sendProgramToAthlete,
+    removeProgramFromAthlete,
+    sendSettingsToAthlete,
+    enableAthleteModule,
+    sendDietPlan,
+    syncAthleteProgram,
+    subscribeAssignments,
+    unsubscribeAssignments,
+    applyCoachAssignments,
+  } = makeCoaching(() => ({
+    assignmentsChannelRef,
+    athletes,
+    athleteSearch,
+    body,
+    coachDataMaxWorkouts,
+    coachDataMonths,
+    coachingChannelRef,
+    connectSupabase,
+    equipments,
+    exercises,
+    history,
+    monthReviews,
+    muscles,
+    myCoach,
+    photoCache,
+    programs,
+    reviews,
+    sentCoachingOffers,
+    setAthleteData,
+    setAthleteDataLoading,
+    setAthleteDataUpdatedAt,
+    setAthletePeriod,
+    setAthletes,
+    setAthleteSearchResults,
+    setAthleteTab,
+    setCoachingBusy,
+    setCoachingMessage,
+    setCoachingOffers,
+    setCoachOfferSheet,
+    setDietPlanDraft,
+    setDietPlanSending,
+    setEquipments,
+    setExercises,
+    setExpandedAthleteWorkoutId,
+    setMuscles,
+    setMyCoach,
+    setPrograms,
+    setSelectedAthlete,
+    setSentCoachingOffers,
+    setSettings,
+    settings,
+    user,
+    zzAlimOn,
+    zzBk,
+    zzBlR,
+    zzKOn,
+    zzKPayload,
+    zzNotifR,
+  }));
+
+  let { loadChatMessages, sendChatMessage, subscribeChat, unsubscribeChat, loadUnreadCounts } =
+    makeCoachChat(() => ({
+      athletes,
+      chatChannelRef,
+      chatDraft,
+      connectSupabase,
+      myCoach,
+      setChatDraft,
+      setChatMessages,
+      setChatSending,
+      setCoachingMessage,
+      setUnreadAthleteMessages,
+      setUnreadCoachMessages,
+      user,
+      zzSetMore,
+      zzStick,
     }));
-    let F = {};
-    let re = 0;
-    let we = Date.now() - coachDataMonths * 30.5 * 86400000;
-    for (let $ of R) {
-      if (($.date || 0) < we) {
-        break;
-      }
-      for (let ee of $.photoKeys || []) {
-        if (re >= coachDataMaxWorkouts) {
-          break;
-        }
-        let H = photoCache[ee];
-        if (!H) {
-          try {
-            H = (await window.storage.get(ee))?.value || null;
-          } catch {}
-        }
-        if (H) {
-          F[ee] = H;
-          re++;
-        }
-      }
-      if (re >= coachDataMaxWorkouts) {
-        break;
-      }
-    }
-    let fe = k.goal || {
-      type: 'none',
-    };
-    let Z = [];
-    for (let $ = 0; $ < 12; $++) {
-      let ee = startOfWeek(Date.now() - $ * 7 * 86400000);
-      let H = (w || []).filter((se) => startOfWeek(se.date) === ee).length;
-      Z.push({
-        weekStart: ee,
-        done: H,
-      });
-    }
-    return {
-      workouts: A,
-      body: q,
-      photos: F,
-      reviews: v,
-      monthReviews: (await o('gymlog-month-reviews')) || monthReviews || [],
-      programs: (_ || []).map(($) => ({
-        id: $.id,
-        name: $.name,
-        solo: !!$.solo,
-        routines: ($.routines || []).map((ee) => ({
-          id: ee.id,
-          name: ee.name,
-          days: ee.days || [],
-          exercises: (ee.exercises || []).map((H) => ({
-            name: H.name,
-            sets: H.sets,
-            kind: H.kind || 'strength',
-            equip: H.equip || null,
-            muscle: H.muscle || null,
-            target: H.target || null,
-          })),
-        })),
-      })),
-      adherence: {
-        goal: fe,
-        weeks: Z,
-        followedProgramId: k.followedProgramId || null,
-      },
-      unit: k.unit || 'kg',
-      tdee: k.tdee || null,
-      dietPlan: k.dietPlan || null,
-      kcal: zzKPayload(),
-      modules: {
-        reviewsOn: !!k.reviewsOn,
-        bodyTracking: !!k.bodyTracking,
-        bodyMode: k.bodyMode || 'day',
-        showRpe: !!k.showRpe,
-        dietOn: !!k.dietOn,
-        alimOn: !!zzAlimOn,
-        kcalOn: !!zzKOn(),
-      },
-      updatedAt: new Date().toISOString(),
-    };
-  };
-  let pushCoachData = async (o) => {
-    if (!!o && !!myCoach) {
-      try {
-        let u = await connectSupabase();
-        let c = await buildCoachPayload();
-        await u.from('coach_data').upsert(
-          {
-            athlete_id: o,
-            payload: c,
-            updated_at: new Date().toISOString(),
-          },
-          {
-            onConflict: 'athlete_id',
-          },
-        );
-      } catch {}
-    }
-  };
-  let loadChatMessages = async (o, u) => {
-    try {
-      let c = await connectSupabase();
-      let { data } = await c
-        .from('coach_messages')
-        .select('*')
-        .eq('coach_id', o)
-        .eq('athlete_id', u)
-        .order('created_at', {
-          ascending: false,
-        })
-        .limit(30);
-      zzStick.current = true;
-      setChatMessages((data || []).slice().reverse());
-      zzSetMore((data || []).length === 30);
-      let m = user?.id;
-      let x = (data || []).filter((w) => w.sender !== m && !w.read_at).map((w) => w.id);
-      if (x.length) {
-        await c
-          .from('coach_messages')
-          .update({
-            read_at: new Date().toISOString(),
-          })
-          .in('id', x);
-      }
-    } catch {
-      setChatMessages([]);
-    }
-  };
+
   let zzOld = async (o, u) => {
     if (zzOlder || !zzMore) {
       return;
@@ -6288,1564 +6068,133 @@ export function App() {
       zzSetUp(false);
     }
   };
-  let sendChatMessage = async (o, u) => {
-    let c = chatDraft.trim();
-    if (!!c && !!user) {
-      setChatSending(true);
-      try {
-        let p = await connectSupabase();
-        let { error } = await p.from('coach_messages').insert({
-          coach_id: o,
-          athlete_id: u,
-          sender: user.id,
-          text: c,
-        });
-        if (error) {
-          throw error;
-        }
-        setChatDraft('');
-        await loadChatMessages(o, u);
-      } catch (p) {
-        setCoachingMessage({
-          ok: false,
-          text: 'Message non envoyé : ' + (p?.message || 'réessaie.'),
-        });
-      }
-      setChatSending(false);
-    }
-  };
-  let subscribeChat = async (o, u) => {
-    try {
-      let c = await connectSupabase();
-      if (chatChannelRef.current) {
-        try {
-          c.removeChannel(chatChannelRef.current);
-        } catch {}
-        chatChannelRef.current = null;
-      }
-      let p = c
-        .channel(`msg-${o}-${u}`)
-        .on(
-          'postgres_changes',
-          {
-            event: 'INSERT',
-            schema: 'public',
-            table: 'coach_messages',
-            filter: `athlete_id=eq.${u}`,
-          },
-          () => loadChatMessages(o, u),
-        )
-        .subscribe();
-      chatChannelRef.current = p;
-    } catch {}
-  };
-  let unsubscribeChat = async () => {
-    if (chatChannelRef.current) {
-      try {
-        (await connectSupabase()).removeChannel(chatChannelRef.current);
-      } catch {}
-      chatChannelRef.current = null;
-    }
-  };
-  let loadUnreadCounts = async () => {
-    if (!user) {
-      setUnreadCoachMessages(0);
-      setUnreadAthleteMessages({});
-      return;
-    }
-    try {
-      let o = await connectSupabase();
-      if (myCoach) {
-        let { data } = await o
-          .from('coach_messages')
-          .select('id')
-          .eq('coach_id', myCoach.id)
-          .eq('athlete_id', user.id)
-          .neq('sender', user.id)
-          .is('read_at', null);
-        setUnreadCoachMessages((data || []).length);
-      } else {
-        setUnreadCoachMessages(0);
-      }
-      if (athletes.length) {
-        let { data } = await o
-          .from('coach_messages')
-          .select('athlete_id')
-          .eq('coach_id', user.id)
-          .neq('sender', user.id)
-          .is('read_at', null);
-        let c = {};
-        (data || []).forEach((p) => {
-          c[p.athlete_id] = (c[p.athlete_id] || 0) + 1;
-        });
-        setUnreadAthleteMessages(c);
-      } else {
-        setUnreadAthleteMessages({});
-      }
-    } catch {}
-  };
-  let sendProgramToAthlete = async (o, u) => {
-    if (user) {
-      setDietPlanSending(true);
-      setCoachingMessage(null);
-      try {
-        let c = await connectSupabase();
-        let p = {
-          name: u.name,
-          routines: (u.routines || []).map((x) => ({
-            name: x.name,
-            days: x.days || [],
-            exercises: (x.exercises || []).map((w) => ({
-              name: w.name,
-              sets: w.sets,
-              kind: w.kind || 'strength',
-              equip: w.equip || null,
-              muscle: w.muscle || null,
-              cardioType: w.cardioType || null,
-              target: w.target || null,
-              rest: w.rest ?? null,
-              tempo: w.tempo || null,
-              items: w.items || null,
-            })),
-          })),
-        };
-        let { error } = await c.from('coach_assignments').insert({
-          coach_id: user.id,
-          athlete_id: o,
-          action: 'add',
-          program: p,
-        });
-        if (error) {
-          throw error;
-        }
-        setCoachingMessage({
-          ok: true,
-          text: `\xAB ${u.name} \xBB envoy\xE9. Il l'aura \xE0 sa prochaine ouverture.`,
-        });
-      } catch (c) {
-        setCoachingMessage({
-          ok: false,
-          text: 'Envoi impossible : ' + (c?.message || 'réessaie.'),
-        });
-      }
-      setDietPlanSending(false);
-    }
-  };
-  let removeProgramFromAthlete = async (o, u, c) => {
-    if (user) {
-      setDietPlanSending(true);
-      setCoachingMessage(null);
-      try {
-        let p = await connectSupabase();
-        let { error } = await p.from('coach_assignments').insert({
-          coach_id: user.id,
-          athlete_id: o,
-          action: 'remove',
-          program_ref: u || c,
-        });
-        if (error) {
-          throw error;
-        }
-        setCoachingMessage({
-          ok: true,
-          text: `Retrait de \xAB ${c} \xBB demand\xE9.`,
-        });
-      } catch (p) {
-        setCoachingMessage({
-          ok: false,
-          text: 'Retrait impossible : ' + (p?.message || 'réessaie.'),
-        });
-      }
-      setDietPlanSending(false);
-    }
-  };
-  let syncAthleteProgram = async (o) => {
-    if (!!user && !!o?.forAthlete) {
-      try {
-        let u = await connectSupabase();
-        let c = {};
-        (o.routines || []).forEach((m) =>
-          (m.exercises || []).forEach((x) => {
-            let zzAll = [...exercises, ...zzBk(o.forAthlete).ex];
-            let w =
-              (x.exId && zzAll.find((N) => N.id === x.exId)) ||
-              zzAll.find(
-                (N) =>
-                  norm(N.name) === norm(x.name) &&
-                  (!x.equip ||
-                    (N.kind || 'strength') !== 'strength' ||
-                    (N.equip || 'autre') === x.equip),
-              ) ||
-              zzAll.find((N) => norm(N.name) === norm(x.name));
-            c[norm(x.name) + '|' + (x.equip ?? w?.equip ?? '')] = {
-              name: x.name,
-              kind: x.kind || w?.kind || 'strength',
-              muscle: x.muscle ?? w?.muscle ?? null,
-              equip: x.equip ?? w?.equip ?? null,
-              muscleL: muscleLabelFromId(x.muscle ?? w?.muscle ?? null),
-              equipL: equipLabelFromId(x.equip ?? w?.equip ?? null),
-              cardioType: x.cardioType ?? w?.cardioType ?? null,
-            };
-          }),
-        );
-        let p = {
-          name: o.name,
-          routines: (o.routines || []).map((m) => ({
-            name: m.name,
-            days: m.days || [],
-            exercises: (m.exercises || []).map((x) => ({
-              name: x.name,
-              sets: x.sets,
-              kind: x.kind || 'strength',
-              equip: x.equip || null,
-              muscle: x.muscle || null,
-              equipL: equipLabelFromId(x.equip || null),
-              muscleL: muscleLabelFromId(x.muscle || null),
-              cardioType: x.cardioType || null,
-              target: x.target || null,
-              rest: x.rest ?? null,
-              tempo: x.tempo || null,
-              items: x.items || null,
-            })),
-          })),
-          exDefs: c,
-        };
-        await u.from('coach_assignments').insert({
-          coach_id: user.id,
-          athlete_id: o.forAthlete,
-          action: 'upsert',
-          program: p,
-          program_ref: o.id,
-        });
-      } catch {}
-    }
-  };
-  let sendSettingsToAthlete = async (o, u, c) => {
-    if (user) {
-      setDietPlanSending(true);
-      setCoachingMessage(null);
-      try {
-        let p = await connectSupabase();
-        let { error } = await p.from('coach_assignments').insert({
-          coach_id: user.id,
-          athlete_id: o,
-          action: 'settings',
-          program: u,
-        });
-        if (error) {
-          throw error;
-        }
-        setCoachingMessage({
-          ok: true,
-          text: `${c} \u2014 appliqu\xE9 \xE0 sa prochaine ouverture.`,
-        });
-        setAthleteData(
-          (x) =>
-            x && {
-              ...x,
-              modules: {
-                ...(x.modules || {}),
-                ...u,
-              },
-            },
-        );
-      } catch (p) {
-        setCoachingMessage({
-          ok: false,
-          text: 'Impossible : ' + (p?.message || 'réessaie.'),
-        });
-      }
-      setDietPlanSending(false);
-    }
-  };
-  let enableAthleteModule = (o, u) =>
-    sendSettingsToAthlete(
-      o,
-      {
-        [u]: true,
-      },
-      u === 'reviewsOn' ? 'Bilans activés' : 'Suivi du corps activé',
-    );
-  let subscribeAssignments = async (o) => {
-    try {
-      let u = await connectSupabase();
-      if (assignmentsChannelRef.current) {
-        try {
-          u.removeChannel(assignmentsChannelRef.current);
-        } catch {}
-        assignmentsChannelRef.current = null;
-      }
-      let c = u
-        .channel('assign-rt')
-        .on(
-          'postgres_changes',
-          {
-            event: 'INSERT',
-            schema: 'public',
-            table: 'coach_assignments',
-            filter: `athlete_id=eq.${o}`,
-          },
-          (zp) => {
-            applyCoachAssignments(o);
-            if (zzNotifR.current) {
-              zzNotifR.current('assign', zp);
-            }
-          },
-        )
-        .subscribe();
-      assignmentsChannelRef.current = c;
-    } catch {}
-  };
-  let unsubscribeAssignments = async () => {
-    if (assignmentsChannelRef.current) {
-      try {
-        (await connectSupabase()).removeChannel(assignmentsChannelRef.current);
-      } catch {}
-      assignmentsChannelRef.current = null;
-    }
-  };
-  let sendDietPlan = async (o, u) => {
-    if (user) {
-      setDietPlanSending(true);
-      setCoachingMessage(null);
-      try {
-        let c = await connectSupabase();
-        let { error } = await c.from('coach_assignments').insert({
-          coach_id: user.id,
-          athlete_id: o,
-          action: 'diet',
-          program: u,
-        });
-        if (error) {
-          throw error;
-        }
-        setCoachingMessage({
-          ok: true,
-          text: 'Plan alimentaire envoyé.',
-        });
-        setAthleteData(
-          (m) =>
-            m && {
-              ...m,
-              tdee: u.tdee,
-              dietPlan: {
-                ...(u.plan || {}),
-                enabled: true,
-              },
-            },
-        );
-      } catch (c) {
-        setCoachingMessage({
-          ok: false,
-          text: 'Envoi impossible : ' + (c?.message || 'réessaie.'),
-        });
-      }
-      setDietPlanSending(false);
-    }
-  };
-  let applyCoachAssignments = async (o) => {
-    if (o && syncBusy) {
-      setSyncAgain(o);
-      return;
-    }
-    if (o) {
-      setSyncBusy(true);
-      try {
-        let u = await connectSupabase();
-        let { data } = await u
-          .from('coach_assignments')
-          .select('id, action, program, program_ref, coach_id, created_at')
-          .eq('athlete_id', o)
-          .is('applied_at', null)
-          .order('created_at', {
-            ascending: true,
-          });
-        if (!data || !data.length) {
-          return;
-        }
-        let p = [];
-        for (let m of data) {
-          if (m.action === 'diet' && m.program) {
-            let { tdee, plan } = m.program;
-            setSettings((N) => ({
-              ...N,
-              ...(tdee
-                ? {
-                    tdee: {
-                      ...(N.tdee || {}),
-                      ...tdee,
-                    },
-                  }
-                : {}),
-              dietPlan: {
-                ...(plan || {}),
-                enabled: true,
-                byCoach: m.coach_id,
-                updatedAt: Date.now(),
-              },
-            }));
-          } else if (m.action === 'settings' && m.program) {
-            let x = {};
-            if (typeof m.program.dietOn === 'boolean') {
-              x.dietOn = m.program.dietOn;
-            }
-            if (m.program.dietOn === false) {
-              setSettings((N) => ({
-                ...N,
-                tdee: null,
-                dietPlan: null,
-              }));
-            }
-            if (typeof m.program.reviewsOn == 'boolean') {
-              x.reviewsOn = m.program.reviewsOn;
-            }
-            if (typeof m.program.bodyTracking == 'boolean') {
-              x.bodyTracking = m.program.bodyTracking;
-            }
-            if (typeof m.program.showRpe == 'boolean') {
-              x.showRpe = m.program.showRpe;
-            }
-            if (typeof m.program.alimOn == 'boolean') {
-              x.alimOn = m.program.alimOn;
-            }
-            if (typeof m.program.kcalOn == 'boolean') {
-              x.kcalOn = m.program.kcalOn;
-            }
-            if (m.program.bodyMode === 'day' || m.program.bodyMode === 'week') {
-              x.bodyMode = m.program.bodyMode;
-            }
-            if (Object.keys(x).length) {
-              setSettings((w) => ({
-                ...w,
-                ...x,
-              }));
-            }
-          } else if (m.action === 'upsert' && m.program) {
-            let x = m.program.exDefs || {};
-            let zzNE = [];
-            let zzNM = [];
-            let zzCE = {};
-            let zzCM = {};
-            let zzR = (P) => remapExercise(P, equipments, muscles, zzNE, zzNM, zzCE, zzCM);
-            let zzD = Object.values(x).map((P) => zzR(P));
-            setExercises((N) => {
-              let zzSK = (k) =>
-                norm(k.name) +
-                '|' +
-                ((k.kind || 'strength') === 'strength' ? k.equip || 'autre' : '~');
-              let _ = new Set(N.map(zzSK));
-              let v = zzD
-                .filter(
-                  (k) =>
-                    k.name &&
-                    !_.has(zzSK(k)) &&
-                    !N.some(
-                      (y) =>
-                        norm(y.name) === norm(k.name) &&
-                        ((y.kind || 'strength') !== 'strength' ||
-                          (k.kind || 'strength') !== 'strength'),
-                    ),
-                )
-                .map((k) => ({
-                  id: uid(),
-                  name: k.name,
-                  kind: k.kind || 'strength',
-                  muscle: k.muscle || null,
-                  equip: k.equip || null,
-                  cardioType: k.cardioType || null,
-                  fromCoach: true,
-                }));
-              if (v.length) {
-                return [...N, ...v];
-              } else {
-                return N;
-              }
-            });
-            let w = {
-              name: m.program.name || 'Programme du coach',
-              fromCoach: m.coach_id,
-              coachProgId: m.program_ref,
-              coachUpdatedAt: Date.now(),
-              routines: (m.program.routines || []).map((N) => ({
-                id: uid(),
-                name: N.name,
-                days: N.days || [],
-                exercises: (N.exercises || []).map((_) => zzR(_)),
-              })),
-            };
-            if (zzNE.length) {
-              setEquipments((P) => [...P, ...zzNE]);
-            }
-            if (zzNM.length) {
-              setMuscles((P) => [...P, ...zzNM]);
-            }
-            setPrograms((N) => {
-              let _ = N.findIndex((k) => k.coachProgId && k.coachProgId === m.program_ref);
-              if (_ === -1) {
-                return [
-                  ...N,
-                  {
-                    id: uid(),
-                    ...w,
-                  },
-                ];
-              }
-              let v = [...N];
-              v[_] = {
-                ...v[_],
-                ...w,
-              };
-              return v;
-            });
-          } else if (m.action === 'add' && m.program) {
-            let zzNE = [];
-            let zzNM = [];
-            let zzCE = {};
-            let zzCM = {};
-            let x = {
-              id: uid(),
-              name: m.program.name || 'Programme reçu',
-              receivedAt: Date.now(),
-              routines: (m.program.routines || []).map((w) => ({
-                id: uid(),
-                name: w.name,
-                days: w.days || [],
-                exercises: (w.exercises || []).map((N) =>
-                  remapExercise(N, equipments, muscles, zzNE, zzNM, zzCE, zzCM),
-                ),
-              })),
-            };
-            if (zzNE.length) {
-              setEquipments((w) => [...w, ...zzNE]);
-            }
-            if (zzNM.length) {
-              setMuscles((w) => [...w, ...zzNM]);
-            }
-            setPrograms((w) => [...w, x]);
-          } else if (m.action === 'remove' && m.program_ref) {
-            setPrograms((x) =>
-              x.filter(
-                (w) =>
-                  !w.fromCoach ||
-                  (w.coachProgId !== m.program_ref &&
-                    w.id !== m.program_ref &&
-                    w.name !== m.program_ref),
-              ),
-            );
-          }
-          p.push(m.id);
-        }
-        if (p.length) {
-          await u
-            .from('coach_assignments')
-            .update({
-              applied_at: new Date().toISOString(),
-            })
-            .in('id', p);
-        }
-      } catch {
-      } finally {
-        setSyncBusy(false);
-        if (syncAgain) {
-          let a = syncAgain;
-          setSyncAgain(null);
-          applyCoachAssignments(a);
-        }
-      }
-    }
-  };
-  let openAthlete = async (o) => {
-    setDietPlanDraft(null);
-    setSelectedAthlete(o);
-    setAthleteData(null);
-    setAthleteDataLoading(true);
-    setAthleteTab('workouts');
-    setAthletePeriod('all');
-    setExpandedAthleteWorkoutId(null);
-    try {
-      let u = await connectSupabase();
-      let { data } = await u
-        .from('coach_data')
-        .select('payload, updated_at')
-        .eq('athlete_id', o.id)
-        .maybeSingle();
-      setAthleteData(data?.payload || {});
-      setAthleteDataUpdatedAt(data?.updated_at || null);
-    } catch {
-      setAthleteData({});
-    }
-    setAthleteDataLoading(false);
-  };
-  let pushSharedData = async (o, u) => {
-    try {
-      let c = await connectSupabase();
-      let p = await readLocalData();
-      let { error } = await c.from('shared_data').upsert(
-        {
-          user_id: o,
-          username: u?.username || null,
-          avatar: u?.avatar || null,
-          payload: p,
-          updated_at: new Date().toISOString(),
-        },
-        {
-          onConflict: 'user_id',
-        },
-      );
-      if (error) {
-        return {
-          ok: false,
-          error: error.message,
-          count: p.recentWorkouts.length,
-        };
-      } else {
-        return {
-          ok: true,
-          count: p.recentWorkouts.length,
-          progs: p.programs.length,
-        };
-      }
-    } catch (c) {
-      return {
-        ok: false,
-        error: c?.message || 'inconnu',
-      };
-    }
-  };
-  let pushMySharedData = async (o) => pushSharedData(o, myProfile);
-  let restoreFromData = async (o) => {
-    if (!o || typeof o != 'object') {
-      return false;
-    }
-    if (Array.isArray(o.programs)) {
-      setPrograms(o.programs);
-    }
-    if (Array.isArray(o.history)) {
-      setHistory(o.history);
-    }
-    if (o.exNotes && typeof o.exNotes == 'object') {
-      setExerciseNotes(o.exNotes);
-    }
-    if (o.kcalLog && typeof o.kcalLog == 'object' && !Array.isArray(o.kcalLog)) {
-      setKcalLog(o.kcalLog);
-    }
-    if (Array.isArray(o.reviews)) {
-      setReviews(o.reviews);
-    }
-    if (Array.isArray(o.monthReviews)) {
-      setMonthReviews(o.monthReviews);
-    }
-    if (Array.isArray(o.exercises)) {
-      setExercises(o.exercises);
-    }
-    if (Array.isArray(o.customMuscles)) {
-      setMuscles(o.customMuscles);
-    }
-    if (Array.isArray(o.customEquips)) {
-      setEquipments(o.customEquips);
-    }
-    if (o.coachLib && typeof o.coachLib == 'object') {
-      setCoachLibrary(o.coachLib);
-    }
-    if (o.settings && typeof o.settings == 'object') {
-      setSettings((u) => ({
-        ...DEFAULT_SETTINGS,
-        ...o.settings,
-      }));
-    }
-    if (o.body && typeof o.body == 'object') {
-      setBody(normalizeBodyData(o.body));
-    }
-    if (o.photosData && typeof o.photosData == 'object') {
-      for (let [u, c] of Object.entries(o.photosData)) {
-        if (typeof c == 'string' && u.startsWith('gymlog-photo-')) {
-          try {
-            await window.storage.set(u, c);
-          } catch {}
-        }
-      }
-      setPhotoCache((u) => ({
-        ...u,
-        ...o.photosData,
-      }));
-    }
-    return true;
-  };
-  let initAuth = async () => {
-    try {
-      let o = await connectSupabase();
-      let u = typeof location !== 'undefined' && location.hash ? location.hash : '';
-      let c = typeof location !== 'undefined' && location.search ? location.search : '';
-      let p = u + c;
-      let m = p.includes('type=recovery');
-      if (m) {
-        setOnboardingStep((v) => (v != null ? 1 : v));
-      }
-      let x = p.includes('error=') || p.includes('error_code=');
-      let w = p.includes('access_token') || p.includes('code=');
-      o.auth.onAuthStateChange((v, k) => {
-        if (v === 'PASSWORD_RECOVERY') {
-          setPasswordRecovery(true);
-          setTab('settings');
-          if (k?.user) {
-            setUser({
-              id: k.user.id,
-              email: k.user.email,
-            });
-          }
-        }
-      });
-      if (x) {
-        try {
-          window.history.replaceState(null, '', location.pathname);
-        } catch {}
-        setTab('settings');
-        setAuthMessage({
-          ok: false,
-          text: 'Lien expiré ou invalide. Refais une demande de réinitialisation.',
-        });
-        return;
-      }
-      await new Promise((v) => setTimeout(v, 350));
-      let { data } = await o.auth.getSession();
-      let _ = data?.session?.user;
-      if (m) {
-        try {
-          window.history.replaceState(null, '', location.pathname);
-        } catch {}
-        setPasswordRecovery(true);
-        setTab('settings');
-        if (_) {
-          setUser({
-            id: _.id,
-            email: _.email,
-          });
-        }
-        return;
-      }
-      if (_) {
-        if (w) {
-          try {
-            window.history.replaceState(null, '', location.pathname);
-          } catch {}
-        }
-        setUser({
-          id: _.id,
-          email: _.email,
-        });
-        pullCloudData(_.id);
-      }
-    } catch {}
-  };
-  let saveNewPassword = async () => {
-    if (newPassword.length < 6) {
-      setAuthMessage({
-        ok: false,
-        text: 'Mot de passe : 6 caractères minimum.',
-      });
-      return;
-    }
-    setAuthBusy(true);
-    setAuthMessage(null);
-    try {
-      let o = await connectSupabase();
-      let { error } = await o.auth.updateUser({
-        password: newPassword,
-      });
-      if (error) {
-        throw error;
-      }
-      setNewPassword('');
-      setPasswordRecovery(false);
-      setAuthMessage({
-        ok: true,
-        text: 'Mot de passe modifié. Tu es connecté.',
-      });
-      let { data } = await o.auth.getSession();
-      if (data?.session?.user) {
-        setUser({
-          id: data.session.user.id,
-          email: data.session.user.email,
-        });
-        pullCloudData(data.session.user.id);
-      }
-    } catch (o) {
-      setAuthMessage({
-        ok: false,
-        text: isSamePasswordError(o),
-      });
-    }
-    setAuthBusy(false);
-  };
-  let loadLastBackupInfo = async (o, u) => {
-    try {
-      let { data } = await o.from('backups').select('updated_at').eq('user_id', u).maybeSingle();
-      if (data) {
-        setLastBackup({
-          updated_at: data.updated_at,
-        });
-      }
-    } catch {}
-  };
-  let signUpWithEmail = async () => {
-    let o = authEmail.trim();
-    let u = authPassword;
-    if (!o || !u) {
-      setAuthMessage({
-        ok: false,
-        text: 'Renseigne un email et un mot de passe.',
-      });
-      return;
-    }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o)) {
-      setAuthMessage({
-        ok: false,
-        text: 'Adresse email invalide.',
-      });
-      return;
-    }
-    if (u.length < 6) {
-      setAuthMessage({
-        ok: false,
-        text: 'Mot de passe : 6 caractères minimum.',
-      });
-      return;
-    }
-    setAuthBusy(true);
-    setAuthMessage(null);
-    try {
-      let c = await connectSupabase();
-      let { data, error } = await c.auth.signUp({
-        email: o,
-        password: u,
-        options: {
-          emailRedirectTo: APP_URL,
-        },
-      });
-      if (error) {
-        throw error;
-      }
-      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-        setAuthMessage({
-          ok: false,
-          text: 'Cet email a déjà un compte. Connecte-toi, ou utilise « Mot de passe oublié ».',
-        });
-        setAuthBusy(false);
-        return;
-      }
-      if (data.session && data.user) {
-        setUser({
-          id: data.user.id,
-          email: data.user.email,
-        });
-        setAuthPassword('');
-        syncLoadedRef.current = true;
-        lastSyncedHashRef.current = '';
-        setSyncReady(true);
-        setSyncStatus('syncing');
-        pushCloudData();
-        setAuthMessage({
-          ok: true,
-          text: 'Compte créé. Tes données se synchronisent automatiquement.',
-        });
-      } else {
-        setAuthPassword('');
-        setAuthMessage({
-          ok: true,
-          text: `Compte cr\xE9\xE9. Un email de confirmation a \xE9t\xE9 envoy\xE9 \xE0 ${o}. Clique le lien, puis connecte-toi ici.`,
-        });
-      }
-    } catch (c) {
-      setAuthMessage({
-        ok: false,
-        text: isSamePasswordError(c),
-      });
-    }
-    setAuthBusy(false);
-  };
-  let signIn = async () => {
-    let o = authEmail.trim();
-    let u = authPassword;
-    if (!o || !u) {
-      setAuthMessage({
-        ok: false,
-        text: 'Renseigne un email et un mot de passe.',
-      });
-      return;
-    }
-    setAuthBusy(true);
-    setAuthMessage(null);
-    try {
-      let c = await connectSupabase();
-      let { data, error } = await c.auth.signInWithPassword({
-        email: o,
-        password: u,
-      });
-      if (error) {
-        throw error;
-      }
-      setUser({
-        id: data.user.id,
-        email: data.user.email,
-      });
-      setAuthPassword('');
-      pullCloudData(data.user.id);
-      setAuthMessage({
-        ok: true,
-        text: 'Connecté.',
-      });
-    } catch (c) {
-      setAuthMessage({
-        ok: false,
-        text: isSamePasswordError(c),
-      });
-    }
-    setAuthBusy(false);
-  };
-  let sendPasswordReset = async () => {
-    let o = authEmail.trim();
-    if (!o) {
-      setAuthMessage({
-        ok: false,
-        text: "Saisis ton email d'abord, puis retape « Mot de passe oublié ».",
-      });
-      return;
-    }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o)) {
-      setAuthMessage({
-        ok: false,
-        text: 'Adresse email invalide.',
-      });
-      return;
-    }
-    setAuthBusy(true);
-    setAuthMessage(null);
-    try {
-      let u = await connectSupabase();
-      let { error } = await u.auth.resetPasswordForEmail(o, {
-        redirectTo: APP_URL,
-      });
-      if (error) {
-        throw error;
-      }
-      setAuthMessage({
-        ok: true,
-        text: `Si un compte existe pour ${o}, un email de r\xE9initialisation vient d'\xEAtre envoy\xE9.`,
-      });
-    } catch (u) {
-      setAuthMessage({
-        ok: false,
-        text: isSamePasswordError(u),
-      });
-    }
-    setAuthBusy(false);
-  };
-  let resendConfirmation = async () => {
-    let o = authEmail.trim();
-    if (!o) {
-      setAuthMessage({
-        ok: false,
-        text: "Saisis ton email d'abord.",
-      });
-      return;
-    }
-    setAuthBusy(true);
-    setAuthMessage(null);
-    try {
-      let u = await connectSupabase();
-      let { error } = await u.auth.resend({
-        type: 'signup',
-        email: o,
-        options: {
-          emailRedirectTo: APP_URL,
-        },
-      });
-      if (error) {
-        throw error;
-      }
-      setAuthMessage({
-        ok: true,
-        text: `Nouvel email de confirmation envoy\xE9 \xE0 ${o}.`,
-      });
-    } catch (u) {
-      setAuthMessage({
-        ok: false,
-        text: isSamePasswordError(u),
-      });
-    }
-    setAuthBusy(false);
-  };
-  let signOutUser = async () => {
-    try {
-      await (await connectSupabase()).auth.signOut();
-    } catch {}
-    setUser(null);
-    setLastBackup(null);
-    setAuthMessage(null);
-    setSyncReady(false);
-    setSyncStatus('idle');
-    syncLoadedRef.current = false;
-    window.storage.delete('gymlog-synced-at').catch(() => {});
-    window.storage.delete('gymlog-sync-fp').catch(() => {});
-    setMyProfile(null);
-    setFriendsList([]);
-    setIncomingRequests([]);
-    setOutgoingRequests([]);
-    setFriendSearchResults([]);
-    setFriendsView('list');
-    setAthletes([]);
-    setMyCoach(null);
-    setCoachingOffers([]);
-    setSentCoachingOffers([]);
-    setAthleteSearchResults([]);
-    setChatMessages([]);
-    setUnreadCoachMessages(0);
-    setSelectedAthlete(null);
-    setAthleteData(null);
-    setSpace('carnet');
-    setTab('workout');
-    setFriendActivity([]);
-    unsubscribeFriendships();
-    unsubscribeCoaching();
-    unsubscribeChat();
-    unsubscribeAssignments();
-  };
-  let resetLocalData = async () => {
-    await signOutUser();
-    try {
-      let { keys } = await window.storage.list('gymlog-');
-      let u = new Set(['gymlog-onboarded']);
-      for (let c of keys || []) {
-        if (!u.has(c)) {
-          try {
-            await window.storage.delete(c);
-          } catch {}
-        }
-      }
-    } catch {}
-    setPrograms([]);
-    setHistory([]);
-    setActiveSession(null);
-    setBody({
-      entries: [],
-    });
-    setReviews([]);
-    setMonthReviews([]);
-    setExerciseNotes({});
-    setSeen({});
-    setKcalLog({});
-    setExercises(buildStarterExercises());
-    setMuscles([]);
-    setEquipments([]);
-    setCoachLibrary({});
-    setSettings((o) => ({
-      ...DEFAULT_SETTINGS,
-      theme: o.theme,
-      accent: o.accent,
-      customColor: o.customColor,
-      unit: o.unit,
-      logoBg: o.logoBg,
-      logoFg: o.logoFg,
-    }));
-    setSignOutConfirmOpen(false);
-  };
-  let backupNow = async () => {
-    if (user) {
-      setAuthBusy(true);
-      setAuthMessage(null);
-      try {
-        let o = await connectSupabase();
-        let { data } = await o.auth.getSession();
-        let c = data?.session?.user?.id;
-        if (!c) {
-          setAuthMessage({
-            ok: false,
-            text: 'Session expirée. Reconnecte-toi (Déconnexion puis Se connecter).',
-          });
-          setAuthBusy(false);
-          return;
-        }
-        let p = await buildBackup();
-        let { error } = await o.from('backups').upsert(
-          {
-            user_id: c,
-            data: p,
-            updated_at: new Date().toISOString(),
-          },
-          {
-            onConflict: 'user_id',
-          },
-        );
-        if (error) {
-          throw error;
-        }
-        setLastBackup({
-          updated_at: new Date().toISOString(),
-        });
-        setAuthMessage({
-          ok: true,
-          text: 'Sauvegarde envoyée dans le cloud.',
-        });
-      } catch (o) {
-        setAuthMessage({
-          ok: false,
-          text: 'Échec de la sauvegarde : ' + (o?.message || 'réessaie.'),
-        });
-      }
-      setAuthBusy(false);
-    }
-  };
-  let restoreBackup = async () => {
-    if (user) {
-      setAuthBusy(true);
-      setAuthMessage(null);
-      try {
-        let o = await connectSupabase();
-        let { data, error } = await o
-          .from('backups')
-          .select('data, updated_at')
-          .eq('user_id', user.id)
-          .maybeSingle();
-        if (error) {
-          throw error;
-        }
-        if (!data || !data.data) {
-          setAuthMessage({
-            ok: false,
-            text: 'Aucune sauvegarde trouvée dans le cloud.',
-          });
-          setAuthBusy(false);
-          return;
-        }
-        await restoreFromData(data.data);
-        setLastBackup({
-          updated_at: data.updated_at,
-        });
-        setAuthMessage({
-          ok: true,
-          text: 'Données restaurées depuis le cloud.',
-        });
-      } catch (o) {
-        setAuthMessage({
-          ok: false,
-          text: 'Échec de la restauration : ' + (o?.message || 'réessaie.'),
-        });
-      }
-      setAuthBusy(false);
-    }
-  };
-  let dataHash = () => {
-    try {
-      return hashString(
-        JSON.stringify([
-          programs,
-          history,
-          settings,
-          body,
-          exerciseNotes,
-          reviews,
-          monthReviews,
-          exercises,
-          muscles,
-          equipments,
-          coachLibrary,
-          kcalLog,
-        ]),
-      );
-    } catch {
-      return String(Date.now());
-    }
-  };
-  let pullCloudData = async (o) => {
-    let zzPulled = false;
-    try {
-      setSyncStatus('syncing');
-      let u = await connectSupabase();
-      let { data, error } = await u
-        .from('backups')
-        .select('data, updated_at')
-        .eq('user_id', o)
-        .maybeSingle();
-      if (error) {
-        throw error;
-      }
-      let m = await loadStored('gymlog-synced-at', null);
-      if (data && data.data) {
-        let x = data.updated_at;
-        if (!m || new Date(x) > new Date(m)) {
-          await restoreFromData(data.data);
-          await window.storage.set('gymlog-synced-at', JSON.stringify(x)).catch(() => {});
-          setLastBackup({
-            updated_at: x,
-          });
-          zzPulled = true;
-        }
-      }
-      let zzFp = zzPulled ? null : await loadStored('gymlog-sync-fp', null);
-      syncLoadedRef.current = true;
-      lastSyncedHashRef.current = zzFp;
-      setSyncReady(true);
-      setSyncStatus('synced');
-      loadMyProfile(o);
-    } catch {
-      let zzFp = await loadStored('gymlog-sync-fp', null);
-      syncLoadedRef.current = true;
-      lastSyncedHashRef.current = zzFp ?? dataHash();
-      setSyncReady(true);
-      setSyncStatus('offline');
-    }
-  };
-  let pushCloudData = async () => {
-    if (user) {
-      try {
-        setSyncStatus('syncing');
-        let zfp = dataHash();
-        let o = await connectSupabase();
-        let { data } = await o.auth.getSession();
-        let c = data?.session?.user?.id;
-        if (!c) {
-          lastSyncedHashRef.current = null;
-          setSyncStatus('offline');
-          return;
-        }
-        let p = await buildBackup();
-        let m = new Date().toISOString();
-        let { error } = await o.from('backups').upsert(
-          {
-            user_id: c,
-            data: p,
-            updated_at: m,
-          },
-          {
-            onConflict: 'user_id',
-          },
-        );
-        if (error) {
-          throw error;
-        }
-        await window.storage.set('gymlog-synced-at', JSON.stringify(m)).catch(() => {});
-        await window.storage.set('gymlog-sync-fp', JSON.stringify(zfp)).catch(() => {});
-        setLastBackup({
-          updated_at: m,
-        });
-        if (myProfile) {
-          pushMySharedData(c);
-        }
-        if (myCoach) {
-          pushCoachData(c);
-        }
-        setSyncStatus('synced');
-      } catch {
-        lastSyncedHashRef.current = null;
-        setSyncStatus('offline');
-      }
-    }
-  };
-  let loadMyProfile = async (o) => {
-    try {
-      let u = await connectSupabase();
-      let { data } = await u.from('profiles').select('username, avatar').eq('id', o).maybeSingle();
-      if (data) {
-        setMyProfile(data);
-        setProfileDraft({
-          username: data.username || '',
-          avatar: data.avatar || '',
-        });
-        setTimeout(() => pushSharedData(o, data), 2500);
-      } else {
-        setMyProfile(null);
-      }
-      await loadFriends(o);
-      subscribeFriendships(o);
-      loadCoaching(o);
-      subscribeCoaching(o);
-      subscribeAssignments(o);
-      applyCoachAssignments(o);
-    } catch {}
-  };
-  let loadFriends = async (o) => {
-    try {
-      let u = await connectSupabase();
-      let { data } = await u.from('friendships').select('id, requester, addressee, status');
-      if (!data) {
-        return;
-      }
-      let zb = new Set(await zzLoadBl(o));
-      data = data.filter((_) => !zb.has(_.requester === o ? _.addressee : _.requester));
-      let p = new Set();
-      data.forEach((_) => {
-        p.add(_.requester === o ? _.addressee : _.requester);
-      });
-      let m = {};
-      if (p.size) {
-        let { data: _ } = await u
-          .from('profiles')
-          .select('id, username, avatar')
-          .in('id', [...p]);
-        (_ || []).forEach((v) => {
-          m[v.id] = v;
-        });
-      }
-      let x = [];
-      let w = [];
-      let N = [];
-      data.forEach((_) => {
-        let v = _.requester === o ? _.addressee : _.requester;
-        let k = m[v] || {
-          id: v,
-          username: '(inconnu)',
-          avatar: null,
-        };
-        if (_.status === 'accepted') {
-          x.push({
-            ...k,
-            friendshipId: _.id,
-          });
-        } else if (_.status === 'pending') {
-          if (_.addressee === o) {
-            w.push({
-              ...k,
-              friendshipId: _.id,
-            });
-          } else {
-            N.push({
-              ...k,
-              friendshipId: _.id,
-            });
-          }
-        }
-      });
-      setFriendsList(x);
-      setIncomingRequests(w);
-      setOutgoingRequests(N);
-      loadFriendActivity(x);
-    } catch {}
-  };
-  let subscribeFriendships = async (o) => {
-    try {
-      let u = await connectSupabase();
-      if (friendshipsChannelRef.current) {
-        try {
-          u.removeChannel(friendshipsChannelRef.current);
-        } catch {}
-        friendshipsChannelRef.current = null;
-      }
-      let c = u
-        .channel('friendships-rt')
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: 'friendships',
-            filter: `addressee=eq.${o}`,
-          },
-          (zp) => {
-            loadFriends(o);
-            if (zzNotifR.current) {
-              zzNotifR.current('friend', zp);
-            }
-          },
-        )
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: 'friendships',
-            filter: `requester=eq.${o}`,
-          },
-          (zp) => {
-            loadFriends(o);
-            if (zzNotifR.current) {
-              zzNotifR.current('friend', zp);
-            }
-          },
-        )
-        .subscribe();
-      friendshipsChannelRef.current = c;
-    } catch {}
-  };
-  let unsubscribeFriendships = async () => {
-    if (friendshipsChannelRef.current) {
-      try {
-        (await connectSupabase()).removeChannel(friendshipsChannelRef.current);
-      } catch {}
-      friendshipsChannelRef.current = null;
-    }
-  };
-  let saveProfile = async () => {
-    if (!user) {
-      return;
-    }
-    let o = (profileDraft.username || '').trim().toLowerCase().replace(/^@/, '');
-    if (!/^[a-z0-9_.]{3,20}$/.test(o)) {
-      setFriendsMessage({
-        ok: false,
-        text: 'Pseudo : 3 à 20 caractères (lettres, chiffres, _ ou .).',
-      });
-      return;
-    }
-    setSocialBusy(true);
-    setFriendsMessage(null);
-    try {
-      let u = await connectSupabase();
-      let { error } = await u.from('profiles').upsert(
-        {
-          id: user.id,
-          username: o,
-          avatar: profileDraft.avatar || null,
-          updated_at: new Date().toISOString(),
-        },
-        {
-          onConflict: 'id',
-        },
-      );
-      if (error) {
-        if ((error.message || '').toLowerCase().includes('duplicate') || error.code === '23505') {
-          setFriendsMessage({
-            ok: false,
-            text: 'Ce pseudo est déjà pris, choisis-en un autre.',
-          });
-        } else {
-          throw error;
-        }
-        setSocialBusy(false);
-        return;
-      }
-      setMyProfile({
-        username: o,
-        avatar: profileDraft.avatar || null,
-      });
-      setFriendsMessage({
-        ok: true,
-        text: 'Profil enregistré.',
-      });
-      setFriendsView('list');
-      setTab('profile');
-      pushMySharedData(user.id);
-    } catch (u) {
-      setFriendsMessage({
-        ok: false,
-        text: 'Erreur : ' + (u?.message || 'réessaie.'),
-      });
-    }
-    setSocialBusy(false);
-  };
-  let searchUsers = async () => {
-    let o = friendSearch.trim().toLowerCase().replace(/^@/, '');
-    if (o.length < 2) {
-      setFriendSearchResults([]);
-      return;
-    }
-    setSocialBusy(true);
-    try {
-      let u = await connectSupabase();
-      let { data } = await u
-        .from('profiles')
-        .select('id, username, avatar')
-        .ilike('username', `%${o}%`)
-        .limit(15);
-      let p = user?.id;
-      let m = new Set([...friendsList, ...incomingRequests, ...outgoingRequests].map((x) => x.id));
-      setFriendSearchResults(
-        (data || [])
-          .filter((x) => x.id !== p && !zzBlR.current.has(x.id))
-          .map((x) => ({
-            ...x,
-            relation: m.has(x.id) ? 'known' : 'none',
-          })),
-      );
-    } catch {}
-    setSocialBusy(false);
-  };
-  let sendFriendRequest = async (o) => {
-    if (user) {
-      setSocialBusy(true);
-      setFriendsMessage(null);
-      try {
-        let u = await connectSupabase();
-        let { error } = await u.from('friendships').insert({
-          requester: user.id,
-          addressee: o,
-          status: 'pending',
-        });
-        if (error) {
-          if (error.code === '42501') {
-            setFriendsMessage({
-              ok: false,
-              text: "Impossible d'envoyer la demande à cet utilisateur.",
-            });
-            setSocialBusy(false);
-            return;
-          }
-          throw error;
-        }
-        setFriendsMessage({
-          ok: true,
-          text: 'Demande envoyée.',
-        });
-        await loadFriends(user.id);
-        setFriendSearchResults((p) =>
-          p.map((m) =>
-            m.id === o
-              ? {
-                  ...m,
-                  relation: 'known',
-                }
-              : m,
-          ),
-        );
-      } catch (u) {
-        setFriendsMessage({
-          ok: false,
-          text: 'Erreur : ' + (u?.message || 'réessaie.'),
-        });
-      }
-      setSocialBusy(false);
-    }
-  };
-  let acceptFriendRequest = async (o) => {
-    setSocialBusy(true);
-    setFriendsMessage(null);
-    try {
-      let u = await connectSupabase();
-      let { error } = await u
-        .from('friendships')
-        .update({
-          status: 'accepted',
-        })
-        .eq('id', o);
-      if (error) {
-        throw error;
-      }
-      await loadFriends(user.id);
-    } catch (u) {
-      setFriendsMessage({
-        ok: false,
-        text: 'Erreur : ' + (u?.message || 'réessaie.'),
-      });
-    }
-    setSocialBusy(false);
-  };
-  let removeFriendship = async (o) => {
-    setSocialBusy(true);
-    setFriendsMessage(null);
-    try {
-      let u = await connectSupabase();
-      let { error } = await u.from('friendships').delete().eq('id', o);
-      if (error) {
-        throw error;
-      }
-      await loadFriends(user.id);
-    } catch (u) {
-      setFriendsMessage({
-        ok: false,
-        text: 'Erreur : ' + (u?.message || 'réessaie.'),
-      });
-    }
-    setSocialBusy(false);
-  };
+
+  let {
+    loadMyProfile,
+    saveProfile,
+    searchUsers,
+    sendFriendRequest,
+    acceptFriendRequest,
+    removeFriendship,
+    loadFriends,
+    subscribeFriendships,
+    unsubscribeFriendships,
+    openFriend,
+    loadFriendActivity,
+    copyFriendProgram,
+    pushSharedData,
+    pushMySharedData,
+  } = makeFriends(() => ({
+    applyCoachAssignments,
+    connectSupabase,
+    equipments,
+    friendSearch,
+    friendshipsChannelRef,
+    friendsList,
+    incomingRequests,
+    loadCoaching,
+    muscles,
+    myProfile,
+    outgoingRequests,
+    profileDraft,
+    programs,
+    readLocalData,
+    setEquipments,
+    setExpandedFriendWorkoutId,
+    setFriendActivity,
+    setFriendData,
+    setFriendDataLoading,
+    setFriendDataTab,
+    setFriendDateFilter,
+    setFriendPeriod,
+    setFriendSearchResults,
+    setFriendsList,
+    setFriendsMessage,
+    setFriendsView,
+    setIncomingRequests,
+    setMuscles,
+    setMyProfile,
+    setOutgoingRequests,
+    setProfileDraft,
+    setPrograms,
+    setSelectedFriend,
+    setSocialBusy,
+    setTab,
+    subscribeAssignments,
+    subscribeCoaching,
+    user,
+    zzBlR,
+    zzLoadBl,
+    zzNotifR,
+  }));
+
+  let {
+    initAuth,
+    saveNewPassword,
+    signUpWithEmail,
+    signIn,
+    sendPasswordReset,
+    resendConfirmation,
+    signOutUser,
+    resetLocalData,
+  } = makeAuth(() => ({
+    authEmail,
+    authPassword,
+    connectSupabase,
+    lastSyncedHashRef,
+    newPassword,
+    pullCloudData,
+    pushCloudData,
+    setActiveSession,
+    setAthleteData,
+    setAthletes,
+    setAthleteSearchResults,
+    setAuthBusy,
+    setAuthMessage,
+    setAuthPassword,
+    setBody,
+    setChatMessages,
+    setCoachingOffers,
+    setCoachLibrary,
+    setEquipments,
+    setExerciseNotes,
+    setExercises,
+    setFriendActivity,
+    setFriendSearchResults,
+    setFriendsList,
+    setFriendsView,
+    setHistory,
+    setIncomingRequests,
+    setKcalLog,
+    setLastBackup,
+    setMonthReviews,
+    setMuscles,
+    setMyCoach,
+    setMyProfile,
+    setNewPassword,
+    setOnboardingStep,
+    setOutgoingRequests,
+    setPasswordRecovery,
+    setPrograms,
+    setReviews,
+    setSeen,
+    setSelectedAthlete,
+    setSentCoachingOffers,
+    setSettings,
+    setSignOutConfirmOpen,
+    setSpace,
+    setSyncReady,
+    setSyncStatus,
+    setTab,
+    setUnreadCoachMessages,
+    setUser,
+    syncLoadedRef,
+    unsubscribeAssignments,
+    unsubscribeChat,
+    unsubscribeCoaching,
+    unsubscribeFriendships,
+  }));
+
   let zzLoadBl = async (o) => {
     try {
       let u = await connectSupabase();
@@ -8002,368 +6351,7 @@ export function App() {
       setSocialBusy(false);
     }
   };
-  let loadCoaching = async (o) => {
-    try {
-      let u = await connectSupabase();
-      let { data } = await u
-        .from('coaching')
-        .select('id, coach_id, athlete_id, status, cadence, manages');
-      if (!data) {
-        return;
-      }
-      data = data.filter((v) => !zzBlR.current.has(v.coach_id === o ? v.athlete_id : v.coach_id));
-      let p = new Set();
-      data.forEach((v) => p.add(v.coach_id === o ? v.athlete_id : v.coach_id));
-      let m = {};
-      if (p.size) {
-        let { data: v } = await u
-          .from('profiles')
-          .select('id, username, avatar')
-          .in('id', [...p]);
-        (v || []).forEach((k) => {
-          m[k.id] = k;
-        });
-      }
-      let x = [];
-      let w = [];
-      let N = [];
-      let _ = null;
-      data.forEach((v) => {
-        let k = v.coach_id === o;
-        let P = k ? v.athlete_id : v.coach_id;
-        let R = {
-          ...(m[P] || {
-            id: P,
-            username: '(inconnu)',
-            avatar: null,
-          }),
-          linkId: v.id,
-          cadence: v.cadence || 'week',
-          manages: v.manages || {},
-          iAmCoach: k,
-        };
-        if (v.status === 'accepted') {
-          if (k) {
-            x.push(R);
-          } else {
-            _ = R;
-          }
-        } else if (v.status === 'pending') {
-          if (k) {
-            N.push(R);
-          } else {
-            w.push(R);
-          }
-        }
-      });
-      setAthletes(x);
-      setMyCoach(_);
-      setCoachingOffers(w);
-      setSentCoachingOffers(N);
-    } catch {}
-  };
-  let subscribeCoaching = async (o) => {
-    try {
-      let u = await connectSupabase();
-      if (coachingChannelRef.current) {
-        try {
-          u.removeChannel(coachingChannelRef.current);
-        } catch {}
-        coachingChannelRef.current = null;
-      }
-      let c = u
-        .channel('coaching-rt')
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: 'coaching',
-            filter: `coach_id=eq.${o}`,
-          },
-          (zp) => {
-            loadCoaching(o);
-            if (zzNotifR.current) {
-              zzNotifR.current('coaching', zp);
-            }
-          },
-        )
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: 'coaching',
-            filter: `athlete_id=eq.${o}`,
-          },
-          (zp) => {
-            loadCoaching(o);
-            if (zzNotifR.current) {
-              zzNotifR.current('coaching', zp);
-            }
-          },
-        )
-        .subscribe();
-      coachingChannelRef.current = c;
-    } catch {}
-  };
-  let unsubscribeCoaching = async () => {
-    if (coachingChannelRef.current) {
-      try {
-        (await connectSupabase()).removeChannel(coachingChannelRef.current);
-      } catch {}
-      coachingChannelRef.current = null;
-    }
-  };
-  let searchAthletes = async () => {
-    let o = athleteSearch.trim().toLowerCase().replace(/^@/, '');
-    if (o.length < 2) {
-      setAthleteSearchResults([]);
-      return;
-    }
-    setCoachingBusy(true);
-    try {
-      let u = await connectSupabase();
-      let { data } = await u
-        .from('profiles')
-        .select('id, username, avatar')
-        .ilike('username', `%${o}%`)
-        .limit(15);
-      let p = user?.id;
-      let m = new Set([...athletes, ...sentCoachingOffers].map((x) => x.id));
-      setAthleteSearchResults(
-        (data || [])
-          .filter((x) => x.id !== p && !zzBlR.current.has(x.id))
-          .map((x) => ({
-            ...x,
-            known: m.has(x.id),
-          })),
-      );
-    } catch {}
-    setCoachingBusy(false);
-  };
-  let proposeCoaching = async (o) => {
-    if (user) {
-      setCoachingBusy(true);
-      setCoachingMessage(null);
-      try {
-        let u = await connectSupabase();
-        let { error } = await u.from('coaching').insert({
-          coach_id: user.id,
-          athlete_id: o,
-          status: 'pending',
-          cadence: 'week',
-        });
-        if (error) {
-          throw error;
-        }
-        setCoachingMessage({
-          ok: true,
-          text: 'Proposition envoyée. En attente de son accord.',
-        });
-        await loadCoaching(user.id);
-        setAthleteSearchResults((p) =>
-          p.map((m) =>
-            m.id === o
-              ? {
-                  ...m,
-                  known: true,
-                }
-              : m,
-          ),
-        );
-      } catch (u) {
-        setCoachingMessage({
-          ok: false,
-          text: 'Erreur : ' + (u?.message || 'réessaie.'),
-        });
-      }
-      setCoachingBusy(false);
-    }
-  };
-  let acceptCoaching = async (o) => {
-    setCoachingBusy(true);
-    setCoachingMessage(null);
-    try {
-      let u = await connectSupabase();
-      let { error } = await u
-        .from('coaching')
-        .update({
-          status: 'accepted',
-        })
-        .eq('id', o);
-      if (error) {
-        throw error;
-      }
-      setCoachOfferSheet(null);
-      await loadCoaching(user.id);
-      setTimeout(() => pushCoachData(user.id), 800);
-    } catch (u) {
-      setCoachingMessage({
-        ok: false,
-        text: 'Erreur : ' + (u?.message || 'réessaie.'),
-      });
-    }
-    setCoachingBusy(false);
-  };
-  let declineCoaching = async (o) => {
-    setCoachingBusy(true);
-    setCoachingMessage(null);
-    try {
-      let u = await connectSupabase();
-      let { error } = await u.from('coaching').delete().eq('id', o);
-      if (error) {
-        throw error;
-      }
-      setCoachOfferSheet(null);
-      await loadCoaching(user.id);
-    } catch (u) {
-      setCoachingMessage({
-        ok: false,
-        text: 'Erreur : ' + (u?.message || 'réessaie.'),
-      });
-    }
-    setCoachingBusy(false);
-  };
-  let updateCoachManages = async (o, u, c) => {
-    try {
-      let p = await connectSupabase();
-      let x = {
-        ...(athletes.find((w) => w.linkId === o)?.manages || {}),
-        [u]: c,
-      };
-      if (!c) {
-        delete x[u];
-      }
-      await p
-        .from('coaching')
-        .update({
-          manages: x,
-        })
-        .eq('id', o);
-      if (u === 'diet') {
-        let { error } = await p.from('coach_assignments').insert({
-          coach_id: user.id,
-          athlete_id: (athletes.find((w) => w.linkId === o) || {}).id,
-          action: 'settings',
-          program: {
-            dietOn: c,
-          },
-        });
-        if (error) {
-          throw error;
-        }
-      }
-      await loadCoaching(user.id);
-    } catch {}
-  };
-  let updateCoachingCadence = async (o, u) => {
-    try {
-      await (
-        await connectSupabase()
-      )
-        .from('coaching')
-        .update({
-          cadence: u,
-        })
-        .eq('id', o);
-      await loadCoaching(user.id);
-    } catch {}
-  };
-  let openFriend = async (o) => {
-    setSelectedFriend(o);
-    setFriendData(null);
-    setFriendDataLoading(true);
-    setFriendDataTab('workouts');
-    setFriendPeriod('all');
-    setFriendDateFilter('');
-    setExpandedFriendWorkoutId(null);
-    setFriendsView('friend');
-    try {
-      let u = await connectSupabase();
-      let { data } = await u
-        .from('shared_data')
-        .select('payload, username, avatar, updated_at')
-        .eq('user_id', o.id)
-        .maybeSingle();
-      if (data && data.payload) {
-        setFriendData({
-          ...data.payload,
-          updated_at: data.updated_at,
-        });
-      } else {
-        setFriendData({
-          empty: true,
-        });
-      }
-    } catch {
-      setFriendData({
-        error: true,
-      });
-    }
-    setFriendDataLoading(false);
-  };
-  let loadFriendActivity = async (o) => {
-    try {
-      let u = o || friendsList;
-      if (!u.length) {
-        setFriendActivity([]);
-        return;
-      }
-      let c = await connectSupabase();
-      let p = u.map((w) => w.id);
-      let { data } = await c
-        .from('shared_data')
-        .select('user_id, username, avatar, payload, updated_at')
-        .in('user_id', p);
-      let x = [];
-      (data || []).forEach((w) => {
-        (w.payload?.recentWorkouts || []).forEach((N) => {
-          x.push({
-            userId: w.user_id,
-            username: w.username,
-            avatar: w.avatar,
-            workout: N,
-          });
-        });
-      });
-      x.sort((w, N) => (N.workout.date || 0) - (w.workout.date || 0));
-      setFriendActivity(x);
-    } catch {}
-  };
-  let copyFriendProgram = (o) => {
-    let u = o.name;
-    if (programs.some((p) => norm(p.name) === norm(u))) {
-      u = u + ' ' + Math.floor(Math.random() * 90 + 10);
-    }
-    let zzNE = [];
-    let zzNM = [];
-    let zzCE = {};
-    let zzCM = {};
-    let c = {
-      id: uid(),
-      name: u,
-      solo: !!o.solo,
-      routines: (o.routines || []).map((p) => ({
-        id: uid(),
-        name: p.name,
-        exercises: (p.exercises || []).map((m) =>
-          remapExercise(m, equipments, muscles, zzNE, zzNM, zzCE, zzCM),
-        ),
-      })),
-    };
-    if (zzNE.length) {
-      setEquipments((p) => [...p, ...zzNE]);
-    }
-    if (zzNM.length) {
-      setMuscles((p) => [...p, ...zzNM]);
-    }
-    setPrograms((p) => [...p, c]);
-    setFriendsMessage({
-      ok: true,
-      text: `Programme \xAB ${o.name} \xBB copi\xE9 dans tes programmes.${zzNE.length ? ` Mat\xE9riel ajout\xE9 : ${zzNE.map((p) => p.l).join(', ')}.` : ''}`,
-    });
-  };
+
   let exportData = async () => {
     try {
       let o = {};
