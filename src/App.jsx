@@ -160,38 +160,43 @@ import {
 import { ACCENTS, DEFAULT_SETTINGS, THEMES, accentColor, accentTextColor } from './theme';
 
 export function App() {
-  let [e, t] = useState(false);
-  let [a, r] = useState('workout');
-  let [n, l] = useState([]);
-  let [i, f] = useState([]);
-  let [zzBl, zzSetBl] = useState([]);
+  let [isLoaded, setIsLoaded] = useState(false);
+  let [tab, setTab] = useState('workout');
+  let [programs, setPrograms] = useState([]);
+  let [history, setHistory] = useState([]);
+  let [blockedUsers, setBlockedUsers] = useState([]);
   let [zzMod, zzSetMod] = useState(null);
   let [zzRep, zzSetRep] = useState(null);
   let zzBlR = useRef(new Set());
-  let [d, g] = useState(null);
-  let [h, b] = useState(DEFAULT_SETTINGS);
-  i18n.set(h && h.langPick && h.langPick !== 'auto' ? h.langPick : h && h.lang, h && h.country);
+  let [activeSession, setActiveSession] = useState(null);
+  let [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  i18n.set(
+    settings && settings.langPick && settings.langPick !== 'auto'
+      ? settings.langPick
+      : settings && settings.lang,
+    settings && settings.country,
+  );
   let zzLS = 0;
-  let [L, T] = useState({
+  let [body, setBody] = useState({
     entries: [],
   });
-  let [M, D] = useState({});
+  let [exerciseNotes, setExerciseNotes] = useState({});
   let [zzAlim, zzSetAlim] = useState(false);
   let [zzTour, zzSetTour] = useState(null);
-  let [zzKcal, zzSetKcal] = useState({});
+  let [kcalLog, setKcalLog] = useState({});
   let [zzKSel, zzSetKSel] = useState(null);
   let [zzKHist, zzSetKHist] = useState(false);
   let [zzKOff, zzSetKOff] = useState(0);
-  let [j, S] = useState([]);
-  let [y, I] = useState([]);
+  let [reviews, setReviews] = useState([]);
+  let [monthReviews, setMonthReviews] = useState([]);
   let [E, z] = useState(null);
   let [V, W] = useState('week');
   let [J, ne] = useState('week');
   let [ae, ue] = useState({});
-  let [O, le] = useState([]);
-  let [he, $e] = useState([]);
-  let [zzEq, zzSetEq] = useState([]);
-  let [zzCL, zzSetCL] = useState({});
+  let [exercises, setExercises] = useState([]);
+  let [muscles, setMuscles] = useState([]);
+  let [equipments, setEquipments] = useState([]);
+  let [coachLibrary, setCoachLibrary] = useState({});
   let [zzEqAdd, zzSetEqAdd] = useState(false);
   let [zzEqTxt, zzSetEqTxt] = useState('');
   let [it, Y] = useState(false);
@@ -248,9 +253,9 @@ export function App() {
   let [vw, ku] = useState(false);
   let [ol, He] = useState(null);
   let te = useMemo(() => {
-    let o = h.tdee || {};
+    let o = settings.tdee || {};
     let u = parseFloat(String(o.weight ?? '').replace(',', '.'));
-    let c = h.unit === 'lb' ? u * 0.45359 : u;
+    let c = settings.unit === 'lb' ? u * 0.45359 : u;
     let p = parseFloat(o.age);
     let m = parseFloat(o.height);
     let x = parseFloat(String(o.bf ?? '').replace(',', '.'));
@@ -266,9 +271,9 @@ export function App() {
     }
     let zN0 = Math.round(w * (ACTIVITY_LEVELS[o.activity ?? 1] || ACTIVITY_LEVELS[1]).m);
     let zAd =
-      (h.adaptMod ?? true) &&
-      h.kcalOn !== false &&
-      h.alimOn !== false &&
+      (settings.adaptMod ?? true) &&
+      settings.kcalOn !== false &&
+      settings.alimOn !== false &&
       o.adaptOn &&
       o.adaptKcal > 0;
     let N = zAd ? Math.round(o.adaptKcal) : zN0;
@@ -417,7 +422,7 @@ export function App() {
         fat: fe(q, 'fat'),
       },
     };
-  }, [h.tdee, h.unit, h.adaptMod, h.kcalOn, h.alimOn]);
+  }, [settings.tdee, settings.unit, settings.adaptMod, settings.kcalOn, settings.alimOn]);
   let mg = () => {
     let o = te;
     if (!o) {
@@ -425,7 +430,7 @@ export function App() {
     }
     let { kg: u, target } = o;
     let p = MACRO_LIMITS;
-    let m = h.tdee?.custom || {
+    let m = settings.tdee?.custom || {
       prot: {
         mode: 'gkg',
       },
@@ -494,7 +499,7 @@ export function App() {
         mode: 'rest',
       };
     }
-    b((A) => ({
+    setSettings((A) => ({
       ...A,
       tdee: {
         ...(A.tdee || {}),
@@ -504,12 +509,12 @@ export function App() {
     }));
   };
   let hg = () => {
-    if (!h.tdee?.weight) {
-      let o = (L.entries || [])
+    if (!settings.tdee?.weight) {
+      let o = (body.entries || [])
         .filter((u) => u.weight != null && u.weight !== '')
         .sort((u, c) => c.date - u.date)[0];
       if (o) {
-        b((u) => ({
+        setSettings((u) => ({
           ...u,
           tdee: {
             ...(u.tdee || {}),
@@ -549,7 +554,7 @@ export function App() {
   let [Cw, Sg] = useState([]);
   let [Sw, Ng] = useState(false);
   let [On, ba] = useState(null);
-  let [G, wr] = useState(null);
+  let [user, setUser] = useState(null);
   let [Rt, ut] = useState(false);
   let [st, de] = useState(null);
   let [gf, Bn] = useState(null);
@@ -599,8 +604,8 @@ export function App() {
   let Nr = useRef(null);
   let [Tw, wl] = useState(false);
   let [Aw, ka] = useState(false);
-  let [Kt, _f] = useState('carnet');
-  let [Pf, Tf] = useState({});
+  let [space, setSpace] = useState('carnet');
+  let [seen, setSeen] = useState({});
   let [Bu, Af] = useState([]);
   let [kl, Ef] = useState('');
   let [Vg, Wg] = useState(false);
@@ -621,7 +626,7 @@ export function App() {
   let zzScroll = useRef(null);
   let zzStick = useRef(true);
   let zzPrevH = useRef(0);
-  let [zzToast, zzSetToast] = useState(null);
+  let [toast, setToast] = useState(null);
   let zzToastT = useRef(null);
   let zzChatR = useRef(null);
   let zzMsgR = useRef(null);
@@ -680,10 +685,10 @@ export function App() {
     onOpenChange: (u) => cg(u ? o : null),
   });
   useEffect(() => {
-    if (a === 'workout' && d) {
+    if (tab === 'workout' && activeSession) {
       return;
     }
-    let zk = `${Kt}|${a}|${es?.id || ''}|${Ls?.programId || ''}|${Ls?.routineId || ''}`;
+    let zk = `${space}|${tab}|${es?.id || ''}|${Ls?.programId || ''}|${Ls?.routineId || ''}`;
     let zy = zzPos.current[zk] || 0;
     if (zzNavT.current) {
       clearTimeout(zzNavT.current);
@@ -700,21 +705,21 @@ export function App() {
       }
       zzPos.current[zk] = window.scrollY;
     };
-  }, [Kt, a, es?.id, Ls?.programId, Ls?.routineId]);
+  }, [space, tab, es?.id, Ls?.programId, Ls?.routineId]);
   useEffect(() => {
-    if (a === 'workout' && Kt !== 'carnet') {
-      _f('carnet');
+    if (tab === 'workout' && space !== 'carnet') {
+      setSpace('carnet');
     }
-  }, [a, Kt]);
+  }, [tab, space]);
   useEffect(() => {
-    if (!d) {
+    if (!activeSession) {
       zzRet.current = null;
     }
-  }, [!!d]);
+  }, [!!activeSession]);
   useEffect(() => {
     zzChatR.current = zzChat;
     zzMsgR.current = async (zo) => {
-      if (!zo || !G || zo.sender === G.id) {
+      if (!zo || !user || zo.sender === user.id) {
         return;
       }
       let zt = zzChatR.current;
@@ -725,7 +730,7 @@ export function App() {
       }
       Lx();
       let zn =
-        zo.athlete_id === G.id
+        zo.athlete_id === user.id
           ? xe
             ? '@' + xe.username
             : 'Ton coach'
@@ -737,7 +742,7 @@ export function App() {
                 return 'Un athlète';
               }
             })();
-      zzSetToast({
+      setToast({
         name: zn,
         text: zo.text ? String(zo.text).slice(0, 70) : zo.image_url ? 'Photo' : 'Nouveau message',
         act: () => {
@@ -753,10 +758,10 @@ export function App() {
       if (zzToastT.current) {
         clearTimeout(zzToastT.current);
       }
-      zzToastT.current = setTimeout(() => zzSetToast(null), 7000);
+      zzToastT.current = setTimeout(() => setToast(null), 7000);
     };
     zzNotifR.current = async (zk, zp) => {
-      if (!G || !zp) {
+      if (!user || !zp) {
         return;
       }
       let zr = zp.new || {};
@@ -778,43 +783,43 @@ export function App() {
       let zt = null;
       let za = null;
       if (zk === 'friend') {
-        if (ze === 'INSERT' && zr.addressee === G.id && zr.status === 'pending') {
+        if (ze === 'INSERT' && zr.addressee === user.id && zr.status === 'pending') {
           zn = "Demande d'ami";
           zt = (await zw(zr.requester)) || "Quelqu'un veut t'ajouter";
           za = () => {
-            _f('carnet');
-            r('friends');
+            setSpace('carnet');
+            setTab('friends');
           };
-        } else if (ze === 'UPDATE' && zr.status === 'accepted' && zr.requester === G.id) {
+        } else if (ze === 'UPDATE' && zr.status === 'accepted' && zr.requester === user.id) {
           zn = 'Demande acceptée';
           zt = ((await zw(zr.addressee)) || 'Ton ami') + ' a accepté';
           za = () => {
-            _f('carnet');
-            r('friends');
+            setSpace('carnet');
+            setTab('friends');
           };
         } else {
           return;
         }
       } else if (zk === 'coaching') {
-        if (ze === 'INSERT' && zr.athlete_id === G.id && zr.status === 'pending') {
+        if (ze === 'INSERT' && zr.athlete_id === user.id && zr.status === 'pending') {
           zn = 'Proposition de coaching';
           zt = ((await zw(zr.coach_id)) || 'Un coach') + ' veut te suivre';
           za = () => {
-            _f('coaching');
-            r('mycoach');
+            setSpace('coaching');
+            setTab('mycoach');
           };
-        } else if (ze === 'UPDATE' && zr.status === 'accepted' && zr.coach_id === G.id) {
+        } else if (ze === 'UPDATE' && zr.status === 'accepted' && zr.coach_id === user.id) {
           zn = 'Coaching accepté';
           zt = ((await zw(zr.athlete_id)) || 'Ton athlète') + ' a accepté';
           za = () => {
-            _f('coaching');
-            r('athletes');
+            setSpace('coaching');
+            setTab('athletes');
           };
         } else {
           return;
         }
       } else if (zk === 'assign') {
-        if (ze !== 'INSERT' || zr.athlete_id !== G.id) {
+        if (ze !== 'INSERT' || zr.athlete_id !== user.id) {
           return;
         }
         if (zr.action === 'remove') {
@@ -828,13 +833,13 @@ export function App() {
               : 'Nouveau programme';
         zt = 'De la part de ton coach';
         za = () => {
-          _f('carnet');
-          r(zr.action === 'diet' ? 'nutrition' : 'programs');
+          setSpace('carnet');
+          setTab(zr.action === 'diet' ? 'nutrition' : 'programs');
         };
       } else {
         return;
       }
-      zzSetToast({
+      setToast({
         name: zn,
         text: zt,
         act: za,
@@ -842,11 +847,11 @@ export function App() {
       if (zzToastT.current) {
         clearTimeout(zzToastT.current);
       }
-      zzToastT.current = setTimeout(() => zzSetToast(null), 7000);
+      zzToastT.current = setTimeout(() => setToast(null), 7000);
     };
   });
   useEffect(() => {
-    if (!G) {
+    if (!user) {
       return;
     }
     let zo = null;
@@ -857,14 +862,14 @@ export function App() {
         return;
       }
       zo = zc
-        .channel('msg-rt-' + G.id)
+        .channel('msg-rt-' + user.id)
         .on(
           'postgres_changes',
           {
             event: 'INSERT',
             schema: 'public',
             table: 'coach_messages',
-            filter: `athlete_id=eq.${G.id}`,
+            filter: `athlete_id=eq.${user.id}`,
           },
           (zp) => zzMsgR.current && zzMsgR.current(zp.new),
         )
@@ -874,7 +879,7 @@ export function App() {
             event: 'INSERT',
             schema: 'public',
             table: 'coach_messages',
-            filter: `coach_id=eq.${G.id}`,
+            filter: `coach_id=eq.${user.id}`,
           },
           (zp) => zzMsgR.current && zzMsgR.current(zp.new),
         )
@@ -893,7 +898,7 @@ export function App() {
         })();
       }
     };
-  }, [G?.id]);
+  }, [user?.id]);
   useEffect(() => {
     let o = zzScroll.current;
     if (o) {
@@ -912,9 +917,9 @@ export function App() {
     (async () => {
       let o = await loadStored('gymlog-programs', []);
       let u = await loadStored('gymlog-history', []);
-      l(o);
-      f(u);
-      g(await loadStored('gymlog-active', null));
+      setPrograms(o);
+      setHistory(u);
+      setActiveSession(await loadStored('gymlog-active', null));
       let c = await loadStored('gymlog-settings', {});
       let p = {
         ...DEFAULT_SETTINGS,
@@ -926,26 +931,26 @@ export function App() {
       } else if (typeof c.restOn === 'undefined' && typeof c.restTarget == 'number') {
         p.restOn = true;
       }
-      b(p);
+      setSettings(p);
       let m = p.restTarget || 90;
       gu(String(Math.floor(m / 60)));
       xu(String(m % 60));
-      T(
+      setBody(
         normalizeBodyData(
           await loadStored('gymlog-body', {
             entries: [],
           }),
         ),
       );
-      D(await loadStored('gymlog-exnotes', {}));
-      zzSetKcal(
+      setExerciseNotes(await loadStored('gymlog-exnotes', {}));
+      setKcalLog(
         ((zq) => (zq && typeof zq == 'object' && !Array.isArray(zq) ? zq : {}))(
           await loadStored('gymlog-kcal', {}),
         ),
       );
-      S(await loadStored('gymlog-reviews', []));
-      I(await loadStored('gymlog-month-reviews', []));
-      Tf(await loadStored('gymlog-seen', {}));
+      setReviews(await loadStored('gymlog-reviews', []));
+      setMonthReviews(await loadStored('gymlog-month-reviews', []));
+      setSeen(await loadStored('gymlog-seen', {}));
       let x = await loadStored('gymlog-exercises', []);
       let w = new Set(x.map((v) => norm(v.name)));
       let N = (v, zE, zI, zKd) => {
@@ -1003,11 +1008,11 @@ export function App() {
         }
       });
       u.forEach((v) => v.exercises.forEach((k) => N(k.name, k.equip, k.exId)));
-      le(x);
-      $e(await loadStored('gymlog-muscles', []));
-      zzSetEq(await loadStored('gymlog-equips', []));
-      zzSetCL(await loadStored('gymlog-coachlib', {}));
-      t(true);
+      setExercises(x);
+      setMuscles(await loadStored('gymlog-muscles', []));
+      setEquipments(await loadStored('gymlog-equips', []));
+      setCoachLibrary(await loadStored('gymlog-coachlib', {}));
+      setIsLoaded(true);
       Tk();
       try {
         if (!(await loadStored('gymlog-onboarded', false))) {
@@ -1020,32 +1025,32 @@ export function App() {
       } catch {}
     })();
   }, []);
-  usePersist('gymlog-programs', n, e);
-  usePersist('gymlog-history', i, e);
-  usePersist('gymlog-active', d, e);
-  usePersist('gymlog-settings', h, e);
-  usePersist('gymlog-body', L, e);
-  usePersist('gymlog-exnotes', M, e);
-  usePersist('gymlog-kcal', zzKcal, e);
-  usePersist('gymlog-reviews', j, e);
-  usePersist('gymlog-month-reviews', y, e);
-  usePersist('gymlog-seen', Pf, e);
-  usePersist('gymlog-exercises', O, e);
-  usePersist('gymlog-muscles', he, e);
-  usePersist('gymlog-equips', zzEq, e);
-  usePersist('gymlog-coachlib', zzCL, e);
+  usePersist('gymlog-programs', programs, isLoaded);
+  usePersist('gymlog-history', history, isLoaded);
+  usePersist('gymlog-active', activeSession, isLoaded);
+  usePersist('gymlog-settings', settings, isLoaded);
+  usePersist('gymlog-body', body, isLoaded);
+  usePersist('gymlog-exnotes', exerciseNotes, isLoaded);
+  usePersist('gymlog-kcal', kcalLog, isLoaded);
+  usePersist('gymlog-reviews', reviews, isLoaded);
+  usePersist('gymlog-month-reviews', monthReviews, isLoaded);
+  usePersist('gymlog-seen', seen, isLoaded);
+  usePersist('gymlog-exercises', exercises, isLoaded);
+  usePersist('gymlog-muscles', muscles, isLoaded);
+  usePersist('gymlog-equips', equipments, isLoaded);
+  usePersist('gymlog-coachlib', coachLibrary, isLoaded);
   useEffect(() => {
-    if (e && na === 0 && !h.country) {
+    if (isLoaded && na === 0 && !settings.country) {
       zzSetCountry(guessCountry(), true);
     }
-  }, [e, na, h.country]);
+  }, [isLoaded, na, settings.country]);
   useEffect(() => {
-    if (!e || !h.tdee) {
+    if (!isLoaded || !settings.tdee) {
       return;
     }
-    let sc = h.tdee.scenario || 'maintain';
-    if (h.tdee.scPrev !== sc) {
-      b((q) =>
+    let sc = settings.tdee.scenario || 'maintain';
+    if (settings.tdee.scPrev !== sc) {
+      setSettings((q) =>
         q.tdee
           ? {
               ...q,
@@ -1062,14 +1067,14 @@ export function App() {
           : q,
       );
     }
-  }, [e, h.tdee?.scenario]);
+  }, [isLoaded, settings.tdee?.scenario]);
   useEffect(() => {
     try {
-      if (!e) {
+      if (!isLoaded) {
         return;
       }
-      let o = h.tdee;
-      if (!o || !o.adaptOn || !(h.adaptMod ?? true) || os.kcal) {
+      let o = settings.tdee;
+      if (!o || !o.adaptOn || !(settings.adaptMod ?? true) || os.kcal) {
         return;
       }
       let w0 = startOfWeek(Date.now());
@@ -1082,7 +1087,7 @@ export function App() {
       }
       let c = o.adaptKcal > 0 ? o.adaptKcal : a.est;
       let nv = Math.round(Math.max(c - 150, Math.min(c + 150, a.est)) / 10) * 10;
-      b((q) => ({
+      setSettings((q) => ({
         ...q,
         tdee: {
           ...(q.tdee || {}),
@@ -1091,9 +1096,9 @@ export function App() {
         },
       }));
     } catch {}
-  }, [e, h.tdee?.adaptOn, h.adaptMod, zzKcal, L]);
+  }, [isLoaded, settings.tdee?.adaptOn, settings.adaptMod, kcalLog, body]);
   useEffect(() => {
-    if (!!Ig && !!cl.current && !!G && Wu() !== fl.current) {
+    if (!!Ig && !!cl.current && !!user && Wu() !== fl.current) {
       if (pl.current) {
         clearTimeout(pl.current);
       }
@@ -1109,21 +1114,36 @@ export function App() {
         }
       };
     }
-  }, [n, i, h, L, M, j, y, O, he, zzEq, zzCL, zzKcal, Ig, G]);
+  }, [
+    programs,
+    history,
+    settings,
+    body,
+    exerciseNotes,
+    reviews,
+    monthReviews,
+    exercises,
+    muscles,
+    equipments,
+    coachLibrary,
+    kcalLog,
+    Ig,
+    user,
+  ]);
   let zzRtIds = useMemo(() => {
     let o = new Set();
-    n.forEach((u) => (u.routines || []).forEach((c) => o.add(c.id)));
+    programs.forEach((u) => (u.routines || []).forEach((c) => o.add(c.id)));
     return o;
-  }, [n]);
+  }, [programs]);
   let oa = useMemo(() => {
     let o = DEFAULT_MUSCLES.filter((p) => p.id !== 'autre');
-    let u = he.map((p) => ({
+    let u = muscles.map((p) => ({
       id: p.id,
       l: p.l,
     }));
     let c = DEFAULT_MUSCLES.find((p) => p.id === 'autre');
     return [...o, ...u, c];
-  }, [he]);
+  }, [muscles]);
   let zu = (o) => {
     if (!o || o === 'autre') {
       return 'Autre';
@@ -1132,7 +1152,7 @@ export function App() {
     if (u) {
       return u.l;
     }
-    let c = he.find((m) => m.id === o || norm(m.l) === norm(String(o)));
+    let c = muscles.find((m) => m.id === o || norm(m.l) === norm(String(o)));
     if (c) {
       return c.l;
     }
@@ -1157,7 +1177,7 @@ export function App() {
       return c.id;
     }
     let p = 'm_' + uid();
-    $e((m) => [
+    setMuscles((m) => [
       ...m,
       {
         id: p,
@@ -1168,31 +1188,31 @@ export function App() {
   };
   let zzEqAll = useMemo(() => {
     let o = DEFAULT_EQUIPMENT.filter((v) => v.id !== 'autre');
-    let u = zzEq.map((v) => ({
+    let u = equipments.map((v) => ({
       id: v.id,
       l: v.l,
     }));
     let c = DEFAULT_EQUIPMENT.find((v) => v.id === 'autre');
     return [...o, ...u, c];
-  }, [zzEq]);
+  }, [equipments]);
   let zzCLE = [];
   let zzCLM = [];
-  Object.keys(zzCL || {}).forEach((o) => {
-    let u = (zzCL || {})[o] || {};
+  Object.keys(coachLibrary || {}).forEach((o) => {
+    let u = (coachLibrary || {})[o] || {};
     (u.eq || []).forEach((c) => zzCLE.push(c));
     (u.mu || []).forEach((c) => zzCLM.push(c));
   });
-  setEquipRegistry([...zzEq, ...zzCLE]);
-  setMuscleRegistry([...he, ...zzCLM]);
+  setEquipRegistry([...equipments, ...zzCLE]);
+  setMuscleRegistry([...muscles, ...zzCLM]);
   let zzBk = (o) =>
-    (zzCL || {})[o] || {
+    (coachLibrary || {})[o] || {
       eq: [],
       mu: [],
       ex: [],
     };
   let zzCA = (o) => (o && o.forAthlete) || null;
   let zzPush = (o, u, c) =>
-    zzSetCL((p) => {
+    setCoachLibrary((p) => {
       let m = p[o] || {
         eq: [],
         mu: [],
@@ -1216,7 +1236,7 @@ export function App() {
       return c.id;
     }
     let p = 'eq_' + uid();
-    zzSetEq((v) => [
+    setEquipments((v) => [
       ...v,
       {
         id: p,
@@ -1292,9 +1312,9 @@ export function App() {
   let zzExFor = (o) => {
     let u = zzCA(o);
     if (u) {
-      return [...O, ...zzBk(u).ex];
+      return [...exercises, ...zzBk(u).ex];
     } else {
-      return O;
+      return exercises;
     }
   };
   let zzAddExFor = (o, u) => {
@@ -1302,12 +1322,12 @@ export function App() {
     if (c) {
       zzPush(c, 'ex', o);
     } else {
-      le((p) => [...p, o]);
+      setExercises((p) => [...p, o]);
     }
   };
   let zzDelLib = (o, u, c) => {
     let p = u === 'eq' ? 'equip' : 'muscle';
-    zzSetCL((m) => {
+    setCoachLibrary((m) => {
       let x = m[o] || {
         eq: [],
         mu: [],
@@ -1335,7 +1355,7 @@ export function App() {
       };
     });
     if (u !== 'ex') {
-      l((m) =>
+      setPrograms((m) =>
         m.map((x) =>
           x.forAthlete === o
             ? {
@@ -1358,21 +1378,21 @@ export function App() {
     }
   };
   useEffect(() => {
-    if (!d) {
+    if (!activeSession) {
       return;
     }
     let o = () => {
       let q = liveSync;
-      if (q && q.d && q.d.id === d.id && Date.now() > zf(q.d)) {
+      if (q && q.d && q.d.id === activeSession.id && Date.now() > zf(q.d)) {
         q.dx();
       }
     };
     o();
     let u = setInterval(o, 20000);
     return () => clearInterval(u);
-  }, [d?.id, d?.snoozeUntil]);
+  }, [activeSession?.id, activeSession?.snoozeUntil]);
   useEffect(() => {
-    if (a !== 'workout' || !d || !!sl) {
+    if (tab !== 'workout' || !activeSession || !!sl) {
       return;
     }
     let u = setTimeout(() => {
@@ -1391,13 +1411,13 @@ export function App() {
     }, 60);
     return () => {
       clearTimeout(u);
-      if (a === 'workout' && d) {
+      if (tab === 'workout' && activeSession) {
         br.current = window.scrollY;
       }
     };
-  }, [a, sl, d?.id]);
+  }, [tab, sl, activeSession?.id]);
   useEffect(() => {
-    if (a === 'workout' && !!d) {
+    if (tab === 'workout' && !!activeSession) {
       if (ze) {
         br.current = window.scrollY;
         return;
@@ -1409,12 +1429,12 @@ export function App() {
     }
   }, [ze]);
   useEffect(() => {
-    if (!d) {
+    if (!activeSession) {
       return;
     }
     let o = setInterval(() => iw(Date.now()), 1000);
     return () => clearInterval(o);
-  }, [!!d]);
+  }, [!!activeSession]);
   useEffect(() => {
     if (!ze) {
       _n('');
@@ -1423,9 +1443,9 @@ export function App() {
     }
     let o = null;
     if (ze.type === 'workout') {
-      o = d?.exercises[ze.index];
+      o = activeSession?.exercises[ze.index];
     } else {
-      o = n.find((p) => p.id === Ls.programId)?.routines.find((p) => p.id === Ls.routineId)
+      o = programs.find((p) => p.id === Ls.programId)?.routines.find((p) => p.id === Ls.routineId)
         ?.exercises[ze.index];
     }
     if (o && typeof o.rest == 'number' && o.rest > 0) {
@@ -1460,8 +1480,8 @@ export function App() {
     w(796, 380, 88, 264, 40);
   };
   let Bw = () => {
-    let o = h.logoBg || '#0B0B0C';
-    let u = h.logoFg || '#FF4F33';
+    let o = settings.logoBg || '#0B0B0C';
+    let u = settings.logoFg || '#FF4F33';
     [
       [512, 'icon-512.png'],
       [192, 'icon-192.png'],
@@ -1478,19 +1498,21 @@ export function App() {
       }, m * 400);
     });
   };
-  let xt = THEMES[h.theme] || THEMES.dark;
-  let jw = accentColor(h);
-  let zw = accentTextColor(h);
-  let Me = h.unit;
-  let Es = d?.rest ? d.rest.duration * 1000 - (Fa - d.rest.startedAt) : null;
+  let xt = THEMES[settings.theme] || THEMES.dark;
+  let jw = accentColor(settings);
+  let zw = accentTextColor(settings);
+  let Me = settings.unit;
+  let Es = activeSession?.rest
+    ? activeSession.rest.duration * 1000 - (Fa - activeSession.rest.startedAt)
+    : null;
   useEffect(() => {
-    if (d?.rest && Es != null && Es <= 0 && !d.rest.buzzed) {
+    if (activeSession?.rest && Es != null && Es <= 0 && !activeSession.rest.buzzed) {
       try {
         if (navigator.vibrate) {
           navigator.vibrate([180, 80, 180]);
         }
       } catch {}
-      g((o) =>
+      setActiveSession((o) =>
         o?.rest
           ? {
               ...o,
@@ -1506,7 +1528,7 @@ export function App() {
   let zzIx = useMemo(() => {
     let a = new Map();
     let b = new Map();
-    (O || []).forEach((x) => {
+    (exercises || []).forEach((x) => {
       if (!x || !x.id) {
         return;
       }
@@ -1524,7 +1546,7 @@ export function App() {
       byId: a,
       byName: b,
     };
-  }, [O]);
+  }, [exercises]);
   let zzHK = useMemo(() => new WeakMap(), [zzIx]);
   let zzHk = (h) => {
     let c = zzHK.get(h);
@@ -1600,7 +1622,9 @@ export function App() {
       return L;
     }
     let n = norm(String(o.name || ''));
-    return O.find((x) => x && x.kind === 'rotation' && norm(String(x.name || '')) === n) || null;
+    return (
+      exercises.find((x) => x && x.kind === 'rotation' && norm(String(x.name || '')) === n) || null
+    );
   };
   let zzClash = (c, L) => {
     if (!c) {
@@ -1608,7 +1632,7 @@ export function App() {
     }
     let n = norm(String(c.name || ''));
     return (
-      (L || O).find(
+      (L || exercises).find(
         (x) =>
           x &&
           x.id !== c.id &&
@@ -1659,22 +1683,22 @@ export function App() {
       if ((zzIx.byName.get(n) || []).length) {
         return '';
       } else {
-        return M[lowerTrim(nm)] || M[n] || '';
+        return exerciseNotes[lowerTrim(nm)] || exerciseNotes[n] || '';
       }
     }
     let k = '#' + L.id;
-    if (H.call(M, k)) {
-      return M[k] || '';
+    if (H.call(exerciseNotes, k)) {
+      return exerciseNotes[k] || '';
     }
     if (zzLegOwn(L)) {
-      return M[lowerTrim(L.name)] || '';
+      return exerciseNotes[lowerTrim(L.name)] || '';
     } else {
       return '';
     }
   };
   let zzNoteSet = (id, val) => {
     let L = zzIx.byId.get(id);
-    D((c) => {
+    setExerciseNotes((c) => {
       let m = {
         ...c,
       };
@@ -1714,7 +1738,7 @@ export function App() {
     }
     if (e.kind === 'rotation') {
       let n = norm(String(e.name || ''));
-      let R = O.find((x) => x && x.kind === 'rotation' && norm(String(x.name || '')) === n);
+      let R = exercises.find((x) => x && x.kind === 'rotation' && norm(String(x.name || '')) === n);
       return 'r:' + (R ? R.id : n);
     }
     return zzKeyOf(e);
@@ -1808,7 +1832,7 @@ export function App() {
     };
     if (chg) {
       if (!isR) {
-        f((h) =>
+        setHistory((h) =>
           h.map((x) => {
             let ch = false;
             let ex = (x.exercises || []).map((e) => {
@@ -1829,7 +1853,7 @@ export function App() {
           }),
         );
       }
-      l((p) =>
+      setPrograms((p) =>
         p.map((P) =>
           P.forAthlete
             ? P
@@ -1842,7 +1866,7 @@ export function App() {
               },
         ),
       );
-      g((w) =>
+      setActiveSession((w) =>
         w && Array.isArray(w.exercises)
           ? {
               ...w,
@@ -1860,7 +1884,7 @@ export function App() {
           : w,
       );
       if (nmCh) {
-        D((c) => {
+        setExerciseNotes((c) => {
           let H = Object.prototype.hasOwnProperty;
           let k = '#' + id;
           let lk = lowerTrim(L.name);
@@ -1885,7 +1909,7 @@ export function App() {
         });
       }
     }
-    le((o) =>
+    setExercises((o) =>
       o.map((x) =>
         x.id === id
           ? N2
@@ -1925,7 +1949,7 @@ export function App() {
       }
       return r;
     };
-    f((h) =>
+    setHistory((h) =>
       h.map((x) => {
         let ch = false;
         let ex = (x.exercises || []).map((e) => {
@@ -1945,7 +1969,7 @@ export function App() {
         }
       }),
     );
-    l((p) =>
+    setPrograms((p) =>
       p.map((P) =>
         P.forAthlete
           ? P
@@ -1958,7 +1982,7 @@ export function App() {
             },
       ),
     );
-    g((w) =>
+    setActiveSession((w) =>
       w && Array.isArray(w.exercises)
         ? {
             ...w,
@@ -1966,7 +1990,7 @@ export function App() {
           }
         : w,
     );
-    le((o) =>
+    setExercises((o) =>
       o.map((x) =>
         x.kind === 'rotation' && Array.isArray(x.items)
           ? {
@@ -1976,7 +2000,7 @@ export function App() {
           : x,
       ),
     );
-    D((c) => {
+    setExerciseNotes((c) => {
       let H = Object.prototype.hasOwnProperty;
       let m = null;
       S.forEach((q) => {
@@ -2005,7 +2029,7 @@ export function App() {
   };
   let zzKBody = useMemo(() => {
     let m = {};
-    (L.entries || []).forEach((x) => {
+    (body.entries || []).forEach((x) => {
       if (!x || (Array.isArray(x.weighins) && x.weighins.length) || !x.nutrition) {
         return;
       }
@@ -2015,9 +2039,9 @@ export function App() {
       }
     });
     return m;
-  }, [L.entries]);
+  }, [body.entries]);
   let zzKAct = (k) => {
-    let v = zzKcal[k];
+    let v = kcalLog[k];
     if (v && v.act > 0) {
       return v.act;
     } else {
@@ -2025,7 +2049,7 @@ export function App() {
     }
   };
   let zzKDay = (k) => {
-    let v = zzKcal[k];
+    let v = kcalLog[k];
     if (v && v.kcal > 0) {
       return {
         kcal: v.kcal,
@@ -2144,7 +2168,7 @@ export function App() {
           .replace(',', '.'),
       ),
     );
-    zzSetKcal((c) => {
+    setKcalLog((c) => {
       if (n >= (fld === 'act' ? 10000 : 20000)) {
         return c;
       }
@@ -2182,8 +2206,8 @@ export function App() {
       : '';
   let zzKFmt = (n) =>
     (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(Math.round(n)).toLocaleString(locale()) + ' kcal';
-  let zzAlimOn = h.alimOn ?? (!!te || h.kcalOn === true);
-  let zzKOn = () => zzAlimOn && (h.kcalOn ?? true);
+  let zzAlimOn = settings.alimOn ?? (!!te || settings.kcalOn === true);
+  let zzKOn = () => zzAlimOn && (settings.kcalOn ?? true);
   let zzAlimShow = zzAlimOn;
   let zzAlimSub = () => {
     if (!te) {
@@ -2231,7 +2255,7 @@ export function App() {
         ? zzKSel
         : (pastDays[pastDays.length - 1] || {}).k;
     let selD = vw.days.find((x) => x.k === selK);
-    let raw = selK && zzKcal[selK] && zzKcal[selK].kcal > 0 ? String(zzKcal[selK].kcal) : '';
+    let raw = selK && kcalLog[selK] && kcalLog[selK].kcal > 0 ? String(kcalLog[selK].kcal) : '';
     let rawA = selK && zzKAct(selK) ? String(zzKAct(selK)) : '';
     let bodyV = selK && !raw && zzKBody[selK] > 0 ? zzKBody[selK] : null;
     let T = te ? te.target : null;
@@ -2421,7 +2445,7 @@ export function App() {
                 <div className="text-[12.5px] font-semibold">{dLab(selD.t)}</div>
                 <div className="text-[10.5px] sub">
                   {(() => {
-                    let ce = zzKcal[selK] || {};
+                    let ce = kcalLog[selK] || {};
                     let e = selD.e;
                     let rf = ce.ref > 0 ? ce.ref : 0;
                     if (e && rf) {
@@ -2603,7 +2627,7 @@ export function App() {
     let t0 = new Date(bd.getFullYear(), bd.getMonth(), bd.getDate() - D).getTime();
     let kc = [];
     let act = 0;
-    let scA = (h.tdee || {}).scAt || 0;
+    let scA = (settings.tdee || {}).scAt || 0;
     let scE = scA ? startOfDay(scA) + 604800000 : 0;
     let cut = scE > t0;
     if (cut) {
@@ -2621,7 +2645,7 @@ export function App() {
         act += zzKAct(k);
       }
     }
-    let lb = h.unit === 'lb';
+    let lb = settings.unit === 'lb';
     let pw = (v) => {
       let x = parseFloat(String(v ?? '').replace(',', '.'));
       if (x > 0) {
@@ -2635,7 +2659,7 @@ export function App() {
       }
     };
     let pts = [];
-    (L.entries || []).forEach((e) => {
+    (body.entries || []).forEach((e) => {
       if (!e) {
         return;
       }
@@ -2699,13 +2723,13 @@ export function App() {
     return r;
   };
   let zzAdaptCard = () => {
-    if (!te || !(h.adaptMod ?? true) || !zzKOn()) {
+    if (!te || !(settings.adaptMod ?? true) || !zzKOn()) {
       return null;
     }
     let a = zzAdapt();
-    let o = h.tdee || {};
+    let o = settings.tdee || {};
     let on = !!o.adaptOn;
-    let Uu = h.unit === 'lb' ? 'lb' : 'kg';
+    let Uu = settings.unit === 'lb' ? 'lb' : 'kg';
     let fk = (n) => Math.round(n).toLocaleString(locale());
     let row = (l, v) => (
       <div className="flex items-center justify-between gap-3 text-[12px] py-1">
@@ -2748,7 +2772,7 @@ export function App() {
             value={on}
             onChange={(q) => {
               if (!q || (!!a.ok && !a.weird)) {
-                b((u) => ({
+                setSettings((u) => ({
                   ...u,
                   tdee: {
                     ...(u.tdee || {}),
@@ -2777,7 +2801,7 @@ export function App() {
           {row('Calories notées (4 sem.)', Math.min(a.nK, 14) + ' / 14 jours')}
           {row('Pesées', Math.min(a.nW, 4) + ' / 4')}
           {row('Période couverte par les pesées', Math.min(a.span, 14) + ' / 14 jours')}
-          {!h.bodyTracking && (
+          {!settings.bodyTracking && (
             <p className="text-[11.5px] acc mt-2">
               Active le suivi du corps (Réglages → Modules) pour noter tes pesées.
             </p>
@@ -2885,10 +2909,10 @@ export function App() {
     }
     let pl = phoneLanguage();
     let lg = fresh && (pl === 'fr' || i18n.has(pl)) ? pl : x[2];
-    if (!fresh && (h.unit || 'kg') !== x[3]) {
+    if (!fresh && (settings.unit || 'kg') !== x[3]) {
       zzUnitTo(x[3]);
     }
-    b((u) => ({
+    setSettings((u) => ({
       ...u,
       country: c,
       lang: lg,
@@ -2901,7 +2925,8 @@ export function App() {
   };
   let zzLangNote = (c) => {
     let x = COUNTRIES.find((q) => q[0] === c) || COUNTRIES[0];
-    let lp = h.langPick && h.langPick !== 'auto' ? h.langPick : h.lang || x[2];
+    let lp =
+      settings.langPick && settings.langPick !== 'auto' ? settings.langPick : settings.lang || x[2];
     let ok = lp === 'fr' || i18n.has(lp);
     return (
       (ok
@@ -2910,7 +2935,7 @@ export function App() {
           languageName(lp) +
           " (traduction à venir : l'app s'affiche en anglais en attendant)") +
       ' · poids en ' +
-      (h.unit || x[3])
+      (settings.unit || x[3])
     );
   };
   let zzCtySelect = (val, onCh, st) => (
@@ -2930,10 +2955,10 @@ export function App() {
   );
   let zzLangSelect = () => (
     <select
-      value={h.langPick || 'auto'}
+      value={settings.langPick || 'auto'}
       onChange={(o) => {
         let v = o.target.value;
-        b((u) => ({
+        setSettings((u) => ({
           ...u,
           langPick: v,
         }));
@@ -3142,7 +3167,7 @@ export function App() {
     let last = k === P.length - 1;
     let close = () => {
       zzSetTour(null);
-      b((u) => ({
+      setSettings((u) => ({
         ...u,
         fsTour: true,
       }));
@@ -3225,21 +3250,21 @@ export function App() {
         id: 'tour',
         t: 'Découvrir FONTE',
         d: 'Chaque écran expliqué, en 2 minutes',
-        done: !!h.fsTour,
+        done: !!settings.fsTour,
         go: () => zzSetTour(0),
       },
       {
         id: 'prog',
         t: 'Créer ton programme',
         d: 'Tes séances types (Push, Pull, Jambes…)',
-        done: n.length > 0,
-        go: () => r('programs'),
+        done: programs.length > 0,
+        go: () => setTab('programs'),
       },
       {
         id: 'sess',
         t: 'Faire ta première séance',
         d: "Démarre-la depuis l'accueil, valide tes séries, termine",
-        done: i.length > 0,
+        done: history.length > 0,
         go: () => zzSetTour(2),
       },
       {
@@ -3250,14 +3275,14 @@ export function App() {
         go: () => hg(),
       },
     ];
-    if (h.bodyTracking) {
+    if (settings.bodyTracking) {
       st.push({
         id: 'body',
         t: 'Noter ton poids',
         d: 'Ton premier relevé du suivi du corps',
-        done: (L.entries || []).length > 0,
+        done: (body.entries || []).length > 0,
         go: () => {
-          r('profile');
+          setTab('profile');
           He('body');
           hx();
         },
@@ -3266,14 +3291,14 @@ export function App() {
     return st;
   };
   let zzFsCard = () => {
-    if (h.fsHide || (h.fsHide === undefined && i.length >= 5)) {
+    if (settings.fsHide || (settings.fsHide === undefined && history.length >= 5)) {
       return null;
     }
     let st = zzFsSteps();
     let dn = st.filter((x) => x.done).length;
     let all = dn === st.length;
     let hide = () =>
-      b((u) => ({
+      setSettings((u) => ({
         ...u,
         fsHide: true,
       }));
@@ -3619,7 +3644,7 @@ export function App() {
   };
   let qw = useMemo(() => {
     let o = new Map();
-    i.forEach((u) => {
+    history.forEach((u) => {
       let c = new Set();
       u.exercises.forEach((p) => {
         let m = zzK(p.name, p.equip, p.exId);
@@ -3630,12 +3655,12 @@ export function App() {
       });
     });
     return o;
-  }, [i, zzIx]);
+  }, [history, zzIx]);
   let Df = () => {
-    if (!d || !d.routineId) {
+    if (!activeSession || !activeSession.routineId) {
       return null;
     }
-    let o = i.filter((c) => c.routineId === d.routineId);
+    let o = history.filter((c) => c.routineId === activeSession.routineId);
     if (o.length) {
       return o;
     } else {
@@ -3649,7 +3674,7 @@ export function App() {
     if (p) {
       c.push(p);
     }
-    c.push(i);
+    c.push(history);
     for (let m of c) {
       for (let x of m) {
         let w = x.exercises.find((N) => u(N));
@@ -3667,7 +3692,7 @@ export function App() {
     if (p) {
       c.push(p);
     }
-    c.push(i);
+    c.push(history);
     for (let m of c) {
       for (let x of m) {
         let w = x.exercises.find((_) => u(_));
@@ -3746,7 +3771,7 @@ export function App() {
     };
   };
   let qa = (o) => {
-    let u = O.find((c) => norm(c.name) === norm(o || ''));
+    let u = exercises.find((c) => norm(c.name) === norm(o || ''));
     if (u && u.kind === 'cardio') {
       return {
         kind: 'cardio',
@@ -3766,7 +3791,7 @@ export function App() {
   };
   let Il = useMemo(() => {
     let o = startOfWeek(Date.now());
-    let u = i.filter((m) => m.date >= o);
+    let u = history.filter((m) => m.date >= o);
     let c = u.reduce((m, x) => m + x.exercises.reduce((w, N) => w + N.sets.length, 0), 0);
     let p = new Set(u.map((m) => startOfDay(m.date))).size;
     return {
@@ -3776,11 +3801,11 @@ export function App() {
       sets: c,
       days: p,
     };
-  }, [i]);
-  let Rs = i[0] || null;
+  }, [history]);
+  let Rs = history[0] || null;
   let zzWk = (() => {
     let o = startOfWeek(Date.now());
-    let lv = d && d.startTime >= o ? d : null;
+    let lv = activeSession && activeSession.startTime >= o ? activeSession : null;
     let ls = lv
       ? (lv.exercises || []).reduce(
           (m, x) => m + (x.sets || []).filter((q) => q && q.done).length,
@@ -3796,31 +3821,35 @@ export function App() {
   })();
   let Hw = (o) => {
     let u = o + 604800000;
-    let c = i.filter((p) => p.date >= o && p.date < u);
+    let c = history.filter((p) => p.date >= o && p.date < u);
     return {
       count: c.length,
       vol: c.reduce((p, m) => p + sessionVolume(m), 0),
       dur: c.reduce((p, m) => p + m.duration, 0),
     };
   };
-  let vt = h.goal || {
+  let vt = settings.goal || {
     type: 'none',
   };
-  let Un = vt.type === 'program' ? n.find((o) => o.id === vt.programId) : null;
+  let Un = vt.type === 'program' ? programs.find((o) => o.id === vt.programId) : null;
   useEffect(() => {
-    if (vt.type === 'program' && h.followedProgramId && vt.programId !== h.followedProgramId) {
-      b((o) => ({
+    if (
+      vt.type === 'program' &&
+      settings.followedProgramId &&
+      vt.programId !== settings.followedProgramId
+    ) {
+      setSettings((o) => ({
         ...o,
         goal: {
           ...o.goal,
-          programId: h.followedProgramId,
+          programId: settings.followedProgramId,
         },
       }));
     }
-  }, [h.followedProgramId, vt.type]);
+  }, [settings.followedProgramId, vt.type]);
   let Ff = (o) => {
     let u = o + 604800000;
-    let c = i.filter((p) => p.date >= o && p.date < u);
+    let c = history.filter((p) => p.date >= o && p.date < u);
     if (vt.type === 'count') {
       let p = Math.max(1, vt.target || 4);
       return {
@@ -3854,7 +3883,10 @@ export function App() {
     }
     return null;
   };
-  let dt = useMemo(() => (vt.type === 'none' ? null : Ff(startOfWeek(Date.now()))), [i, h.goal, n]);
+  let dt = useMemo(
+    () => (vt.type === 'none' ? null : Ff(startOfWeek(Date.now()))),
+    [history, settings.goal, programs],
+  );
   let $n = useMemo(() => {
     if (vt.type === 'none') {
       return 0;
@@ -3876,7 +3908,7 @@ export function App() {
       }
     }
     return u;
-  }, [i, h.goal, n]);
+  }, [history, settings.goal, programs]);
   let Hn = useMemo(() => {
     let o = Date.now();
     let u = o - 36720000000;
@@ -3885,7 +3917,7 @@ export function App() {
     let m = (v, k) => (v > 0 && k > 0 ? v * (1 + k / 30) : 0);
     let x = {};
     let w = {};
-    for (let v of i) {
+    for (let v of history) {
       let k = v.date >= u && v.date <= c;
       let P = v.date >= p;
       if (!!k || !!P) {
@@ -3922,7 +3954,7 @@ export function App() {
     }
     let _ = Math.floor(o / 604800000);
     return N[_ % N.length];
-  }, [i, zzIx]);
+  }, [history, zzIx]);
   let Vn = (o) =>
     o === 'cardio'
       ? {
@@ -4051,15 +4083,15 @@ export function App() {
   });
   let Wn = (o, u) => {
     let c = Vw(o, u);
-    if (d) {
+    if (activeSession) {
       vu(c);
     } else {
       pf.current = true;
       br.current = 0;
-      g(c);
+      setActiveSession(c);
       hr(false);
-      _f('carnet');
-      r('workout');
+      setSpace('carnet');
+      setTab('workout');
     }
   };
   let ax = () => {
@@ -4070,7 +4102,7 @@ export function App() {
     }
     let u = uid();
     let c = uid();
-    l((p) => [
+    setPrograms((p) => [
       ...p,
       {
         id: u,
@@ -4091,7 +4123,7 @@ export function App() {
       programId: u,
       routineId: c,
     });
-    r('programs');
+    setTab('programs');
   };
   let sx = (o) => {
     let u = new Set();
@@ -4111,9 +4143,9 @@ export function App() {
         }
       }),
     );
-    let c = O.filter((w) => u.has(w.id));
+    let c = exercises.filter((w) => u.has(w.id));
     let p = new Set(c.map((w) => w.muscle).filter(Boolean));
-    let m = he.filter((w) => p.has(w.id));
+    let m = muscles.filter((w) => p.has(w.id));
     let x = encodeShareCode({
       t: 'program',
       v: 1,
@@ -4160,7 +4192,7 @@ export function App() {
           kind: P.kind || 'strength',
           equip: P.equip || ((P.kind || 'strength') === 'strength' ? 'autre' : null),
         },
-        [...O, ...m],
+        [...exercises, ...m],
       );
       if (A) {
         p[norm(P.name) + '|' + (P.equip || '')] = A.id;
@@ -4196,11 +4228,11 @@ export function App() {
     });
     let x = o.program.name || 'Programme importé';
     let w = x;
-    if (n.some((P) => norm(P.name) === norm(w))) {
+    if (programs.some((P) => norm(P.name) === norm(w))) {
       w = x + ' (importé)';
     }
     let N = 2;
-    while (n.some((P) => norm(P.name) === norm(w))) {
+    while (programs.some((P) => norm(P.name) === norm(w))) {
       w = `${x} (import\xE9 ${N++})`;
     }
     let _ = {
@@ -4223,12 +4255,12 @@ export function App() {
       })),
     };
     if (c.length) {
-      $e((P) => [...P, ...c]);
+      setMuscles((P) => [...P, ...c]);
     }
     if (m.length) {
-      le((P) => [...P, ...m]);
+      setExercises((P) => [...P, ...m]);
     }
-    l((P) => [...P, _]);
+    setPrograms((P) => [...P, _]);
     let v = _.routines.length;
     let k = m.length;
     pu('');
@@ -4252,21 +4284,21 @@ export function App() {
     setTimeout(() => el(null), 2000);
   };
   let Kw = () => {
-    zzFreeze(O.filter(isStarterExercise).map((u) => u.id));
-    le((o) => o.filter((u) => !isStarterExercise(u)));
+    zzFreeze(exercises.filter(isStarterExercise).map((u) => u.id));
+    setExercises((o) => o.filter((u) => !isStarterExercise(u)));
   };
   let rx = () => {
-    le((o) => {
+    setExercises((o) => {
       let c = buildStarterExercises().filter((p) => !zzClash(p, o));
       return [...o, ...c];
     });
   };
-  let Bf = O.filter((o) => isStarterExercise(o)).length;
-  let Mt = (o) => g((u) => u && o(structuredClone(u)));
+  let Bf = exercises.filter((o) => isStarterExercise(o)).length;
+  let Mt = (o) => setActiveSession((u) => u && o(structuredClone(u)));
   let zzRecOf = (L0) => {
     let sn = new Set();
     let out = [];
-    for (let w of i || []) {
+    for (let w of history || []) {
       for (let x of w.exercises || []) {
         let k = x.exId || x.name;
         if (sn.has(k)) {
@@ -4288,7 +4320,7 @@ export function App() {
       vol: 0,
       n: 0,
     };
-    for (let q of i || []) {
+    for (let q of history || []) {
       let m = (q.exercises || []).find((x) => u(x));
       if (!m) {
         continue;
@@ -4314,7 +4346,7 @@ export function App() {
     return r;
   };
   let zzPrF = (t) => {
-    let U = h.unit || 'kg';
+    let U = settings.unit || 'kg';
     let r = (n) => (Math.round(n * 10) / 10).toLocaleString(locale());
     let R = (n) => Math.round(n).toLocaleString(locale());
     if (t.k === 'v') {
@@ -4335,7 +4367,7 @@ export function App() {
     });
   let zzRg = (o, u) => {
     try {
-      let ex = d && d.exercises[o];
+      let ex = activeSession && activeSession.exercises[o];
       if (!ex || ex.kind !== 'strength') {
         return;
       }
@@ -4362,7 +4394,7 @@ export function App() {
         return;
       }
       let rg = lo && hi && lo !== hi;
-      zzSetToast({
+      setToast({
         name: ex.name + (rg ? ' — fourchette validée' : ' — objectif atteint'),
         text: `Toutes tes s\u00e9ries \u00e0 ${top} reps ou plus : monte la charge la prochaine fois.`,
         act: null,
@@ -4375,7 +4407,7 @@ export function App() {
       if (zzToastT.current) {
         clearTimeout(zzToastT.current);
       }
-      zzToastT.current = setTimeout(() => zzSetToast(null), 6000);
+      zzToastT.current = setTimeout(() => setToast(null), 6000);
     } catch (_) {}
   };
   let Qw = (o, u) => {
@@ -4386,9 +4418,9 @@ export function App() {
       if (p.done) {
         c.lastSetAt = Date.now();
       }
-      if (p.done && h.restOn) {
+      if (p.done && settings.restOn) {
         let m = c.exercises[o].rest;
-        let x = m === 0 ? null : typeof m == 'number' ? m : h.restTarget || 90;
+        let x = m === 0 ? null : typeof m == 'number' ? m : settings.restTarget || 90;
         c.rest = x
           ? {
               startedAt: Date.now(),
@@ -4451,7 +4483,7 @@ export function App() {
   };
   let ox = (o, u, c, p) => {
     if (c) {
-      le((x) => [...x, o]);
+      setExercises((x) => [...x, o]);
     }
     let m =
       o.kind === 'strength' && p && (p.repLo || p.repHi || p.rpe)
@@ -4518,7 +4550,7 @@ export function App() {
   };
   let ak = (o, u, c, p) => {
     if (c) {
-      le((x) => [...x, o]);
+      setExercises((x) => [...x, o]);
     }
     let m =
       o.kind === 'strength' && p && (p.repLo || p.repHi || p.rpe)
@@ -4602,13 +4634,13 @@ export function App() {
     }
   };
   let Gn = useMemo(() => {
-    if (!d) {
+    if (!activeSession) {
       return null;
     }
     let o = 0;
     let u = 0;
     let c = 0;
-    d.exercises.forEach((p) => {
+    activeSession.exercises.forEach((p) => {
       let m = qa(p.name).kind;
       p.sets.forEach((x) => {
         if (x.done) {
@@ -4626,14 +4658,18 @@ export function App() {
       volume: u,
       timeSec: c,
     };
-  }, [d]);
+  }, [activeSession]);
   let sk = () => {
-    if (!d) {
+    if (!activeSession) {
       return null;
     }
-    for (let o of n) {
+    for (let o of programs) {
       for (let u of o.routines) {
-        if (d.routineId ? u.id === d.routineId : o.name === d.program && u.name === d.name) {
+        if (
+          activeSession.routineId
+            ? u.id === activeSession.routineId
+            : o.name === activeSession.program && u.name === activeSession.name
+        ) {
           return {
             program: o,
             routine: u,
@@ -4644,7 +4680,7 @@ export function App() {
     return null;
   };
   let rk = () =>
-    d.exercises.map((o) => {
+    activeSession.exercises.map((o) => {
       let u = qa(o.name);
       let zR = o.rotId ? zzIx.byId.get(o.rotId) : null;
       let zL = zR ? null : zzLib(o);
@@ -4696,7 +4732,7 @@ export function App() {
       ]),
     );
   let Ms =
-    tg && d
+    tg && activeSession
       ? (() => {
           let o = sk();
           if (!o) {
@@ -4794,7 +4830,7 @@ export function App() {
         exercises: Ms.shape,
       }));
     }
-    let o = d.exercises
+    let o = activeSession.exercises
       .map((x) => {
         let w = qu(x);
         let N = w
@@ -4903,28 +4939,28 @@ export function App() {
       }
     });
     Zh({
-      name: d.name,
-      duration: Date.now() - d.startTime,
+      name: activeSession.name,
+      duration: Date.now() - activeSession.startTime,
       sets: u,
       volume: Math.round(c),
       prs: p,
     });
-    f((x) => [
+    setHistory((x) => [
       {
-        id: d.id,
-        name: d.name,
-        program: d.program,
-        routineId: d.routineId || null,
-        date: d.startTime,
-        duration: Date.now() - d.startTime,
+        id: activeSession.id,
+        name: activeSession.name,
+        program: activeSession.program,
+        routineId: activeSession.routineId || null,
+        date: activeSession.startTime,
+        duration: Date.now() - activeSession.startTime,
         review: ag.trim() || null,
         exercises: o,
       },
       ...x,
     ]);
-    let m = new Set(d.exercises.filter((x) => x.rotId).map((x) => x.rotId));
+    let m = new Set(activeSession.exercises.filter((x) => x.rotId).map((x) => x.rotId));
     if (m.size) {
-      le((x) =>
+      setExercises((x) =>
         x.map((w) =>
           m.has(w.id) && w.kind === 'rotation'
             ? {
@@ -4935,7 +4971,7 @@ export function App() {
         ),
       );
     }
-    g(null);
+    setActiveSession(null);
     pr(false);
     sf('');
     hr(false);
@@ -4946,10 +4982,10 @@ export function App() {
   let ux = (o) => (o?.snoozeUntil ? o.snoozeUntil : (o?.startTime || 0) + lk);
   let zf = (o) => ux(o) + ik;
   let dx = () => {
-    if (!d) {
+    if (!activeSession) {
       return;
     }
-    let o = d.exercises
+    let o = activeSession.exercises
       .map((c) => {
         let p = qu(c);
         let m = p
@@ -4998,22 +5034,22 @@ export function App() {
       .filter((c) => c.sets.length);
     if (!o.length) {
       hu({
-        name: d.name,
+        name: activeSession.name,
         saved: false,
       });
-      g(null);
+      setActiveSession(null);
       hr(false);
       return;
     }
-    let u = d.lastSetAt ? d.lastSetAt + 300000 : Date.now();
-    f((c) => [
+    let u = activeSession.lastSetAt ? activeSession.lastSetAt + 300000 : Date.now();
+    setHistory((c) => [
       {
-        id: d.id,
-        name: d.name,
-        program: d.program,
-        routineId: d.routineId || null,
-        date: d.startTime,
-        duration: Math.max(60000, u - d.startTime),
+        id: activeSession.id,
+        name: activeSession.name,
+        program: activeSession.program,
+        routineId: activeSession.routineId || null,
+        date: activeSession.startTime,
+        duration: Math.max(60000, u - activeSession.startTime),
         review: null,
         autoClosed: true,
         exercises: o,
@@ -5021,11 +5057,11 @@ export function App() {
       ...c,
     ]);
     hu({
-      name: d.name,
+      name: activeSession.name,
       saved: true,
       sets: o.reduce((c, p) => c + p.sets.length, 0),
     });
-    g(null);
+    setActiveSession(null);
     hr(false);
     pr(false);
   };
@@ -5036,13 +5072,13 @@ export function App() {
     });
   };
   let cx = () => {
-    g(null);
+    setActiveSession(null);
     pr(false);
     sf('');
     hr(false);
   };
   let zzUnitTo = (o) => {
-    let q0 = h.unit || 'kg';
+    let q0 = settings.unit || 'kg';
     if (o === q0) {
       return;
     }
@@ -5077,7 +5113,7 @@ export function App() {
             sets: e.sets.map(cs),
           }
         : e;
-    f((q) =>
+    setHistory((q) =>
       (q || []).map((z) =>
         z && Array.isArray(z.exercises)
           ? {
@@ -5087,7 +5123,7 @@ export function App() {
           : z,
       ),
     );
-    g((q) =>
+    setActiveSession((q) =>
       q && Array.isArray(q.exercises)
         ? {
             ...q,
@@ -5095,7 +5131,7 @@ export function App() {
           }
         : q,
     );
-    T((q) => ({
+    setBody((q) => ({
       ...q,
       entries: (q.entries || []).map((e) =>
         e
@@ -5110,7 +5146,7 @@ export function App() {
           : e,
       ),
     }));
-    b((q) => ({
+    setSettings((q) => ({
       ...q,
       unit: o,
       ...(q.tdee && q.tdee.weight != null && q.tdee.weight !== ''
@@ -5124,10 +5160,10 @@ export function App() {
     }));
   };
   setLiveSync({
-    d: d,
+    d: activeSession,
     dx: dx,
     sync: (q) => {
-      if (!Ig || !cl.current || !G) {
+      if (!Ig || !cl.current || !user) {
         return;
       }
       if (q) {
@@ -5145,14 +5181,14 @@ export function App() {
     },
   });
   let zzLiveSet = 0;
-  let Ar = (o, u) => l((c) => c.map((p) => (p.id === o ? u(structuredClone(p)) : p)));
+  let Ar = (o, u) => setPrograms((c) => c.map((p) => (p.id === o ? u(structuredClone(p)) : p)));
   let Dt = (o, u, c) =>
     Ar(o, (p) => {
       p.routines = p.routines.map((m) => (m.id === u ? c(m) : m));
       return p;
     });
   let zzCopyRt = (o, u, c) => {
-    let p = n.find((w) => w.id === c);
+    let p = programs.find((w) => w.id === c);
     if (!p) {
       return;
     }
@@ -5175,7 +5211,7 @@ export function App() {
     setTimeout(() => ba(null), 3500);
   };
   let fx = (o, u) =>
-    D((c) => {
+    setExerciseNotes((c) => {
       let p = norm(o);
       let m = {
         ...c,
@@ -5200,7 +5236,7 @@ export function App() {
             name: zn,
           }
         : zx0;
-    le((zl) =>
+    setExercises((zl) =>
       zl.map((ze0) => {
         let zr =
           norm(ze0.name) === zk
@@ -5219,7 +5255,7 @@ export function App() {
         }
       }),
     );
-    l((zp) =>
+    setPrograms((zp) =>
       zp.map((zP) => ({
         ...zP,
         routines: (zP.routines || []).map((zR) => ({
@@ -5228,7 +5264,7 @@ export function App() {
         })),
       })),
     );
-    g((zw) =>
+    setActiveSession((zw) =>
       zw && Array.isArray(zw.exercises)
         ? {
             ...zw,
@@ -5236,13 +5272,13 @@ export function App() {
           }
         : zw,
     );
-    f((zh) =>
+    setHistory((zh) =>
       zh.map((zs) => ({
         ...zs,
         exercises: (zs.exercises || []).map(zm),
       })),
     );
-    D((zv) => {
+    setExerciseNotes((zv) => {
       if (!zv || zv[zk] === undefined) {
         return zv;
       }
@@ -5276,11 +5312,11 @@ export function App() {
   };
   let px = useMemo(() => {
     let o = new Set([startOfWeek(Date.now())]);
-    j.forEach((u) => o.add(u.weekStart));
+    reviews.forEach((u) => o.add(u.weekStart));
     return [...o].sort((u, c) => c - u);
-  }, [j]);
+  }, [reviews]);
   let qf = (o) => {
-    let u = j.find((c) => c.weekStart === o);
+    let u = reviews.find((c) => c.weekStart === o);
     yu(
       u
         ? {
@@ -5298,7 +5334,7 @@ export function App() {
         o[u.id] = c;
       }
     });
-    S((u) => {
+    setReviews((u) => {
       let c = u.filter((p) => p.weekStart !== of);
       if (Object.keys(o).length) {
         return [
@@ -5317,8 +5353,8 @@ export function App() {
     yu({});
   };
   useEffect(() => {
-    if (a === 'body' && !!h.bodyTracking) {
-      L.entries.forEach((o) => {
+    if (tab === 'body' && !!settings.bodyTracking) {
+      body.entries.forEach((o) => {
         (o.photoKeys || []).forEach((u) => {
           if (!Ba[u]) {
             window.storage
@@ -5336,13 +5372,13 @@ export function App() {
         });
       });
     }
-  }, [a, L.entries, h.bodyTracking]);
+  }, [tab, body.entries, settings.bodyTracking]);
   useEffect(() => {
     ff.current = false;
   }, [ze?.index, ze?.type, ze == null]);
   let mx = useRef({});
   useEffect(() => {
-    if (!G || !Ku.length) {
+    if (!user || !Ku.length) {
       return;
     }
     let o = setTimeout(() => {
@@ -5355,15 +5391,15 @@ export function App() {
       });
     }, 2500);
     return () => clearTimeout(o);
-  }, [n, G?.id]);
+  }, [programs, user?.id]);
   useEffect(() => {
-    if (!G) {
+    if (!user) {
       return;
     }
     let o = () => {
       if (document.visibilityState === 'visible') {
-        Vu(G.id);
-        ns(G.id);
+        Vu(user.id);
+        ns(user.id);
         Lx();
       }
     };
@@ -5373,15 +5409,15 @@ export function App() {
       document.removeEventListener('visibilitychange', o);
       window.removeEventListener('focus', o);
     };
-  }, [G?.id, xe?.id]);
+  }, [user?.id, xe?.id]);
   useEffect(() => {
-    if (G) {
+    if (user) {
       Lx();
-      Vu(G.id);
+      Vu(user.id);
     }
-  }, [xe?.id, G?.id]);
+  }, [xe?.id, user?.id]);
   useEffect(() => {
-    O.forEach((o) => {
+    exercises.forEach((o) => {
       let u = zzImgK(o);
       if (yr[u] === undefined) {
         if (!o.imgKey) {
@@ -5407,10 +5443,10 @@ export function App() {
           );
       }
     });
-  }, [O]);
+  }, [exercises]);
   useEffect(() => {
-    if (d) {
-      d.exercises.forEach((o) => {
+    if (activeSession) {
+      activeSession.exercises.forEach((o) => {
         let c = zzLibR(o);
         if (!c) {
           return;
@@ -5442,33 +5478,33 @@ export function App() {
           );
       });
     }
-  }, [d?.id, d?.exercises?.length, O]);
+  }, [activeSession?.id, activeSession?.exercises?.length, exercises]);
   useEffect(() => {
-    if (a === 'friends' && G && Mu === 'list') {
-      Er(G.id);
+    if (tab === 'friends' && user && Mu === 'list') {
+      Er(user.id);
     }
-    if (a === 'profile' && G && ts.length > 0) {
+    if (tab === 'profile' && user && ts.length > 0) {
       Ox(ts);
     }
-  }, [a]);
+  }, [tab]);
   let Uu = () => {
     fr(null);
     window.storage.set('gymlog-onboarded', JSON.stringify(true)).catch(() => {});
   };
   useEffect(() => {
-    if (na === 1 && G) {
+    if (na === 1 && user) {
       fr(2);
     }
-  }, [G]);
+  }, [user]);
   useEffect(() => {
-    if (na != null && na >= 2 && (i.length > 0 || n.length > 0)) {
+    if (na != null && na >= 2 && (history.length > 0 || programs.length > 0)) {
       Uu();
     }
-  }, [i, n]);
+  }, [history, programs]);
   let hx = () => {
-    if (h.bodyMode === 'week') {
+    if (settings.bodyMode === 'week') {
       let o = startOfWeek(Date.now());
-      let u = L.entries.find(
+      let u = body.entries.find(
         (c) => Array.isArray(c.weighins) && c.weighins.length > 0 && startOfWeek(c.date) === o,
       );
       if (u) {
@@ -5512,7 +5548,7 @@ export function App() {
         photoKeys: [...(o.photoKeys || [])],
       });
     } else {
-      let u = h.bodyMode === 'week';
+      let u = settings.bodyMode === 'week';
       let c = toISODate(Date.now());
       Xe({
         editId: null,
@@ -5654,7 +5690,7 @@ export function App() {
         : {}),
       photoKeys: be.photoKeys,
     };
-    T((A) => ({
+    setBody((A) => ({
       entries: [...A.entries.filter((R) => R.id !== P.id), P].sort((R, q) => q.date - R.date),
     }));
     Nu(false);
@@ -5663,7 +5699,7 @@ export function App() {
   let hk = (o) => {
     if (o) {
       (o.photoKeys || []).forEach((u) => window.storage.delete(u).catch(() => {}));
-      T((u) => ({
+      setBody((u) => ({
         entries: u.entries.filter((c) => c.id !== o.id),
       }));
       Nu(false);
@@ -5673,7 +5709,7 @@ export function App() {
   let _l = useMemo(() => {
     let o = {};
     BODY_MEASURES.forEach((u) => {
-      for (let c of L.entries) {
+      for (let c of body.entries) {
         if (c.vals && c.vals[u.id] != null) {
           o[u.id] = c.vals[u.id];
           break;
@@ -5681,12 +5717,12 @@ export function App() {
       }
     });
     return o;
-  }, [L.entries]);
-  let $f = useMemo(() => L.entries.filter((o) => o.weight != null), [L.entries]);
-  let gk = (o) => L.entries.find((u) => (u.photoKeys || []).includes(o));
+  }, [body.entries]);
+  let $f = useMemo(() => body.entries.filter((o) => o.weight != null), [body.entries]);
+  let gk = (o) => body.entries.find((u) => (u.photoKeys || []).includes(o));
   let xk = (o) => {
     window.storage.delete(o).catch(() => {});
-    T((u) => ({
+    setBody((u) => ({
       entries: u.entries.map((c) => ({
         ...c,
         photoKeys: (c.photoKeys || []).filter((p) => p !== o),
@@ -5698,7 +5734,7 @@ export function App() {
   let xx = (o) => {
     let u = zzM(o);
     let c = 0;
-    for (let p of i) {
+    for (let p of history) {
       let m = p.exercises.find((x) => u(x));
       if (m) {
         m.sets.forEach((x) => {
@@ -5717,7 +5753,7 @@ export function App() {
     let u = zzM(o);
     let c = 0;
     let p = 0;
-    for (let v of i) {
+    for (let v of history) {
       let k = v.exercises.find((P) => u(P));
       if (k) {
         k.sets.forEach((P) => {
@@ -5736,7 +5772,7 @@ export function App() {
     if (_) {
       N.push(_);
     }
-    N.push(i);
+    N.push(history);
     for (let v of N) {
       for (let k of v) {
         let P = k.exercises.find((q) => u(q));
@@ -5774,7 +5810,7 @@ export function App() {
     let c = zzKeyOf(o);
     let zzMc = zzM(c);
     let p = [];
-    for (let z of i) {
+    for (let z of history) {
       let w = z.exercises.find((N) => zzMc(N));
       if (!w) {
         continue;
@@ -5782,7 +5818,7 @@ export function App() {
       let g = null;
       let r = null;
       if (z.routineId) {
-        for (let v of n) {
+        for (let v of programs) {
           let k = v.routines.find((P) => P.id === z.routineId);
           if (k) {
             g = v;
@@ -5792,7 +5828,7 @@ export function App() {
         }
       }
       if (!g && z.program) {
-        g = n.find((v) => norm(v.name) === norm(z.program)) || null;
+        g = programs.find((v) => norm(v.name) === norm(z.program)) || null;
       }
       if (!r && g) {
         r = g.routines.find((v) => norm(v.name) === norm(z.name || '')) || null;
@@ -5915,7 +5951,7 @@ export function App() {
     let R = [];
     let q = [];
     let F = [];
-    let re = [...i].reverse();
+    let re = [...history].reverse();
     for (let we of re) {
       let fe = we.exercises.find((se) => u(se));
       if (!fe) {
@@ -5971,7 +6007,7 @@ export function App() {
         });
       }
     }
-    for (let we of i) {
+    for (let we of history) {
       let fe = we.exercises.find((Z) => u(Z));
       if (fe) {
         p++;
@@ -6049,7 +6085,7 @@ export function App() {
   };
   let vx = async () => {
     let o = {};
-    for (let u of L.entries) {
+    for (let u of body.entries) {
       for (let c of u.photoKeys || []) {
         let p = Ba[c];
         if (!p) {
@@ -6063,18 +6099,18 @@ export function App() {
       }
     }
     return {
-      programs: n,
-      history: i,
-      body: L,
-      exNotes: M,
-      kcalLog: zzKcal,
-      reviews: j,
-      monthReviews: y,
-      exercises: O,
-      customMuscles: he,
-      customEquips: zzEq,
-      coachLib: zzCL,
-      settings: h,
+      programs: programs,
+      history: history,
+      body: body,
+      exNotes: exerciseNotes,
+      kcalLog: kcalLog,
+      reviews: reviews,
+      monthReviews: monthReviews,
+      exercises: exercises,
+      customMuscles: muscles,
+      customEquips: equipments,
+      coachLib: coachLibrary,
+      settings: settings,
       photosData: o,
       savedAt: new Date().toISOString(),
     };
@@ -6095,12 +6131,12 @@ export function App() {
     let u = await o('gymlog-history');
     let c = await o('gymlog-programs');
     let p = await o('gymlog-body');
-    let m = Array.isArray(u) && u.length >= (i?.length || 0) ? u : i || [];
-    let x = Array.isArray(c) && c.length >= (n?.length || 0) ? c : n || [];
+    let m = Array.isArray(u) && u.length >= (history?.length || 0) ? u : history || [];
+    let x = Array.isArray(c) && c.length >= (programs?.length || 0) ? c : programs || [];
     let w =
-      p && (p.entries?.length || 0) >= (L?.entries?.length || 0)
+      p && (p.entries?.length || 0) >= (body?.entries?.length || 0)
         ? p
-        : L || {
+        : body || {
             entries: [],
           };
     let N = Date.now() - 31536000000;
@@ -6215,16 +6251,16 @@ export function App() {
     let p = await o('gymlog-programs');
     let m = await o('gymlog-reviews');
     let x = await o('gymlog-settings');
-    let w = Array.isArray(u) && u.length >= (i?.length || 0) ? u : i || [];
+    let w = Array.isArray(u) && u.length >= (history?.length || 0) ? u : history || [];
     let N =
-      c && (c.entries?.length || 0) >= (L?.entries?.length || 0)
+      c && (c.entries?.length || 0) >= (body?.entries?.length || 0)
         ? c
-        : L || {
+        : body || {
             entries: [],
           };
-    let _ = Array.isArray(p) && p.length >= (n?.length || 0) ? p : n || [];
-    let v = Array.isArray(m) ? m : j || [];
-    let k = x || h || {};
+    let _ = Array.isArray(p) && p.length >= (programs?.length || 0) ? p : programs || [];
+    let v = Array.isArray(m) ? m : reviews || [];
+    let k = x || settings || {};
     let P = Date.now() - 31536000000;
     let A = (w || [])
       .filter(($) => ($.date || 0) >= P)
@@ -6331,7 +6367,7 @@ export function App() {
       body: q,
       photos: F,
       reviews: v,
-      monthReviews: (await o('gymlog-month-reviews')) || y || [],
+      monthReviews: (await o('gymlog-month-reviews')) || monthReviews || [],
       programs: (_ || []).map(($) => ({
         id: $.id,
         name: $.name,
@@ -6404,7 +6440,7 @@ export function App() {
       zzStick.current = true;
       Af((data || []).slice().reverse());
       zzSetMore((data || []).length === 30);
-      let m = G?.id;
+      let m = user?.id;
       let x = (data || []).filter((w) => w.sender !== m && !w.read_at).map((w) => w.id);
       if (x.length) {
         await c
@@ -6449,7 +6485,7 @@ export function App() {
     zzSetOlder(false);
   };
   let zzPhoto = async (o, u, c) => {
-    if (!!c && !!G) {
+    if (!!c && !!user) {
       zzSetUp(true);
       try {
         let p = await oe();
@@ -6471,7 +6507,7 @@ export function App() {
         let { error: P } = await p.from('coach_messages').insert({
           coach_id: o,
           athlete_id: u,
-          sender: G.id,
+          sender: user.id,
           text: '',
           image_url: data.publicUrl,
         });
@@ -6490,14 +6526,14 @@ export function App() {
   };
   let wx = async (o, u) => {
     let c = kl.trim();
-    if (!!c && !!G) {
+    if (!!c && !!user) {
       Wg(true);
       try {
         let p = await oe();
         let { error } = await p.from('coach_messages').insert({
           coach_id: o,
           athlete_id: u,
-          sender: G.id,
+          sender: user.id,
           text: c,
         });
         if (error) {
@@ -6548,7 +6584,7 @@ export function App() {
     }
   };
   let Lx = async () => {
-    if (!G) {
+    if (!user) {
       Ll(0);
       ju({});
       return;
@@ -6560,8 +6596,8 @@ export function App() {
           .from('coach_messages')
           .select('id')
           .eq('coach_id', xe.id)
-          .eq('athlete_id', G.id)
-          .neq('sender', G.id)
+          .eq('athlete_id', user.id)
+          .neq('sender', user.id)
           .is('read_at', null);
         Ll((data || []).length);
       } else {
@@ -6571,8 +6607,8 @@ export function App() {
         let { data } = await o
           .from('coach_messages')
           .select('athlete_id')
-          .eq('coach_id', G.id)
-          .neq('sender', G.id)
+          .eq('coach_id', user.id)
+          .neq('sender', user.id)
           .is('read_at', null);
         let c = {};
         (data || []).forEach((p) => {
@@ -6585,7 +6621,7 @@ export function App() {
     } catch {}
   };
   let Ck = async (o, u) => {
-    if (G) {
+    if (user) {
       Ts(true);
       Ve(null);
       try {
@@ -6610,7 +6646,7 @@ export function App() {
           })),
         };
         let { error } = await c.from('coach_assignments').insert({
-          coach_id: G.id,
+          coach_id: user.id,
           athlete_id: o,
           action: 'add',
           program: p,
@@ -6632,13 +6668,13 @@ export function App() {
     }
   };
   let Cx = async (o, u, c) => {
-    if (G) {
+    if (user) {
       Ts(true);
       Ve(null);
       try {
         let p = await oe();
         let { error } = await p.from('coach_assignments').insert({
-          coach_id: G.id,
+          coach_id: user.id,
           athlete_id: o,
           action: 'remove',
           program_ref: u || c,
@@ -6660,13 +6696,13 @@ export function App() {
     }
   };
   let Sk = async (o) => {
-    if (!!G && !!o?.forAthlete) {
+    if (!!user && !!o?.forAthlete) {
       try {
         let u = await oe();
         let c = {};
         (o.routines || []).forEach((m) =>
           (m.exercises || []).forEach((x) => {
-            let zzAll = [...O, ...zzBk(o.forAthlete).ex];
+            let zzAll = [...exercises, ...zzBk(o.forAthlete).ex];
             let w =
               (x.exId && zzAll.find((N) => N.id === x.exId)) ||
               zzAll.find(
@@ -6711,7 +6747,7 @@ export function App() {
           exDefs: c,
         };
         await u.from('coach_assignments').insert({
-          coach_id: G.id,
+          coach_id: user.id,
           athlete_id: o.forAthlete,
           action: 'upsert',
           program: p,
@@ -6721,13 +6757,13 @@ export function App() {
     }
   };
   let Kn = async (o, u, c) => {
-    if (G) {
+    if (user) {
       Ts(true);
       Ve(null);
       try {
         let p = await oe();
         let { error } = await p.from('coach_assignments').insert({
-          coach_id: G.id,
+          coach_id: user.id,
           athlete_id: o,
           action: 'settings',
           program: u,
@@ -6805,13 +6841,13 @@ export function App() {
     }
   };
   let _k = async (o, u) => {
-    if (G) {
+    if (user) {
       Ts(true);
       Ve(null);
       try {
         let c = await oe();
         let { error } = await c.from('coach_assignments').insert({
-          coach_id: G.id,
+          coach_id: user.id,
           athlete_id: o,
           action: 'diet',
           program: u,
@@ -6867,7 +6903,7 @@ export function App() {
         for (let m of data) {
           if (m.action === 'diet' && m.program) {
             let { tdee, plan } = m.program;
-            b((N) => ({
+            setSettings((N) => ({
               ...N,
               ...(tdee
                 ? {
@@ -6890,7 +6926,7 @@ export function App() {
               x.dietOn = m.program.dietOn;
             }
             if (m.program.dietOn === false) {
-              b((N) => ({
+              setSettings((N) => ({
                 ...N,
                 tdee: null,
                 dietPlan: null,
@@ -6915,7 +6951,7 @@ export function App() {
               x.bodyMode = m.program.bodyMode;
             }
             if (Object.keys(x).length) {
-              b((w) => ({
+              setSettings((w) => ({
                 ...w,
                 ...x,
               }));
@@ -6926,9 +6962,9 @@ export function App() {
             let zzNM = [];
             let zzCE = {};
             let zzCM = {};
-            let zzR = (P) => remapExercise(P, zzEq, he, zzNE, zzNM, zzCE, zzCM);
+            let zzR = (P) => remapExercise(P, equipments, muscles, zzNE, zzNM, zzCE, zzCM);
             let zzD = Object.values(x).map((P) => zzR(P));
-            le((N) => {
+            setExercises((N) => {
               let zzSK = (k) =>
                 norm(k.name) +
                 '|' +
@@ -6974,12 +7010,12 @@ export function App() {
               })),
             };
             if (zzNE.length) {
-              zzSetEq((P) => [...P, ...zzNE]);
+              setEquipments((P) => [...P, ...zzNE]);
             }
             if (zzNM.length) {
-              $e((P) => [...P, ...zzNM]);
+              setMuscles((P) => [...P, ...zzNM]);
             }
-            l((N) => {
+            setPrograms((N) => {
               let _ = N.findIndex((k) => k.coachProgId && k.coachProgId === m.program_ref);
               if (_ === -1) {
                 return [
@@ -7011,19 +7047,19 @@ export function App() {
                 name: w.name,
                 days: w.days || [],
                 exercises: (w.exercises || []).map((N) =>
-                  remapExercise(N, zzEq, he, zzNE, zzNM, zzCE, zzCM),
+                  remapExercise(N, equipments, muscles, zzNE, zzNM, zzCE, zzCM),
                 ),
               })),
             };
             if (zzNE.length) {
-              zzSetEq((w) => [...w, ...zzNE]);
+              setEquipments((w) => [...w, ...zzNE]);
             }
             if (zzNM.length) {
-              $e((w) => [...w, ...zzNM]);
+              setMuscles((w) => [...w, ...zzNM]);
             }
-            l((w) => [...w, x]);
+            setPrograms((w) => [...w, x]);
           } else if (m.action === 'remove' && m.program_ref) {
-            l((x) =>
+            setPrograms((x) =>
               x.filter(
                 (w) =>
                   !w.fromCoach ||
@@ -7118,43 +7154,43 @@ export function App() {
       return false;
     }
     if (Array.isArray(o.programs)) {
-      l(o.programs);
+      setPrograms(o.programs);
     }
     if (Array.isArray(o.history)) {
-      f(o.history);
+      setHistory(o.history);
     }
     if (o.exNotes && typeof o.exNotes == 'object') {
-      D(o.exNotes);
+      setExerciseNotes(o.exNotes);
     }
     if (o.kcalLog && typeof o.kcalLog == 'object' && !Array.isArray(o.kcalLog)) {
-      zzSetKcal(o.kcalLog);
+      setKcalLog(o.kcalLog);
     }
     if (Array.isArray(o.reviews)) {
-      S(o.reviews);
+      setReviews(o.reviews);
     }
     if (Array.isArray(o.monthReviews)) {
-      I(o.monthReviews);
+      setMonthReviews(o.monthReviews);
     }
     if (Array.isArray(o.exercises)) {
-      le(o.exercises);
+      setExercises(o.exercises);
     }
     if (Array.isArray(o.customMuscles)) {
-      $e(o.customMuscles);
+      setMuscles(o.customMuscles);
     }
     if (Array.isArray(o.customEquips)) {
-      zzSetEq(o.customEquips);
+      setEquipments(o.customEquips);
     }
     if (o.coachLib && typeof o.coachLib == 'object') {
-      zzSetCL(o.coachLib);
+      setCoachLibrary(o.coachLib);
     }
     if (o.settings && typeof o.settings == 'object') {
-      b((u) => ({
+      setSettings((u) => ({
         ...DEFAULT_SETTINGS,
         ...o.settings,
       }));
     }
     if (o.body && typeof o.body == 'object') {
-      T(normalizeBodyData(o.body));
+      setBody(normalizeBodyData(o.body));
     }
     if (o.photosData && typeof o.photosData == 'object') {
       for (let [u, c] of Object.entries(o.photosData)) {
@@ -7186,9 +7222,9 @@ export function App() {
       o.auth.onAuthStateChange((v, k) => {
         if (v === 'PASSWORD_RECOVERY') {
           hl(true);
-          r('settings');
+          setTab('settings');
           if (k?.user) {
-            wr({
+            setUser({
               id: k.user.id,
               email: k.user.email,
             });
@@ -7199,7 +7235,7 @@ export function App() {
         try {
           window.history.replaceState(null, '', location.pathname);
         } catch {}
-        r('settings');
+        setTab('settings');
         de({
           ok: false,
           text: 'Lien expiré ou invalide. Refais une demande de réinitialisation.',
@@ -7214,9 +7250,9 @@ export function App() {
           window.history.replaceState(null, '', location.pathname);
         } catch {}
         hl(true);
-        r('settings');
+        setTab('settings');
         if (_) {
-          wr({
+          setUser({
             id: _.id,
             email: _.email,
           });
@@ -7229,7 +7265,7 @@ export function App() {
             window.history.replaceState(null, '', location.pathname);
           } catch {}
         }
-        wr({
+        setUser({
           id: _.id,
           email: _.email,
         });
@@ -7263,7 +7299,7 @@ export function App() {
       });
       let { data } = await o.auth.getSession();
       if (data?.session?.user) {
-        wr({
+        setUser({
           id: data.session.user.id,
           email: data.session.user.email,
         });
@@ -7334,7 +7370,7 @@ export function App() {
         return;
       }
       if (data.session && data.user) {
-        wr({
+        setUser({
           id: data.user.id,
           email: data.user.email,
         });
@@ -7384,7 +7420,7 @@ export function App() {
       if (error) {
         throw error;
       }
-      wr({
+      setUser({
         id: data.user.id,
         email: data.user.email,
       });
@@ -7479,7 +7515,7 @@ export function App() {
     try {
       await (await oe()).auth.signOut();
     } catch {}
-    wr(null);
+    setUser(null);
     Bn(null);
     de(null);
     Iu(false);
@@ -7502,8 +7538,8 @@ export function App() {
     Ll(0);
     Pr(null);
     Tr(null);
-    _f('carnet');
-    r('workout');
+    setSpace('carnet');
+    setTab('workout');
     Lf([]);
     Mk();
     jk();
@@ -7523,22 +7559,22 @@ export function App() {
         }
       }
     } catch {}
-    l([]);
-    f([]);
-    g(null);
-    T({
+    setPrograms([]);
+    setHistory([]);
+    setActiveSession(null);
+    setBody({
       entries: [],
     });
-    S([]);
-    I([]);
-    D({});
-    Tf({});
-    zzSetKcal({});
-    le(buildStarterExercises());
-    $e([]);
-    zzSetEq([]);
-    zzSetCL({});
-    b((o) => ({
+    setReviews([]);
+    setMonthReviews([]);
+    setExerciseNotes({});
+    setSeen({});
+    setKcalLog({});
+    setExercises(buildStarterExercises());
+    setMuscles([]);
+    setEquipments([]);
+    setCoachLibrary({});
+    setSettings((o) => ({
       ...DEFAULT_SETTINGS,
       theme: o.theme,
       accent: o.accent,
@@ -7550,7 +7586,7 @@ export function App() {
     wl(false);
   };
   let NI = async () => {
-    if (G) {
+    if (user) {
       ut(true);
       de(null);
       try {
@@ -7596,7 +7632,7 @@ export function App() {
     }
   };
   let II = async () => {
-    if (G) {
+    if (user) {
       ut(true);
       de(null);
       try {
@@ -7604,7 +7640,7 @@ export function App() {
         let { data, error } = await o
           .from('backups')
           .select('data, updated_at')
-          .eq('user_id', G.id)
+          .eq('user_id', user.id)
           .maybeSingle();
         if (error) {
           throw error;
@@ -7636,7 +7672,22 @@ export function App() {
   };
   let Wu = () => {
     try {
-      return hashString(JSON.stringify([n, i, h, L, M, j, y, O, he, zzEq, zzCL, zzKcal]));
+      return hashString(
+        JSON.stringify([
+          programs,
+          history,
+          settings,
+          body,
+          exerciseNotes,
+          reviews,
+          monthReviews,
+          exercises,
+          muscles,
+          equipments,
+          coachLibrary,
+          kcalLog,
+        ]),
+      );
     } catch {
       return String(Date.now());
     }
@@ -7681,7 +7732,7 @@ export function App() {
     }
   };
   let Rx = async () => {
-    if (G) {
+    if (user) {
       try {
         ja('syncing');
         let zfp = Wu();
@@ -7860,7 +7911,7 @@ export function App() {
     }
   };
   let Dk = async () => {
-    if (!G) {
+    if (!user) {
       return;
     }
     let o = (Is.username || '').trim().toLowerCase().replace(/^@/, '');
@@ -7877,7 +7928,7 @@ export function App() {
       let u = await oe();
       let { error } = await u.from('profiles').upsert(
         {
-          id: G.id,
+          id: user.id,
           username: o,
           avatar: Is.avatar || null,
           updated_at: new Date().toISOString(),
@@ -7907,8 +7958,8 @@ export function App() {
         text: 'Profil enregistré.',
       });
       Cr('list');
-      r('profile');
-      Nx(G.id);
+      setTab('profile');
+      Nx(user.id);
     } catch (u) {
       gt({
         ok: false,
@@ -7931,7 +7982,7 @@ export function App() {
         .select('id, username, avatar')
         .ilike('username', `%${o}%`)
         .limit(15);
-      let p = G?.id;
+      let p = user?.id;
       let m = new Set([...ts, ...Eu, ...wf].map((x) => x.id));
       Ru(
         (data || [])
@@ -7945,13 +7996,13 @@ export function App() {
     wa(false);
   };
   let Fk = async (o) => {
-    if (G) {
+    if (user) {
       wa(true);
       gt(null);
       try {
         let u = await oe();
         let { error } = await u.from('friendships').insert({
-          requester: G.id,
+          requester: user.id,
           addressee: o,
           status: 'pending',
         });
@@ -7970,7 +8021,7 @@ export function App() {
           ok: true,
           text: 'Demande envoyée.',
         });
-        await Er(G.id);
+        await Er(user.id);
         Ru((p) =>
           p.map((m) =>
             m.id === o
@@ -8004,7 +8055,7 @@ export function App() {
       if (error) {
         throw error;
       }
-      await Er(G.id);
+      await Er(user.id);
     } catch (u) {
       gt({
         ok: false,
@@ -8022,7 +8073,7 @@ export function App() {
       if (error) {
         throw error;
       }
-      await Er(G.id);
+      await Er(user.id);
     } catch (u) {
       gt({
         ok: false,
@@ -8047,7 +8098,7 @@ export function App() {
         });
       }
       zzBlR.current = new Set(ids);
-      zzSetBl(
+      setBlockedUsers(
         ids.map(
           (id) =>
             m[id] || {
@@ -8063,7 +8114,7 @@ export function App() {
     }
   };
   let zzBlock = async (o) => {
-    if (!G || !o || !o.id) {
+    if (!user || !o || !o.id) {
       return false;
     }
     wa(true);
@@ -8071,7 +8122,7 @@ export function App() {
     try {
       let u = await oe();
       let { error } = await u.from('blocks').insert({
-        blocker: G.id,
+        blocker: user.id,
         blocked: o.id,
       });
       if (error && error.code !== '23505') {
@@ -8082,13 +8133,13 @@ export function App() {
         .from('friendships')
         .delete()
         .or(
-          `and(requester.eq.${G.id},addressee.eq.${o.id}),and(requester.eq.${o.id},addressee.eq.${G.id})`,
+          `and(requester.eq.${user.id},addressee.eq.${o.id}),and(requester.eq.${o.id},addressee.eq.${user.id})`,
         );
       await u
         .from('coaching')
         .delete()
         .or(
-          `and(coach_id.eq.${G.id},athlete_id.eq.${o.id}),and(coach_id.eq.${o.id},athlete_id.eq.${G.id})`,
+          `and(coach_id.eq.${user.id},athlete_id.eq.${o.id}),and(coach_id.eq.${o.id},athlete_id.eq.${user.id})`,
         );
       zzSetMod(null);
       zzSetRep(null);
@@ -8103,8 +8154,8 @@ export function App() {
         ok: true,
         text: 'Utilisateur bloqué.',
       });
-      await Er(G.id);
-      await ns(G.id);
+      await Er(user.id);
+      await ns(user.id);
       wa(false);
       return true;
     } catch (u) {
@@ -8117,21 +8168,21 @@ export function App() {
     }
   };
   let zzUnblock = async (id) => {
-    if (!G) {
+    if (!user) {
       return;
     }
     wa(true);
     gt(null);
     try {
       let u = await oe();
-      let { error } = await u.from('blocks').delete().eq('blocker', G.id).eq('blocked', id);
+      let { error } = await u.from('blocks').delete().eq('blocker', user.id).eq('blocked', id);
       if (error) {
         throw error;
       }
       let n2 = new Set(zzBlR.current);
       n2.delete(id);
       zzBlR.current = n2;
-      await zzLoadBl(G.id);
+      await zzLoadBl(user.id);
       gt({
         ok: true,
         text: 'Utilisateur débloqué.',
@@ -8147,7 +8198,7 @@ export function App() {
   let zzReport = async () => {
     let o = zzMod;
     let R = zzRep;
-    if (!G || !o || !R || !R.reason) {
+    if (!user || !o || !R || !R.reason) {
       return;
     }
     wa(true);
@@ -8155,7 +8206,7 @@ export function App() {
     try {
       let u = await oe();
       let { error } = await u.from('reports').insert({
-        reporter: G.id,
+        reporter: user.id,
         reported: o.id,
         reason: R.reason,
         details: (R.details || '').trim().slice(0, 500) || null,
@@ -8314,7 +8365,7 @@ export function App() {
         .select('id, username, avatar')
         .ilike('username', `%${o}%`)
         .limit(15);
-      let p = G?.id;
+      let p = user?.id;
       let m = new Set([...Je, ...Cf].map((x) => x.id));
       Ou(
         (data || [])
@@ -8328,13 +8379,13 @@ export function App() {
     Ps(false);
   };
   let zk = async (o) => {
-    if (G) {
+    if (user) {
       Ps(true);
       Ve(null);
       try {
         let u = await oe();
         let { error } = await u.from('coaching').insert({
-          coach_id: G.id,
+          coach_id: user.id,
           athlete_id: o,
           status: 'pending',
           cadence: 'week',
@@ -8346,7 +8397,7 @@ export function App() {
           ok: true,
           text: 'Proposition envoyée. En attente de son accord.',
         });
-        await ns(G.id);
+        await ns(user.id);
         Ou((p) =>
           p.map((m) =>
             m.id === o
@@ -8381,8 +8432,8 @@ export function App() {
         throw error;
       }
       bl(null);
-      await ns(G.id);
-      setTimeout(() => bx(G.id), 800);
+      await ns(user.id);
+      setTimeout(() => bx(user.id), 800);
     } catch (u) {
       Ve({
         ok: false,
@@ -8401,7 +8452,7 @@ export function App() {
         throw error;
       }
       bl(null);
-      await ns(G.id);
+      await ns(user.id);
     } catch (u) {
       Ve({
         ok: false,
@@ -8428,7 +8479,7 @@ export function App() {
         .eq('id', o);
       if (u === 'diet') {
         let { error } = await p.from('coach_assignments').insert({
-          coach_id: G.id,
+          coach_id: user.id,
           athlete_id: (Je.find((w) => w.linkId === o) || {}).id,
           action: 'settings',
           program: {
@@ -8439,7 +8490,7 @@ export function App() {
           throw error;
         }
       }
-      await ns(G.id);
+      await ns(user.id);
     } catch {}
   };
   let $k = async (o, u) => {
@@ -8452,7 +8503,7 @@ export function App() {
           cadence: u,
         })
         .eq('id', o);
-      await ns(G.id);
+      await ns(user.id);
     } catch {}
   };
   let Fx = async (o) => {
@@ -8518,7 +8569,7 @@ export function App() {
   };
   let Hk = (o) => {
     let u = o.name;
-    if (n.some((p) => norm(p.name) === norm(u))) {
+    if (programs.some((p) => norm(p.name) === norm(u))) {
       u = u + ' ' + Math.floor(Math.random() * 90 + 10);
     }
     let zzNE = [];
@@ -8533,17 +8584,17 @@ export function App() {
         id: uid(),
         name: p.name,
         exercises: (p.exercises || []).map((m) =>
-          remapExercise(m, zzEq, he, zzNE, zzNM, zzCE, zzCM),
+          remapExercise(m, equipments, muscles, zzNE, zzNM, zzCE, zzCM),
         ),
       })),
     };
     if (zzNE.length) {
-      zzSetEq((p) => [...p, ...zzNE]);
+      setEquipments((p) => [...p, ...zzNE]);
     }
     if (zzNM.length) {
-      $e((p) => [...p, ...zzNM]);
+      setMuscles((p) => [...p, ...zzNM]);
     }
-    l((p) => [...p, c]);
+    setPrograms((p) => [...p, c]);
     gt({
       ok: true,
       text: `Programme \xAB ${o.name} \xBB copi\xE9 dans tes programmes.${zzNE.length ? ` Mat\xE9riel ajout\xE9 : ${zzNE.map((p) => p.l).join(', ')}.` : ''}`,
@@ -8552,7 +8603,7 @@ export function App() {
   let _I = async () => {
     try {
       let o = {};
-      for (let m of L.entries) {
+      for (let m of body.entries) {
         for (let x of m.photoKeys || []) {
           let w = Ba[x];
           if (!w) {
@@ -8569,18 +8620,18 @@ export function App() {
         [
           JSON.stringify(
             {
-              programs: n,
-              history: i,
-              body: L,
-              exNotes: M,
-              kcalLog: zzKcal,
-              reviews: j,
-              monthReviews: y,
-              exercises: O,
-              customMuscles: he,
-              customEquips: zzEq,
-              coachLib: zzCL,
-              settings: h,
+              programs: programs,
+              history: history,
+              body: body,
+              exNotes: exerciseNotes,
+              kcalLog: kcalLog,
+              reviews: reviews,
+              monthReviews: monthReviews,
+              exercises: exercises,
+              customMuscles: muscles,
+              customEquips: equipments,
+              coachLib: coachLibrary,
+              settings: settings,
               photosData: o,
               exportedAt: new Date().toISOString(),
             },
@@ -8612,37 +8663,37 @@ export function App() {
           throw new Error('invalid');
         }
         if (Array.isArray(c.programs)) {
-          l(c.programs);
+          setPrograms(c.programs);
         }
         if (Array.isArray(c.history)) {
-          f(c.history);
+          setHistory(c.history);
         }
         if (c.exNotes && typeof c.exNotes == 'object') {
-          D(c.exNotes);
+          setExerciseNotes(c.exNotes);
         }
         if (c.kcalLog && typeof c.kcalLog == 'object' && !Array.isArray(c.kcalLog)) {
-          zzSetKcal(c.kcalLog);
+          setKcalLog(c.kcalLog);
         }
         if (Array.isArray(c.reviews)) {
-          S(c.reviews);
+          setReviews(c.reviews);
         }
         if (Array.isArray(c.monthReviews)) {
-          I(c.monthReviews);
+          setMonthReviews(c.monthReviews);
         }
         if (Array.isArray(c.exercises)) {
-          le(c.exercises);
+          setExercises(c.exercises);
         }
         if (Array.isArray(c.customMuscles)) {
-          $e(c.customMuscles);
+          setMuscles(c.customMuscles);
         }
         if (c.settings && typeof c.settings == 'object') {
-          b((p) => ({
+          setSettings((p) => ({
             ...DEFAULT_SETTINGS,
             ...c.settings,
           }));
         }
         if (c.body && typeof c.body == 'object') {
-          T(normalizeBodyData(c.body));
+          setBody(normalizeBodyData(c.body));
         }
         if (c.photosData && typeof c.photosData == 'object') {
           for (let [p, m] of Object.entries(c.photosData)) {
@@ -8670,19 +8721,19 @@ export function App() {
     u.readAsText(o);
   };
   let TI = () => {
-    L.entries.forEach((o) =>
+    body.entries.forEach((o) =>
       (o.photoKeys || []).forEach((u) => window.storage.delete(u).catch(() => {})),
     );
-    l([]);
-    f([]);
-    g(null);
-    T({
+    setPrograms([]);
+    setHistory([]);
+    setActiveSession(null);
+    setBody({
       entries: [],
     });
-    D({});
-    S([]);
-    le([]);
-    $e([]);
+    setExerciseNotes({});
+    setReviews([]);
+    setExercises([]);
+    setMuscles([]);
     window.storage.delete('gymlog-seeded').catch(() => {});
     dl({});
     at({});
@@ -8690,7 +8741,7 @@ export function App() {
     An(null);
     vr(null);
   };
-  if (!e) {
+  if (!isLoaded) {
     return (
       <div
         className="min-h-screen flex items-center justify-center"
@@ -8711,12 +8762,12 @@ export function App() {
       </div>
     );
   }
-  let Q = n.find((o) => o.id === Ls.programId);
+  let Q = programs.find((o) => o.id === Ls.programId);
   let ve = Q?.routines.find((o) => o.id === Ls.routineId);
-  let Vk = Kt === 'coaching' ? (a === 'mycoach' ? 'coach' : 'athletes') : If;
+  let Vk = space === 'coaching' ? (tab === 'mycoach' ? 'coach' : 'athletes') : If;
   let os = xe?.manages || {};
-  let Wk = n.filter(
-    (o) => o.fromCoach && o.coachUpdatedAt && o.coachUpdatedAt > ((Pf.progs || {})[o.id] || 0),
+  let Wk = programs.filter(
+    (o) => o.fromCoach && o.coachUpdatedAt && o.coachUpdatedAt > ((seen.progs || {})[o.id] || 0),
   );
   let Gk = Object.values(ss).reduce((o, u) => o + u, 0);
   let Se = {
@@ -8730,16 +8781,16 @@ export function App() {
   Se.profile = Se.friends;
   Se.total = Se.coaching + Se.progs + Se.friends;
   let Kk = (o) =>
-    Tf((u) => ({
+    setSeen((u) => ({
       ...u,
       progs: {
         ...(u.progs || {}),
         [o]: Date.now(),
       },
     }));
-  let Ft = n.filter((o) => !o.solo && !o.forAthlete);
-  let Ku = n.filter((o) => !o.solo && o.forAthlete);
-  let yt = Ft.find((o) => o.id === h.followedProgramId) || null;
+  let Ft = programs.filter((o) => !o.solo && !o.forAthlete);
+  let Ku = programs.filter((o) => !o.solo && o.forAthlete);
+  let yt = Ft.find((o) => o.id === settings.followedProgramId) || null;
   let Xk = yt ? [yt] : Ft;
   let Xu = (() => {
     let o = yt;
@@ -8747,7 +8798,7 @@ export function App() {
       return null;
     }
     let u = null;
-    for (let p of i) {
+    for (let p of history) {
       let m = p.routineId ? o.routines.findIndex((x) => x.id === p.routineId) : -1;
       if (m === -1 && (!p.routineId || !zzRtIds.has(p.routineId))) {
         m = o.routines.findIndex((x) => norm(x.name) === norm(p.name || ''));
@@ -8766,7 +8817,7 @@ export function App() {
       fresh: !u,
     };
   })();
-  let Rr = n
+  let Rr = programs
     .filter((o) => o.solo && o.routines[0])
     .map((o) => ({
       prog: o,
@@ -8774,10 +8825,10 @@ export function App() {
     }));
   let AI = false;
   let Jk = (o) => {
-    if (!h.restOn || o.rest === 0) {
+    if (!settings.restOn || o.rest === 0) {
       return null;
     }
-    let u = typeof o.rest == 'number' ? o.rest : h.restTarget || 90;
+    let u = typeof o.rest == 'number' ? o.rest : settings.restTarget || 90;
     if (u) {
       return formatSeconds(u);
     } else {
@@ -8805,13 +8856,13 @@ export function App() {
         }}
         prevSets={Uw(o)}
         unit={Me}
-        showRpe={h.showRpe}
+        showRpe={settings.showRpe}
         restLabel={Jk(o)}
         permNote={zzNoteGet(o)}
         lastNote={Zg(o)}
         prBest={p.kind === 'strength' ? xx(o) : 0}
         prInfo={p.kind === 'strength' ? vk(o) : null}
-        lpProps={d.exercises.length > 1 ? Yg(() => Cs('workout')) : {}}
+        lpProps={activeSession.exercises.length > 1 ? Yg(() => Cs('workout')) : {}}
         onOpenMenu={() =>
           ya({
             type: 'workout',
@@ -8834,7 +8885,7 @@ export function App() {
     );
   };
   let Qk =
-    d && !sl ? (
+    activeSession && !sl ? (
       <div className="pb-32">
         <header
           className="sticky top-0 z-20 px-5 pb-3 hl-b blur-head"
@@ -8852,14 +8903,14 @@ export function App() {
                 }}
               />
               <span className="data text-[40px] leading-none font-bold tabular-nums">
-                {formatDuration(Fa - d.startTime)}
+                {formatDuration(Fa - activeSession.startTime)}
               </span>
               {(() => {
-                let o = d.exercises.some((c) => (c.sets || []).some((p) => p.done));
+                let o = activeSession.exercises.some((c) => (c.sets || []).some((p) => p.done));
                 let u =
-                  d.exercises.length > 0 &&
-                  d.exercises.every((c) => (c.sets || []).every((p) => p.done));
-                if (!d.lastSetAt || !o || u) {
+                  activeSession.exercises.length > 0 &&
+                  activeSession.exercises.every((c) => (c.sets || []).every((p) => p.done));
+                if (!activeSession.lastSetAt || !o || u) {
                   return null;
                 } else {
                   return (
@@ -8869,7 +8920,7 @@ export function App() {
                     >
                       <TimerIcon size={13} />
                       <span className="data text-[15px] tabular-nums">
-                        {formatDuration(Fa - d.lastSetAt)}
+                        {formatDuration(Fa - activeSession.lastSetAt)}
                       </span>
                     </span>
                   );
@@ -8883,8 +8934,8 @@ export function App() {
                   let z = zzRet.current;
                   zzRet.current = null;
                   if (z) {
-                    _f(z.k);
-                    r(z.t);
+                    setSpace(z.k);
+                    setTab(z.t);
                   }
                 }}
                 className="p-2 sub active-dim"
@@ -8906,17 +8957,17 @@ export function App() {
             </div>
           </div>
           <div className="text-xs sub mt-1.5 truncate">
-            {d.name}
-            {d.program ? (
+            {activeSession.name}
+            {activeSession.program ? (
               <span className="faint">
                 {' · '}
-                {d.program}
+                {activeSession.program}
               </span>
             ) : (
               ''
             )}
           </div>
-          {d.rest && (
+          {activeSession.rest && (
             <div className="mt-2.5">
               <div className="flex items-center gap-2">
                 <button onClick={() => nx(-15)} className="rest-btn">
@@ -8944,7 +8995,7 @@ export function App() {
                   className="h-full rounded-full"
                   style={{
                     background: 'var(--ac)',
-                    width: `${Math.max(0, Math.min(100, (Es / (d.rest.duration * 1000)) * 100))}%`,
+                    width: `${Math.max(0, Math.min(100, (Es / (activeSession.rest.duration * 1000)) * 100))}%`,
                     transition: 'width 1s linear',
                   }}
                 />
@@ -8953,7 +9004,7 @@ export function App() {
           )}
         </header>
         <div className="px-3 pt-3 space-y-3">
-          {dk(d.exercises).map((o, u) =>
+          {dk(activeSession.exercises).map((o, u) =>
             o.length > 1 ? (
               <div key={'b' + u} className="ss-wrap">
                 <div className="lbl acc mb-1.5 flex items-center gap-1">
@@ -8968,21 +9019,21 @@ export function App() {
           )}
           {Qh ? (
             <AddExerciseSheet
-              exercises={O}
+              exercises={exercises}
               muscles={oa}
               onAddMuscle={rs}
               equips={zzEqAll}
               onAddEquip={zzAddEq}
-              showRpe={h.showRpe}
+              showRpe={settings.showRpe}
               multi
-              recent={zzRecOf(O)}
+              recent={zzRecOf(exercises)}
               onPick={ox}
               onCreateRotation={(o, u) => {
                 if (u === 'lib') {
-                  le((c) => [...c, o]);
+                  setExercises((c) => [...c, o]);
                   return;
                 }
-                le((c) => [...c, o]);
+                setExercises((c) => [...c, o]);
                 ox(o, 1, false, null);
                 va(false);
               }}
@@ -9023,7 +9074,7 @@ export function App() {
             >
               FONTE
             </h1>
-            {G && (
+            {user && (
               <button
                 onClick={() => ka(true)}
                 className="relative p-2 -mr-2 mt-1 sub active-dim shrink-0"
@@ -9069,7 +9120,7 @@ export function App() {
                 nl(startOfWeek(Date.now()));
                 wu(null);
                 pg(false);
-                r('profile');
+                setTab('profile');
                 He('history');
               }}
               className="card w-full text-left active-dim overflow-hidden"
@@ -9112,7 +9163,7 @@ export function App() {
                 nl(startOfWeek(Rs.date));
                 wu(null);
                 pg(false);
-                r('profile');
+                setTab('profile');
                 He('history');
               }}
               className="card w-full text-left active-dim px-4 py-4"
@@ -9199,7 +9250,7 @@ export function App() {
               {!dt.met &&
                 (() => {
                   let o = dt.target - dt.done;
-                  let u = i[0]?.date;
+                  let u = history[0]?.date;
                   let c = u ? Math.floor((Date.now() - u) / 86400000) : null;
                   let p = $n > 0;
                   return (
@@ -9265,8 +9316,9 @@ export function App() {
           </div>
         )}
         {(() => {
-          let o = h.reviewsOn && !j.find((c) => c.weekStart === startOfWeek(Date.now()));
-          let u = h.bodyTracking;
+          let o =
+            settings.reviewsOn && !reviews.find((c) => c.weekStart === startOfWeek(Date.now()));
+          let u = settings.bodyTracking;
           if (!o && !u) {
             return null;
           } else {
@@ -9276,7 +9328,7 @@ export function App() {
                   {o && (
                     <button
                       onClick={() => {
-                        r('profile');
+                        setTab('profile');
                         qf(startOfWeek(Date.now()));
                         He('reviews');
                       }}
@@ -9294,7 +9346,7 @@ export function App() {
                   {u && (
                     <button
                       onClick={() => {
-                        r('profile');
+                        setTab('profile');
                         He('body');
                         hx();
                       }}
@@ -9324,13 +9376,13 @@ export function App() {
                   <span className="font-medium">{Hn.now.name}</span>
                   <span className="sub">
                     {' : '}
-                    {Hn.old.weight} {h.unit || 'kg'}
+                    {Hn.old.weight} {settings.unit || 'kg'}
                     {' × '}
                     {Hn.old.reps}
                     {' → '}
                   </span>
                   <span className="data acc">
-                    {Hn.now.weight} {h.unit || 'kg'}
+                    {Hn.now.weight} {settings.unit || 'kg'}
                     {' × '}
                     {Hn.now.reps}
                   </span>
@@ -9357,7 +9409,7 @@ export function App() {
                   onClick={() => {
                     at({});
                     Za('programs');
-                    r('programs');
+                    setTab('programs');
                   }}
                   className="text-[11px] acc font-semibold flex items-center gap-0.5"
                 >
@@ -9647,7 +9699,7 @@ export function App() {
                   onClick={() => {
                     at({});
                     Za('programs');
-                    r('programs');
+                    setTab('programs');
                   }}
                   className="text-[11px] acc font-semibold flex items-center gap-0.5"
                 >
@@ -9658,7 +9710,7 @@ export function App() {
               <div className="card overflow-hidden">
                 {Ft.length === 0 && Rr.length === 0 ? (
                   <button
-                    onClick={() => r('programs')}
+                    onClick={() => setTab('programs')}
                     className="w-full px-4 py-5 text-center active-dim"
                   >
                     <PlusIcon size={22} className="acc mx-auto mb-1.5" />
@@ -9819,7 +9871,7 @@ export function App() {
                 gr(Rs.id);
                 nl(null);
                 wu(null);
-                r('profile');
+                setTab('profile');
                 He('history');
               }}
               className="card w-full text-left active-dim overflow-hidden"
@@ -9879,7 +9931,7 @@ export function App() {
             </button>
           </div>
         )}
-        {!zzAlimShow && h.modules?.dietOn === true && !h.dietPlan?.meals?.length && (
+        {!zzAlimShow && settings.modules?.dietOn === true && !settings.dietPlan?.meals?.length && (
           <div className="px-5 mt-8">
             <button
               onClick={() => ku(true)}
@@ -9911,7 +9963,7 @@ export function App() {
   let Pl;
   let nt = es;
   let jx = (o) => {
-    let u = O.find((c) => c.id === o);
+    let u = exercises.find((c) => c.id === o);
     if (u) {
       Rn({
         ...u,
@@ -9967,13 +10019,13 @@ export function App() {
     Rn(null);
   };
   if (nt) {
-    let o = yk(O.some((zq) => zq.id === nt.id) ? '#' + nt.id : nt);
+    let o = yk(exercises.some((zq) => zq.id === nt.id) ? '#' + nt.id : nt);
     let u = nt.kind === 'cardio';
     let c = nt.kind === 'timed';
     let zzDup =
       !String(nt.name || '').trim() ||
       (() => {
-        let zo = O.find((zq) => zq.id === nt.id);
+        let zo = exercises.find((zq) => zq.id === nt.id);
         return (
           (!zo ||
             norm(String(zo.name || '')) !== norm(String(nt.name || '')) ||
@@ -10285,7 +10337,11 @@ export function App() {
             </>
           ) : (
             (() => {
-              let zc = zzChart(O.some((zq) => zq.id === nt.id) ? '#' + nt.id : nt, zzSel, nt.id);
+              let zc = zzChart(
+                exercises.some((zq) => zq.id === nt.id) ? '#' + nt.id : nt,
+                zzSel,
+                nt.id,
+              );
               let zp = (zq) =>
                 zzSetSel({
                   ex: zc.ex,
@@ -10507,8 +10563,8 @@ export function App() {
           )}
         </div>
         {(() => {
-          let p = zzM(O.some((zq) => zq.id === nt.id) ? '#' + nt.id : nt);
-          let m = i
+          let p = zzM(exercises.some((zq) => zq.id === nt.id) ? '#' + nt.id : nt);
+          let m = history
             .map((_) => {
               let v = _.exercises.find((k) => p(k));
               if (!v || !v.sets?.length) {
@@ -10712,7 +10768,7 @@ export function App() {
           <ConfirmButton
             onConfirm={() => {
               zzFreeze([es.id]);
-              le((p) => p.filter((m) => m.id !== es.id));
+              setExercises((p) => p.filter((m) => m.id !== es.id));
               vr(null);
               Rn(null);
               Mn(false);
@@ -11034,9 +11090,9 @@ export function App() {
             if (m.kind === 'strength' && _ && _ !== 'autre') {
               k.push(equipLabel(_));
             }
-            if (h.restOn && o.rest === 0) {
+            if (settings.restOn && o.rest === 0) {
               k.push('Repos off');
-            } else if (h.restOn && typeof o.rest == 'number' && o.rest > 0) {
+            } else if (settings.restOn && typeof o.rest == 'number' && o.rest > 0) {
               k.push('Repos ' + formatSeconds(o.rest));
             }
             if (m.kind === 'strength' && o.tempo) {
@@ -11376,7 +11432,7 @@ export function App() {
             onAddMuscle={(o) => zzAddMuFor(o, Q)}
             equips={zzEqFor(Q)}
             onAddEquip={(o) => zzAddEqFor(o, Q)}
-            showRpe={h.showRpe}
+            showRpe={settings.showRpe}
             onPick={(o, u, c, p) => {
               if (c) {
                 zzAddExFor(o, Q);
@@ -11415,10 +11471,10 @@ export function App() {
             }}
             onCreateRotation={(o, u) => {
               if (u === 'lib') {
-                le((c) => [...c, o]);
+                setExercises((c) => [...c, o]);
                 return;
               }
-              le((c) => [...c, o]);
+              setExercises((c) => [...c, o]);
               Dt(Q.id, ve.id, (c) => ({
                 ...c,
                 exercises: [
@@ -11466,9 +11522,9 @@ export function App() {
               let o = Je.find((u) => u.id === Q.forAthlete);
               at({});
               Za('programs');
-              _f('coaching');
+              setSpace('coaching');
               Hg('athletes');
-              r('athletes');
+              setTab('athletes');
               if (o) {
                 Pk(o);
               }
@@ -11554,7 +11610,7 @@ export function App() {
             </button>
             <ConfirmButton
               onConfirm={() => {
-                l((o) => o.filter((u) => u.id !== Q.id));
+                setPrograms((o) => o.filter((u) => u.id !== Q.id));
                 at({});
               }}
               className="text-xs faint px-2 py-1.5"
@@ -11567,14 +11623,14 @@ export function App() {
         {!Q.solo && (
           <button
             onClick={() =>
-              b((o) => ({
+              setSettings((o) => ({
                 ...o,
                 followedProgramId: o.followedProgramId === Q.id ? null : Q.id,
               }))
             }
             className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[13px] font-medium mb-5 active-dim"
             style={
-              h.followedProgramId === Q.id
+              settings.followedProgramId === Q.id
                 ? {
                     background: 'var(--hl-b)',
                     color: 'var(--ac)',
@@ -11586,7 +11642,7 @@ export function App() {
                   }
             }
           >
-            {h.followedProgramId === Q.id ? (
+            {settings.followedProgramId === Q.id ? (
               <>
                 <CheckIcon size={15} />
                 {" Programme suivi — seul affiché à l'accueil"}
@@ -11887,26 +11943,28 @@ export function App() {
     let zzMu = zzExoMus;
     let zzFlt = !!o || !!zzMu;
     let u = zzFlt
-      ? O.filter(
-          (m) =>
-            (!o ||
-              norm(m.name).includes(o) ||
-              (currentLang !== 'fr' && norm(i18n.t(m.name)).includes(o))) &&
-            (!zzMu ||
-              (zzMu === 'cardio'
-                ? m.kind === 'cardio'
-                : m.kind !== 'cardio' && (m.muscle || 'autre') === zzMu)),
-        ).sort((m, x) => m.name.localeCompare(x.name, 'fr'))
+      ? exercises
+          .filter(
+            (m) =>
+              (!o ||
+                norm(m.name).includes(o) ||
+                (currentLang !== 'fr' && norm(i18n.t(m.name)).includes(o))) &&
+              (!zzMu ||
+                (zzMu === 'cardio'
+                  ? m.kind === 'cardio'
+                  : m.kind !== 'cardio' && (m.muscle || 'autre') === zzMu)),
+          )
+          .sort((m, x) => m.name.localeCompare(x.name, 'fr'))
       : null;
     let c = [];
     if (!zzFlt) {
-      let m = O.filter((x) => x.kind === 'cardio').sort((x, w) =>
-        x.name.localeCompare(w.name, 'fr'),
-      );
+      let m = exercises
+        .filter((x) => x.kind === 'cardio')
+        .sort((x, w) => x.name.localeCompare(w.name, 'fr'));
       oa.forEach((x) => {
-        let w = O.filter((N) => N.kind !== 'cardio' && (N.muscle || 'autre') === x.id).sort(
-          (N, _) => N.name.localeCompare(_.name, 'fr'),
-        );
+        let w = exercises
+          .filter((N) => N.kind !== 'cardio' && (N.muscle || 'autre') === x.id)
+          .sort((N, _) => N.name.localeCompare(_.name, 'fr'));
         if (w.length) {
           c.push({
             label: x.l,
@@ -11929,7 +11987,7 @@ export function App() {
           {...Nl('exo-' + m.id)}
           onDelete={() => {
             zzFreeze([m.id]);
-            le((w) => w.filter((N) => N.id !== m.id));
+            setExercises((w) => w.filter((N) => N.id !== m.id));
           }}
         >
           <button
@@ -11992,7 +12050,7 @@ export function App() {
               }}
             />
           }
-          onMenu={G ? () => ka(true) : null}
+          onMenu={user ? () => ka(true) : null}
           badge={Se.coaching}
         />
         <div className="px-5">
@@ -12009,7 +12067,7 @@ export function App() {
                   <SwipeToDelete
                     key={m.id}
                     {...Nl('prog-' + m.id)}
-                    onDelete={() => l((x) => x.filter((w) => w.id !== m.id))}
+                    onDelete={() => setPrograms((x) => x.filter((w) => w.id !== m.id))}
                   >
                     <button
                       onClick={() => {
@@ -12022,10 +12080,10 @@ export function App() {
                       }}
                       className={
                         'w-full flex items-center justify-between px-3.5 py-3.5 hl-b text-left active-dim' +
-                        (h.followedProgramId === m.id ? ' hot' : '')
+                        (settings.followedProgramId === m.id ? ' hot' : '')
                       }
                       style={
-                        h.followedProgramId === m.id
+                        settings.followedProgramId === m.id
                           ? {
                               background: 'color-mix(in srgb, var(--ac) 12%, transparent)',
                             }
@@ -12037,7 +12095,7 @@ export function App() {
                           <span
                             className="truncate"
                             style={
-                              h.followedProgramId === m.id
+                              settings.followedProgramId === m.id
                                 ? {
                                     color: 'var(--ac)',
                                     fontWeight: 600,
@@ -12047,7 +12105,7 @@ export function App() {
                           >
                             {m.name}
                           </span>
-                          {h.followedProgramId === m.id && (
+                          {settings.followedProgramId === m.id && (
                             <span
                               className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded shrink-0 flex items-center gap-1"
                               style={{
@@ -12070,7 +12128,7 @@ export function App() {
                               Coach
                             </span>
                           )}
-                          {m.fromCoach && m.coachUpdatedAt > ((Pf.progs || {})[m.id] || 0) && (
+                          {m.fromCoach && m.coachUpdatedAt > ((seen.progs || {})[m.id] || 0) && (
                             <span
                               className="w-[15px] h-[15px] rounded-full flex items-center justify-center text-[9px] font-bold shrink-0"
                               style={{
@@ -12102,7 +12160,7 @@ export function App() {
                       onChange={(m) => Qo(m.target.value)}
                       onKeyDown={(m) => {
                         if (m.key === 'Enter' && Ln.trim()) {
-                          l((x) => [
+                          setPrograms((x) => [
                             ...x,
                             {
                               id: uid(),
@@ -12121,7 +12179,7 @@ export function App() {
                         if (!Ln.trim()) {
                           return Qo(null);
                         }
-                        l((m) => [
+                        setPrograms((m) => [
                           ...m,
                           {
                             id: uid(),
@@ -12166,7 +12224,7 @@ export function App() {
                     <SwipeToDelete
                       key={prog.id}
                       {...Nl('solo-' + prog.id)}
-                      onDelete={() => l((w) => w.filter((N) => N.id !== prog.id))}
+                      onDelete={() => setPrograms((w) => w.filter((N) => N.id !== prog.id))}
                     >
                       <button
                         onClick={() =>
@@ -12298,13 +12356,13 @@ export function App() {
               {kg ? (
                 <div className="mb-4">
                   <CreateExerciseForm
-                    exercises={O}
+                    exercises={exercises}
                     muscles={oa}
                     onAddMuscle={rs}
                     equips={zzEqAll}
                     onAddEquip={zzAddEq}
                     onCreate={(m) => {
-                      le((x) => [...x, m]);
+                      setExercises((x) => [...x, m]);
                       ul(false);
                     }}
                     onUseExisting={(m) => {
@@ -12319,11 +12377,11 @@ export function App() {
                   <RotationEditor
                     equips={zzEqAll}
                     onAddEquip={zzAddEq}
-                    exercises={O}
+                    exercises={exercises}
                     muscles={oa}
-                    onCreateExo={(m) => le((x) => [...x, m])}
+                    onCreateExo={(m) => setExercises((x) => [...x, m])}
                     onCreate={(m) => {
-                      le((x) => [...x, m]);
+                      setExercises((x) => [...x, m]);
                       mf(false);
                     }}
                     onCancel={() => mf(false)}
@@ -12343,7 +12401,7 @@ export function App() {
                   </button>
                 </div>
               )}
-              {O.length === 0 && !kg && (
+              {exercises.length === 0 && !kg && (
                 <p className="text-[13px] faint py-3">
                   Ta bibliothèque est vide. Crée un exercice ou ajoute-en un pendant une séance.
                 </p>
@@ -12370,8 +12428,8 @@ export function App() {
   let Tl = $f[0];
   let qx = $f[1];
   let Al = Tl && qx ? Tl.weight - qx.weight : null;
-  let Zk = new Set(L.entries.map((o) => startOfDay(o.date)));
-  let Ux = xr ? L.entries.filter((o) => startOfDay(o.date) === xr) : L.entries;
+  let Zk = new Set(body.entries.map((o) => startOfDay(o.date)));
+  let Ux = xr ? body.entries.filter((o) => startOfDay(o.date) === xr) : body.entries;
   let eL = (
     <div className="pb-32">
       <ScreenHeader
@@ -12737,7 +12795,7 @@ export function App() {
             <div className="flex items-center justify-end gap-2 pt-1">
               {be.editId && (
                 <ConfirmButton
-                  onConfirm={() => hk(L.entries.find((o) => o.id === be.editId))}
+                  onConfirm={() => hk(body.entries.find((o) => o.id === be.editId))}
                   className="text-[12px] faint px-2 py-2 mr-auto"
                   label="Supprimer ce relevé ?"
                 >
@@ -12900,13 +12958,13 @@ export function App() {
       </div>
     </div>
   );
-  let tL = new Set(i.map((o) => startOfDay(o.date)));
-  let EI = new Set(j.map((o) => o.weekStart));
+  let tL = new Set(history.map((o) => startOfDay(o.date)));
+  let EI = new Set(reviews.map((o) => o.weekStart));
   let $x = Oa
-    ? i.filter((o) => startOfDay(o.date) === Oa)
+    ? history.filter((o) => startOfDay(o.date) === Oa)
     : En != null
-      ? i.filter((o) => startOfWeek(o.date) === En)
-      : i;
+      ? history.filter((o) => startOfWeek(o.date) === En)
+      : history;
   let Hx = Oa ? px.filter((o) => o === startOfWeek(Oa)) : px;
   let aL = (
     <div>
@@ -12960,7 +13018,7 @@ export function App() {
       })}
     </div>
   );
-  let Vx = ug ? i.find((o) => o.id === ug) : null;
+  let Vx = ug ? history.find((o) => o.id === ug) : null;
   let Wx =
     Vx &&
     (() => {
@@ -13031,7 +13089,7 @@ export function App() {
               <HistoryExerciseRow key={x} ex={m} unit={Me} />
             ))}
           </div>
-          {h.reviewsOn && (
+          {settings.reviewsOn && (
             <div className="mb-5">
               {p ? (
                 <div className="card p-4">
@@ -13049,7 +13107,7 @@ export function App() {
                     </button>
                     <button
                       onClick={() => {
-                        f((m) =>
+                        setHistory((m) =>
                           m.map((x) =>
                             x.id === o.id
                               ? {
@@ -13101,7 +13159,7 @@ export function App() {
           <div className="text-center">
             <ConfirmButton
               onConfirm={() => {
-                f((m) => m.filter((x) => x.id !== o.id));
+                setHistory((m) => m.filter((x) => x.id !== o.id));
                 gr(null);
               }}
               className="text-[13px] py-2 px-4"
@@ -13127,7 +13185,7 @@ export function App() {
         o[u.id] = c;
       }
     });
-    I((u) => {
+    setMonthReviews((u) => {
       let c = u.filter((p) => p.monthStart !== E);
       if (Object.keys(o).length) {
         return [
@@ -13146,7 +13204,7 @@ export function App() {
     ue({});
   };
   let rL = (o) => {
-    let u = y.find((c) => c.monthStart === o);
+    let u = monthReviews.find((c) => c.monthStart === o);
     ue(
       u
         ? {
@@ -13158,18 +13216,18 @@ export function App() {
   };
   let nL = (() => {
     let o = new Set([startOfMonth(Date.now())]);
-    y.forEach((u) => o.add(u.monthStart));
+    monthReviews.forEach((u) => o.add(u.monthStart));
     return [...o].sort((u, c) => c - u);
   })();
   let oL = (
     <div className="space-y-3">
       {nL.map((o) => {
-        let u = y.find((v) => v.monthStart === o);
+        let u = monthReviews.find((v) => v.monthStart === o);
         let c = E === o;
         let p = o === startOfMonth(Date.now());
         let m = new Date(new Date(o).getFullYear(), new Date(o).getMonth() + 1, 1).getTime();
-        let x = i.filter((v) => v.date >= o && v.date < m).length;
-        let w = (L.entries || []).filter((v) => v.date >= o && v.date < m && v.weight != null);
+        let x = history.filter((v) => v.date >= o && v.date < m).length;
+        let w = (body.entries || []).filter((v) => v.date >= o && v.date < m && v.weight != null);
         let N = w.length ? w[w.length - 1].weight : null;
         let _ = w.length ? w[0].weight : null;
         return (
@@ -13252,7 +13310,7 @@ export function App() {
         <p className="text-[13px] faint text-center py-6">Aucun bilan pour cette période.</p>
       )}
       {Hx.map((o) => {
-        let u = j.find((x) => x.weekStart === o);
+        let u = reviews.find((x) => x.weekStart === o);
         let c = Hw(o);
         let p = of === o;
         let m = o === startOfWeek(Date.now());
@@ -13311,7 +13369,7 @@ export function App() {
                   {u && (
                     <ConfirmButton
                       onConfirm={() => {
-                        S((x) => x.filter((w) => w.weekStart !== o));
+                        setReviews((x) => x.filter((w) => w.weekStart !== o));
                         An(null);
                       }}
                       className="text-[12px] faint px-2 py-2 mr-auto"
@@ -13425,7 +13483,7 @@ export function App() {
   };
   let uL = (
     <div className="pb-32">
-      <ScreenHeader title="Amis" onMenu={G ? () => ka(true) : null} badge={Se.coaching} />
+      <ScreenHeader title="Amis" onMenu={user ? () => ka(true) : null} badge={Se.coaching} />
       <div className="px-5">
         {Mu === 'friend' && Du ? (
           <>
@@ -13687,7 +13745,7 @@ export function App() {
                                                     ? formatMinSec(R.durSec)
                                                     : R.min != null || R.sec != null
                                                       ? `${R.min || 0}:${String(R.sec || 0).padStart(2, '0')}${R.speed ? ` \xB7 ${R.speed}km/h` : ''}`
-                                                      : `${R.weight ?? '–'} ${h.unit || 'kg'} \xD7 ${R.reps ?? '–'}`}
+                                                      : `${R.weight ?? '–'} ${settings.unit || 'kg'} \xD7 ${R.reps ?? '–'}`}
                                                 </span>
                                                 {R.rpe != null && R.rpe !== '' && (
                                                   <span className="text-[10px] faint">
@@ -13726,7 +13784,7 @@ export function App() {
                             <div className="text-right">
                               <span className="data text-[22px]">
                                 {w[w.length - 1].weight}{' '}
-                                <span className="text-[12px] sub">{h.unit || 'kg'}</span>
+                                <span className="text-[12px] sub">{settings.unit || 'kg'}</span>
                               </span>
                               <div className="text-[10px] faint">
                                 {formatDayMonth(w[w.length - 1].date)}
@@ -13754,7 +13812,7 @@ export function App() {
                                   })}
                                 </span>
                                 <span className="data sub">
-                                  {v.weight} {h.unit || 'kg'}
+                                  {v.weight} {settings.unit || 'kg'}
                                 </span>
                               </div>
                             ))}
@@ -14063,11 +14121,11 @@ export function App() {
                 </div>
               </div>
             )}
-            {zzBl.length > 0 && (
+            {blockedUsers.length > 0 && (
               <div className="mt-5">
                 <div className="lbl mb-2">Utilisateurs bloqués</div>
                 <div className="space-y-2">
-                  {zzBl.map((o) => (
+                  {blockedUsers.map((o) => (
                     <div key={o.id} className="card flex items-center gap-2.5 p-2.5">
                       <Avatar src={o.avatar} name={o.username} size={32} />
                       <span className="text-[14px] flex-1 truncate sub">@{o.username}</span>
@@ -14140,12 +14198,12 @@ export function App() {
               </button>
             </div>
           </>
-        ) : G ? (
+        ) : user ? (
           <>
             <div className="flex items-center justify-between mb-3">
               <div className="min-w-0">
                 <div className="text-[10px] lbl">Connecté</div>
-                <div className="text-[13.5px] truncate">{G.email}</div>
+                <div className="text-[13.5px] truncate">{user.email}</div>
               </div>
               <button
                 onClick={() => wl(true)}
@@ -14337,8 +14395,8 @@ export function App() {
     </>
   );
   let Kx = startOfWeek(Date.now());
-  let Ju = j.find((o) => o.weekStart === Kx);
-  let Qu = i[0];
+  let Ju = reviews.find((o) => o.weekStart === Kx);
+  let Qu = history[0];
   let cL = (
     <div className="pb-32 safe-top">
       <div className="px-5 pt-4">
@@ -14352,7 +14410,7 @@ export function App() {
             >
               <Settings2Icon size={20} />
             </button>
-            {G && (
+            {user && (
               <button
                 onClick={() => ka(true)}
                 className="relative p-2 -mr-2 sub active-dim"
@@ -14380,18 +14438,18 @@ export function App() {
             <div className="text-[20px] font-bold tracking-tight truncate">
               {rt ? `@${rt.username}` : 'Sans profil'}
             </div>
-            {G ? (
-              <div className="text-[11px] sub truncate">{G.email}</div>
+            {user ? (
+              <div className="text-[11px] sub truncate">{user.email}</div>
             ) : (
               <button onClick={() => He('account')} className="text-[12px] acc font-medium">
                 Se connecter
               </button>
             )}
           </div>
-          {G && (
+          {user && (
             <button
               onClick={() => {
-                r('friends');
+                setTab('friends');
                 Cr('profile');
                 gt(null);
                 if (rt) {
@@ -14412,13 +14470,13 @@ export function App() {
           )}
         </div>
         <div className="grid grid-cols-2 gap-2.5 mb-7">
-          <button onClick={() => r('friends')} className="card py-3.5 text-center active-dim">
-            <div className="data text-[26px]">{G ? ts.length : '—'}</div>
+          <button onClick={() => setTab('friends')} className="card py-3.5 text-center active-dim">
+            <div className="data text-[26px]">{user ? ts.length : '—'}</div>
             <div className="text-[11px] sub">ami{ts.length > 1 ? 's' : ''}</div>
           </button>
           <div className="card py-3.5 text-center">
-            <div className="data text-[26px]">{i.length}</div>
-            <div className="text-[11px] sub">entraînement{i.length > 1 ? 's' : ''}</div>
+            <div className="data text-[26px]">{history.length}</div>
+            <div className="text-[11px] sub">entraînement{history.length > 1 ? 's' : ''}</div>
           </div>
         </div>
         <div className="lbl mb-2 mt-1">Mon suivi</div>
@@ -14446,7 +14504,7 @@ export function App() {
             </span>
             <ChevronRightIcon size={16} className="faint shrink-0" />
           </button>
-          {h.bodyTracking && (
+          {settings.bodyTracking && (
             <button
               onClick={() => He('body')}
               className="w-full flex items-center gap-3 px-3.5 py-3 text-left active-dim hl-b"
@@ -14465,15 +14523,15 @@ export function App() {
                   Suivi du corps
                 </span>
                 <span className="block text-[11.5px] sub truncate mt-0.5">
-                  {L.entries.length > 0
-                    ? `${L.entries[0].weight != null && L.entries[0].weight !== '' ? L.entries[0].weight + ' ' + Me : 'Relevé'} \xB7 ${formatDayMonth(L.entries[0].date)}${L.entries[0].weighins ? ' · moyenne' : ''}`
+                  {body.entries.length > 0
+                    ? `${body.entries[0].weight != null && body.entries[0].weight !== '' ? body.entries[0].weight + ' ' + Me : 'Relevé'} \xB7 ${formatDayMonth(body.entries[0].date)}${body.entries[0].weighins ? ' · moyenne' : ''}`
                     : 'Poids, mensurations, photos'}
                 </span>
               </span>
               <ChevronRightIcon size={16} className="faint shrink-0" />
             </button>
           )}
-          {h.reviewsOn && (
+          {settings.reviewsOn && (
             <button
               onClick={() => {
                 if (!Ju) {
@@ -14541,7 +14599,7 @@ export function App() {
             <ChevronRightIcon size={16} className="faint shrink-0" />
           </button>
         </div>
-        {G && yl.length > 0 && (
+        {user && yl.length > 0 && (
           <>
             <div className="lbl mb-2">Amis</div>
             <div className="card overflow-hidden mb-4">
@@ -14580,7 +14638,7 @@ export function App() {
   );
   let fL = (
     <div className="pb-32">
-      <ScreenHeader title="Réglages" onMenu={G ? () => ka(true) : null} badge={Se.coaching} />
+      <ScreenHeader title="Réglages" onMenu={user ? () => ka(true) : null} badge={Se.coaching} />
       <div className="px-5">
         <div className="mb-7">
           <button
@@ -14596,10 +14654,10 @@ export function App() {
             </span>
             <ChevronRightIcon size={16} className="faint shrink-0" />
           </button>
-          {h.fsHide && (
+          {settings.fsHide && (
             <button
               onClick={() =>
-                b((u) => ({
+                setSettings((u) => ({
                   ...u,
                   fsHide: false,
                 }))
@@ -14614,7 +14672,7 @@ export function App() {
         <div className="card mb-7">
           <div className="flex items-center justify-between gap-3 px-4 py-3.5">
             <div className="text-[14px] shrink-0">Pays</div>
-            {zzCtySelect(h.country || 'FR', (v) => zzSetCountry(v, false), {
+            {zzCtySelect(settings.country || 'FR', (v) => zzSetCountry(v, false), {
               maxWidth: 190,
             })}
           </div>
@@ -14623,7 +14681,7 @@ export function App() {
             {zzLangSelect()}
           </div>
           <p className="text-[11px] faint leading-relaxed px-4 pb-3.5">
-            {zzLangNote(h.country || 'FR')}
+            {zzLangNote(settings.country || 'FR')}
           </p>
         </div>
         <div className="lbl mb-2">Apparence</div>
@@ -14645,9 +14703,9 @@ export function App() {
                   l: 'Clair',
                 },
               ]}
-              value={h.theme}
+              value={settings.theme}
               onChange={(o) =>
-                b((u) => ({
+                setSettings((u) => ({
                   ...u,
                   theme: o,
                 }))
@@ -14658,13 +14716,13 @@ export function App() {
             <div className="text-[14px] mb-3">Couleur d'accent</div>
             <div className="flex items-center gap-2.5 flex-wrap">
               {ACCENTS.map((o) => {
-                let u = o[h.theme === 'light' ? 'light' : 'dark'];
-                let c = h.accent === o.id;
+                let u = o[settings.theme === 'light' ? 'light' : 'dark'];
+                let c = settings.accent === o.id;
                 return (
                   <button
                     key={o.id}
                     onClick={() =>
-                      b((p) => ({
+                      setSettings((p) => ({
                         ...p,
                         accent: o.id,
                       }))
@@ -14683,22 +14741,22 @@ export function App() {
                 className="relative w-8 h-8 rounded-full shrink-0 cursor-pointer"
                 style={{
                   background:
-                    h.accent === 'custom'
-                      ? h.customColor
+                    settings.accent === 'custom'
+                      ? settings.customColor
                       : 'conic-gradient(#ff5959,#ffd159,#7bf07b,#59c9ff,#b07bff,#ff5959)',
                   border: '1px solid var(--hairline2)',
                   boxShadow:
-                    h.accent === 'custom'
-                      ? `0 0 0 2px var(--surface), 0 0 0 4px ${h.customColor}`
+                    settings.accent === 'custom'
+                      ? `0 0 0 2px var(--surface), 0 0 0 4px ${settings.customColor}`
                       : 'none',
                 }}
                 aria-label="Couleur personnalisée"
               >
                 <input
                   type="color"
-                  value={h.customColor}
+                  value={settings.customColor}
                   onChange={(o) =>
-                    b((u) => ({
+                    setSettings((u) => ({
                       ...u,
                       accent: 'custom',
                       customColor: o.target.value,
@@ -14732,11 +14790,11 @@ export function App() {
               </span>
             ))}
           </div>
-          {he.length > 0 && (
+          {muscles.length > 0 && (
             <>
               <div className="lbl mb-1.5">Mes muscles</div>
               <div className="flex flex-wrap gap-1.5 mb-3">
-                {he.map((o) => (
+                {muscles.map((o) => (
                   <span
                     key={o.id}
                     className="pill flex items-center gap-1.5"
@@ -14747,8 +14805,8 @@ export function App() {
                     {o.l}
                     <button
                       onClick={() => {
-                        $e((u) => u.filter((c) => c.id !== o.id));
-                        le((u) =>
+                        setMuscles((u) => u.filter((c) => c.id !== o.id));
+                        setExercises((u) =>
                           u.map((c) =>
                             c.muscle === o.id
                               ? {
@@ -14831,11 +14889,11 @@ export function App() {
               </span>
             ))}
           </div>
-          {zzEq.length > 0 && (
+          {equipments.length > 0 && (
             <>
               <div className="lbl mb-1.5">Mon matériel</div>
               <div className="flex flex-wrap gap-1.5 mb-3">
-                {zzEq.map((o) => (
+                {equipments.map((o) => (
                   <span
                     key={o.id}
                     className="pill flex items-center gap-1.5"
@@ -14846,8 +14904,8 @@ export function App() {
                     {o.l}
                     <button
                       onClick={() => {
-                        zzSetEq((u) => u.filter((c) => c.id !== o.id));
-                        le((u) =>
+                        setEquipments((u) => u.filter((c) => c.id !== o.id));
+                        setExercises((u) =>
                           u.map((c) =>
                             c.equip === o.id
                               ? {
@@ -14934,7 +14992,7 @@ export function App() {
             ]}
             value={vt.type}
             onChange={(o) =>
-              b((u) => ({
+              setSettings((u) => ({
                 ...u,
                 goal: {
                   ...(u.goal || {}),
@@ -14942,7 +15000,7 @@ export function App() {
                   target: u.goal?.target || 4,
                   programId:
                     o === 'program'
-                      ? h.followedProgramId || u.goal?.programId || (Ft[0]?.id ?? null)
+                      ? settings.followedProgramId || u.goal?.programId || (Ft[0]?.id ?? null)
                       : u.goal?.programId || null,
                 },
               }))
@@ -14956,7 +15014,7 @@ export function App() {
                   <button
                     key={o}
                     onClick={() =>
-                      b((u) => ({
+                      setSettings((u) => ({
                         ...u,
                         goal: {
                           ...u.goal,
@@ -15016,7 +15074,7 @@ export function App() {
                       <button
                         key={o.id}
                         onClick={() =>
-                          b((u) => ({
+                          setSettings((u) => ({
                             ...u,
                             goal: {
                               ...u.goal,
@@ -15107,7 +15165,7 @@ export function App() {
                   l: 'lb',
                 },
               ]}
-              value={h.unit}
+              value={settings.unit}
               onChange={(o) => zzUnitTo(o)}
             />
           </div>
@@ -15120,9 +15178,9 @@ export function App() {
               </span>
             ) : (
               <Toggle
-                value={h.showRpe}
+                value={settings.showRpe}
                 onChange={(o) =>
-                  b((u) => ({
+                  setSettings((u) => ({
                     ...u,
                     showRpe: o,
                   }))
@@ -15140,16 +15198,16 @@ export function App() {
                 </div>
               </div>
               <Toggle
-                value={h.restOn}
+                value={settings.restOn}
                 onChange={(o) =>
-                  b((u) => ({
+                  setSettings((u) => ({
                     ...u,
                     restOn: o,
                   }))
                 }
               />
             </div>
-            {h.restOn && (
+            {settings.restOn && (
               <div className="flex items-center gap-2 mt-3 flex-wrap">
                 <span className="text-xs sub">Durée par défaut</span>
                 <input
@@ -15160,14 +15218,14 @@ export function App() {
                     gu(o.target.value);
                     let u = (parseInt(o.target.value) || 0) * 60 + (parseInt(ng) || 0);
                     if (u > 0) {
-                      b((c) => ({
+                      setSettings((c) => ({
                         ...c,
                         restTarget: u,
                       }));
                     }
                   }}
                   onBlur={() => {
-                    let o = h.restTarget || 90;
+                    let o = settings.restTarget || 90;
                     gu(String(Math.floor(o / 60)));
                     xu(String(o % 60));
                   }}
@@ -15186,14 +15244,14 @@ export function App() {
                     xu(o.target.value);
                     let u = (parseInt(rg) || 0) * 60 + (parseInt(o.target.value) || 0);
                     if (u > 0) {
-                      b((c) => ({
+                      setSettings((c) => ({
                         ...c,
                         restTarget: u,
                       }));
                     }
                   }}
                   onBlur={() => {
-                    let o = h.restTarget || 90;
+                    let o = settings.restTarget || 90;
                     gu(String(Math.floor(o / 60)));
                     xu(String(o % 60));
                   }}
@@ -15207,7 +15265,7 @@ export function App() {
                   {'s '}
                   <span className="faint">
                     {'= '}
-                    {formatSeconds(h.restTarget || 90)}
+                    {formatSeconds(settings.restTarget || 90)}
                   </span>
                 </span>
               </div>
@@ -15230,9 +15288,9 @@ export function App() {
               </span>
             ) : (
               <Toggle
-                value={h.bodyTracking}
+                value={settings.bodyTracking}
                 onChange={(o) =>
-                  b((u) => ({
+                  setSettings((u) => ({
                     ...u,
                     bodyTracking: o,
                   }))
@@ -15240,7 +15298,7 @@ export function App() {
               />
             )}
           </div>
-          {h.bodyTracking && (
+          {settings.bodyTracking && (
             <div className="px-4 py-3.5 hl-b">
               <div className="text-[13px] mb-0.5">Fréquence des relevés</div>
               <div className="text-[11px] sub mb-2.5 leading-relaxed">
@@ -15249,7 +15307,7 @@ export function App() {
               </div>
               {os.body ? (
                 <p className="text-[12px] acc font-medium">
-                  {(h.bodyMode || 'day') === 'week' ? 'Moyenne hebdomadaire' : 'Par jour'}
+                  {(settings.bodyMode || 'day') === 'week' ? 'Moyenne hebdomadaire' : 'Par jour'}
                   {' — choisi par @'}
                   {xe.username}
                 </p>
@@ -15257,23 +15315,23 @@ export function App() {
                 <div className="seg">
                   <button
                     onClick={() =>
-                      b((o) => ({
+                      setSettings((o) => ({
                         ...o,
                         bodyMode: 'day',
                       }))
                     }
-                    className={(h.bodyMode || 'day') === 'day' ? 'on' : ''}
+                    className={(settings.bodyMode || 'day') === 'day' ? 'on' : ''}
                   >
                     Par jour
                   </button>
                   <button
                     onClick={() =>
-                      b((o) => ({
+                      setSettings((o) => ({
                         ...o,
                         bodyMode: 'week',
                       }))
                     }
-                    className={h.bodyMode === 'week' ? 'on' : ''}
+                    className={settings.bodyMode === 'week' ? 'on' : ''}
                   >
                     Par semaine
                   </button>
@@ -15298,7 +15356,7 @@ export function App() {
               <Toggle
                 value={zzAlimOn}
                 onChange={(o) =>
-                  b((u) => ({
+                  setSettings((u) => ({
                     ...u,
                     alimOn: o,
                   }))
@@ -15324,7 +15382,7 @@ export function App() {
                 <Toggle
                   value={zzKOn()}
                   onChange={(o) =>
-                    b((u) => ({
+                    setSettings((u) => ({
                       ...u,
                       kcalOn: o,
                     }))
@@ -15343,9 +15401,9 @@ export function App() {
                 </div>
               </div>
               <Toggle
-                value={h.adaptMod ?? true}
+                value={settings.adaptMod ?? true}
                 onChange={(o) =>
-                  b((u) => ({
+                  setSettings((u) => ({
                     ...u,
                     adaptMod: o,
                   }))
@@ -15368,9 +15426,9 @@ export function App() {
               </span>
             ) : (
               <Toggle
-                value={h.reviewsOn}
+                value={settings.reviewsOn}
                 onChange={(o) =>
-                  b((u) => ({
+                  setSettings((u) => ({
                     ...u,
                     reviewsOn: o,
                   }))
@@ -15388,7 +15446,7 @@ export function App() {
   let Xx = null;
   if (ze) {
     let o = ze.type === 'workout';
-    let u = o ? d?.exercises[ze.index] : ve?.exercises[ze.index];
+    let u = o ? activeSession?.exercises[ze.index] : ve?.exercises[ze.index];
     if (u) {
       let c = qa(u.name).kind === 'cardio';
       let p = qa(u.name).kind === 'timed';
@@ -15420,7 +15478,7 @@ export function App() {
           ya(null);
         }
       };
-      let w = o ? d.exercises.length : ve.exercises.length;
+      let w = o ? activeSession.exercises.length : ve.exercises.length;
       Xx = (
         <div
           className="fixed inset-0 z-40 flex items-end justify-center"
@@ -15650,7 +15708,7 @@ export function App() {
                 <TimerIcon size={15} className="faint" />
                 {' Temps de repos'}
               </div>
-              {h.restOn ? (
+              {settings.restOn ? (
                 (() => {
                   let N = (v, k) => {
                     let P = (parseInt(v) || 0) * 60 + (parseInt(k) || 0);
@@ -15681,7 +15739,7 @@ export function App() {
                             : undefined
                         }
                       >
-                        Défaut ({formatSeconds(h.restTarget || 90)})
+                        Défaut ({formatSeconds(settings.restTarget || 90)})
                       </button>
                       <button
                         onClick={() => {
@@ -15796,7 +15854,7 @@ export function App() {
                       height: 36,
                     }}
                   />
-                  {h.showRpe && (
+                  {settings.showRpe && (
                     <>
                       <span className="text-[11px] sub ml-1">RPE</span>
                       <input
@@ -15980,7 +16038,7 @@ export function App() {
     }
   }
   let pL =
-    Kt === 'coaching'
+    space === 'coaching'
       ? [
           {
             id: 'athletes',
@@ -16004,7 +16062,7 @@ export function App() {
             label: 'Programmes',
             icon: IconPlanning,
           },
-          ...(h.modules?.dietOn === true || h.dietPlan?.meals?.length
+          ...(settings.modules?.dietOn === true || settings.dietPlan?.meals?.length
             ? [
                 {
                   id: 'nutrition',
@@ -16013,7 +16071,7 @@ export function App() {
                 },
               ]
             : []),
-          ...(G
+          ...(user
             ? [
                 {
                   id: 'friends',
@@ -16133,7 +16191,7 @@ export function App() {
       <div
         className="max-w-md mx-auto app-scroll"
         style={
-          d && (sl || a !== 'workout')
+          activeSession && (sl || tab !== 'workout')
             ? {
                 paddingBottom: 56,
               }
@@ -16141,14 +16199,14 @@ export function App() {
         }
       >
         {zzTourView()}
-        {a === 'workout' && Qk}
-        {a === 'programs' && Pl}
-        {a === 'profile' && cL}
-        {a === 'friends' && uL}
-        {a === 'settings' && fL}
-        {a === 'nutrition' &&
+        {tab === 'workout' && Qk}
+        {tab === 'programs' && Pl}
+        {tab === 'profile' && cL}
+        {tab === 'friends' && uL}
+        {tab === 'settings' && fL}
+        {tab === 'nutrition' &&
           (() => {
-            let o = h.dietPlan || {};
+            let o = settings.dietPlan || {};
             let u = o.meals || [];
             let c = u.reduce((m, x) => m + (parseFloat(x.kcal) || 0), 0);
             let p = o.byCoach && xe ? xe.username : null;
@@ -16157,7 +16215,7 @@ export function App() {
                 <ScreenHeader
                   title="Nutrition"
                   sub={p ? `Plan de @${p}` : 'Ton plan alimentaire'}
-                  onMenu={G ? () => ka(true) : null}
+                  onMenu={user ? () => ka(true) : null}
                   badge={Se.coaching}
                 />
                 <div className="px-5">
@@ -16298,14 +16356,14 @@ export function App() {
               </div>
             );
           })()}
-        {Kt === 'coaching' && (
+        {space === 'coaching' && (
           <div className="pb-32">
             <ScreenHeader
               onMenu={() => ka(true)}
               badge={Se.coaching}
-              title={a === 'mycoach' ? 'Mon coach' : 'Mes coachés'}
+              title={tab === 'mycoach' ? 'Mon coach' : 'Mes coachés'}
               sub={
-                a === 'mycoach'
+                tab === 'mycoach'
                   ? xe
                     ? '@' + xe.username
                     : zn.length
@@ -16319,7 +16377,7 @@ export function App() {
             <div className="px-5">
               {rt ? (
                 <>
-                  {Kt !== 'coaching' && (
+                  {space !== 'coaching' && (
                     <div className="seg mb-4">
                       <button
                         onClick={() => Hg('athletes')}
@@ -16581,8 +16639,10 @@ export function App() {
                       {xe &&
                         (() => {
                           let o = xe.cadence || 'week';
-                          let u = !!j.find((m) => m.weekStart === startOfWeek(Date.now()));
-                          let c = !!y.find((m) => m.monthStart === startOfMonth(Date.now()));
+                          let u = !!reviews.find((m) => m.weekStart === startOfWeek(Date.now()));
+                          let c = !!monthReviews.find(
+                            (m) => m.monthStart === startOfMonth(Date.now()),
+                          );
                           let p = [];
                           if (o !== 'month' && !u) {
                             p.push('hebdo');
@@ -16633,11 +16693,11 @@ export function App() {
                             onClick={() => {
                               zzSetChat({
                                 coach: xe.id,
-                                athlete: G.id,
+                                athlete: user.id,
                                 name: xe.username,
                                 avatar: xe.avatar,
                               });
-                              Hu(xe.id, G.id);
+                              Hu(xe.id, user.id);
                               Ll(0);
                             }}
                             className="card w-full flex items-center gap-3 p-3.5 text-left active-dim"
@@ -16678,11 +16738,11 @@ export function App() {
                 </p>
               )}
             </div>
-            {zzToast && (
+            {toast && (
               <button
                 onClick={() => {
-                  let zq = zzToast.act;
-                  zzSetToast(null);
+                  let zq = toast.act;
+                  setToast(null);
                   if (zq) {
                     zq();
                   }
@@ -16706,11 +16766,11 @@ export function App() {
                 />
                 <div className="min-w-0 flex-1">
                   <div className="text-[13px] font-semibold tracking-tight truncate">
-                    {zzToast.name}
+                    {toast.name}
                   </div>
-                  <div className="text-[11.5px] sub truncate">{zzToast.text}</div>
+                  <div className="text-[11.5px] sub truncate">{toast.text}</div>
                 </div>
-                {zzToast.act ? (
+                {toast.act ? (
                   <span className="acc text-[11.5px] font-medium shrink-0">Ouvrir</span>
                 ) : null}
               </button>
@@ -16779,7 +16839,7 @@ export function App() {
                       </p>
                     ) : (
                       Bu.map((zo, zi) => {
-                        let zu = zo.sender === G?.id;
+                        let zu = zo.sender === user?.id;
                         let zp = zi > 0 ? Bu[zi - 1] : null;
                         let zd =
                           !zp ||
@@ -17055,7 +17115,7 @@ export function App() {
                                 onClick={() => {
                                   Rf(v);
                                   if (v === 'msg') {
-                                    Hu(G.id, Le.id);
+                                    Hu(user.id, Le.id);
                                     ju((P) => ({
                                       ...P,
                                       [Le.id]: 0,
@@ -18235,8 +18295,8 @@ export function App() {
                                             programId: v.id,
                                           });
                                           Za('programs');
-                                          _f('carnet');
-                                          r('programs');
+                                          setSpace('carnet');
+                                          setTab('programs');
                                         }}
                                         className="min-w-0 flex-1 text-left active-dim"
                                       >
@@ -18253,7 +18313,7 @@ export function App() {
                                       <ConfirmButton
                                         onConfirm={() => {
                                           Cx(Le.id, v.id, v.name);
-                                          l((k) => k.filter((P) => P.id !== v.id));
+                                          setPrograms((k) => k.filter((P) => P.id !== v.id));
                                         }}
                                         className="text-[12px] py-1 px-2 shrink-0"
                                         label="Retirer des deux côtés ?"
@@ -18284,7 +18344,7 @@ export function App() {
                                           routines: [],
                                           forAthlete: Le.id,
                                         };
-                                        l((P) => [...P, k]);
+                                        setPrograms((P) => [...P, k]);
                                         tl(null);
                                         He(null);
                                         Pr(null);
@@ -18292,8 +18352,8 @@ export function App() {
                                           programId: k.id,
                                         });
                                         Za('programs');
-                                        _f('carnet');
-                                        r('programs');
+                                        setSpace('carnet');
+                                        setTab('programs');
                                       }
                                     }}
                                     placeholder="Nom du programme"
@@ -18310,7 +18370,7 @@ export function App() {
                                         routines: [],
                                         forAthlete: Le.id,
                                       };
-                                      l((k) => [...k, v]);
+                                      setPrograms((k) => [...k, v]);
                                       tl(null);
                                       He(null);
                                       Pr(null);
@@ -18318,8 +18378,8 @@ export function App() {
                                         programId: v.id,
                                       });
                                       Za('programs');
-                                      _f('carnet');
-                                      r('programs');
+                                      setSpace('carnet');
+                                      setTab('programs');
                                     }}
                                     className="btn-ac px-4"
                                   >
@@ -18379,12 +18439,12 @@ export function App() {
                               <button
                                 onClick={() => {
                                   zzSetChat({
-                                    coach: G.id,
+                                    coach: user.id,
                                     athlete: Le.id,
                                     name: Le.username,
                                     avatar: Le.avatar,
                                   });
-                                  Hu(G.id, Le.id);
+                                  Hu(user.id, Le.id);
                                   ju((zo) => ({
                                     ...zo,
                                     [Le.id]: 0,
@@ -18663,7 +18723,7 @@ export function App() {
         >
           <div
             className={
-              Kt === 'coaching'
+              space === 'coaching'
                 ? 'px-5 pb-10'
                 : 'flex-1 overflow-y-auto app-scroll px-5 pb-10 max-w-md mx-auto w-full safe-top'
             }
@@ -18736,7 +18796,7 @@ export function App() {
           </div>
         </div>
       )}
-      {d && Fa >= ux(d) && Fa <= zf(d) && (
+      {activeSession && Fa >= ux(activeSession) && Fa <= zf(activeSession) && (
         <div
           className="fixed inset-0 z-[64] flex items-end justify-center"
           style={{
@@ -18754,18 +18814,18 @@ export function App() {
             </div>
             <p className="text-[12.5px] sub mb-1 leading-relaxed">
               {'« '}
-              {d.name}
+              {activeSession.name}
               {' » tourne depuis '}
-              {Math.floor((Date.now() - d.startTime) / 3600000)}
+              {Math.floor((Date.now() - activeSession.startTime) / 3600000)}
               {' h'}
-              {d.lastSetAt
-                ? ` \xB7 derni\xE8re s\xE9rie valid\xE9e il y a ${Math.max(1, Math.round((Date.now() - d.lastSetAt) / 60000))} min`
+              {activeSession.lastSetAt
+                ? ` \xB7 derni\xE8re s\xE9rie valid\xE9e il y a ${Math.max(1, Math.round((Date.now() - activeSession.lastSetAt) / 60000))} min`
                 : ''}
               .
             </p>
             <p className="text-[11px] faint mb-4 leading-relaxed">
               {"Sans réponse d'ici "}
-              {Math.max(1, Math.round((zf(d) - Fa) / 60000))}
+              {Math.max(1, Math.round((zf(activeSession) - Fa) / 60000))}
               {
                 ' minutes, elle sera enregistrée automatiquement avec les séries déjà validées. Ton programme ne sera pas modifié.'
               }
@@ -18780,8 +18840,8 @@ export function App() {
                   return o;
                 });
                 hr(false);
-                _f('carnet');
-                r('workout');
+                setSpace('carnet');
+                setTab('workout');
                 pr(true);
                 rf(false);
                 af(true);
@@ -18901,13 +18961,13 @@ export function App() {
             </div>
             <button
               onClick={() => {
-                _f('carnet');
-                r('workout');
+                setSpace('carnet');
+                setTab('workout');
                 ka(false);
               }}
               className="w-full flex items-center gap-3.5 rounded-2xl p-4 mb-2.5 text-left active-dim"
               style={
-                Kt === 'carnet'
+                space === 'carnet'
                   ? {
                       background: 'var(--hl-b)',
                       border: '1.5px solid var(--ac)',
@@ -18922,14 +18982,14 @@ export function App() {
                 size={24}
                 className="shrink-0"
                 style={{
-                  color: Kt === 'carnet' ? 'var(--ac)' : 'var(--sub)',
+                  color: space === 'carnet' ? 'var(--ac)' : 'var(--sub)',
                 }}
               />
               <div className="min-w-0 flex-1">
                 <div
                   className="data text-[20px] font-bold"
                   style={
-                    Kt === 'carnet'
+                    space === 'carnet'
                       ? {
                           color: 'var(--ac)',
                         }
@@ -18940,17 +19000,17 @@ export function App() {
                 </div>
                 <div className="text-[11.5px] sub">Tes séances, programmes, suivi et amis</div>
               </div>
-              {Kt === 'carnet' && <CheckIcon size={18} className="acc shrink-0" />}
+              {space === 'carnet' && <CheckIcon size={18} className="acc shrink-0" />}
             </button>
             <button
               onClick={() => {
-                _f('coaching');
-                r(Je.length > 0 ? 'athletes' : 'mycoach');
+                setSpace('coaching');
+                setTab(Je.length > 0 ? 'athletes' : 'mycoach');
                 ka(false);
               }}
               className="w-full flex items-center gap-3.5 rounded-2xl p-4 text-left active-dim"
               style={
-                Kt === 'coaching'
+                space === 'coaching'
                   ? {
                       background: 'var(--hl-b)',
                       border: '1.5px solid var(--ac)',
@@ -18965,14 +19025,14 @@ export function App() {
                 size={24}
                 className="shrink-0"
                 style={{
-                  color: Kt === 'coaching' ? 'var(--ac)' : 'var(--sub)',
+                  color: space === 'coaching' ? 'var(--ac)' : 'var(--sub)',
                 }}
               />
               <div className="min-w-0 flex-1">
                 <div
                   className="data text-[20px] font-bold flex items-center gap-2"
                   style={
-                    Kt === 'coaching'
+                    space === 'coaching'
                       ? {
                           color: 'var(--ac)',
                         }
@@ -19002,7 +19062,7 @@ export function App() {
                         : "Coacher quelqu'un ou être coaché"}
                 </div>
               </div>
-              {Kt === 'coaching' && <CheckIcon size={18} className="acc shrink-0" />}
+              {space === 'coaching' && <CheckIcon size={18} className="acc shrink-0" />}
             </button>
           </div>
         </div>
@@ -19037,7 +19097,7 @@ export function App() {
                       let c = ts.find((p) => p.id === o.userId);
                       if (c) {
                         He(null);
-                        r('friends');
+                        setTab('friends');
                         Fx(c);
                       }
                     }}
@@ -19235,9 +19295,9 @@ export function App() {
               </button>
             </div>
             {(() => {
-              let o = h.tdee || {};
+              let o = settings.tdee || {};
               let u = (F, re) =>
-                b((we) => ({
+                setSettings((we) => ({
                   ...we,
                   tdee: {
                     ...(we.tdee || {}),
@@ -19412,7 +19472,7 @@ export function App() {
                           <button
                             key={F.id}
                             onClick={() =>
-                              b((we) => ({
+                              setSettings((we) => ({
                                 ...we,
                                 tdee: {
                                   ...(we.tdee || {}),
@@ -19456,7 +19516,7 @@ export function App() {
                         o,
                         N,
                         (x) =>
-                          b((we) => ({
+                          setSettings((we) => ({
                             ...we,
                             tdee: {
                               ...(we.tdee || {}),
@@ -19867,7 +19927,7 @@ export function App() {
                 <div className="data text-[24px]">
                   {Gt.volume > 0 ? Gt.volume.toLocaleString(locale()) : '—'}
                   {Gt.volume > 0 && (
-                    <span className="text-[12px] sub font-normal"> {h.unit || 'kg'}</span>
+                    <span className="text-[12px] sub font-normal"> {settings.unit || 'kg'}</span>
                   )}
                 </div>
                 <div className="text-[11px] sub">volume total</div>
@@ -19977,12 +20037,12 @@ export function App() {
       )}
       {zzCopy &&
         (() => {
-          let o = n.find((v) => v.id === zzCopy.programId);
+          let o = programs.find((v) => v.id === zzCopy.programId);
           let u = o && o.routines.find((v) => v.id === zzCopy.routineId);
           if (!o || !u) {
             return null;
           }
-          let c = n.filter((v) => !v.solo && !v.fromCoach);
+          let c = programs.filter((v) => !v.solo && !v.fromCoach);
           return (
             <div
               className="fixed inset-0 z-[60] flex items-end justify-center"
@@ -20066,7 +20126,11 @@ export function App() {
             {na === 0 && (
               <div className="text-center">
                 <div className="flex justify-center">
-                  <FonteLogo bg={h.logoBg || '#0B0B0C'} fg={h.logoFg || '#FF4F33'} size={84} />
+                  <FonteLogo
+                    bg={settings.logoBg || '#0B0B0C'}
+                    fg={settings.logoFg || '#FF4F33'}
+                    size={84}
+                  />
                 </div>
                 <h1 className="data text-[44px] mt-5 leading-none">FONTE</h1>
                 <p className="text-[14.5px] sub mt-3 leading-relaxed">
@@ -20076,7 +20140,7 @@ export function App() {
                 </p>
                 <div className="text-left mt-9">
                   <div className="lbl mb-2">Ton pays</div>
-                  {zzCtySelect(h.country || guessCountry(), (v) => zzSetCountry(v, true), {
+                  {zzCtySelect(settings.country || guessCountry(), (v) => zzSetCountry(v, true), {
                     width: '100%',
                   })}
                   <p className="text-[11px] faint mt-1.5 leading-relaxed">
@@ -20085,7 +20149,7 @@ export function App() {
                 </div>
                 <button
                   onClick={() => {
-                    if (!h.country) {
+                    if (!settings.country) {
                       zzSetCountry(guessCountry(), true);
                     }
                     fr(1);
@@ -20238,7 +20302,7 @@ export function App() {
                     <button
                       key={o}
                       onClick={() => {
-                        b((u) => ({
+                        setSettings((u) => ({
                           ...u,
                           goal: {
                             type: 'count',
@@ -20274,7 +20338,7 @@ export function App() {
                     Uu();
                     at({});
                     Za('programs');
-                    r('programs');
+                    setTab('programs');
                   }}
                   className="btn-ac w-full py-3.5 mb-2"
                 >
@@ -20285,7 +20349,7 @@ export function App() {
                     Uu();
                     at({});
                     Za('programs');
-                    r('programs');
+                    setTab('programs');
                     Zo(true);
                     pu('');
                     ba(null);
@@ -20690,13 +20754,13 @@ export function App() {
               </h1>
               <p className="text-[12px] sub mb-4">Choisis l'exercice qui prend la place.</p>
               <AddExerciseSheet
-                exercises={O}
+                exercises={exercises}
                 muscles={oa}
                 onAddMuscle={rs}
                 equips={zzEqAll}
                 onAddEquip={zzAddEq}
-                showRpe={h.showRpe}
-                recent={zzRecOf(O)}
+                showRpe={settings.showRpe}
+                recent={zzRecOf(exercises)}
                 onPick={(o, u, c, p) => ak(o, u, c, p)}
                 onCancel={() => fu(null)}
               />
@@ -20704,10 +20768,10 @@ export function App() {
           </div>
         </div>
       )}
-      {Tn === 'workout' && d && (
+      {Tn === 'workout' && activeSession && (
         <ReorderList
           title="Réorganiser"
-          initial={d.exercises.map((o) => ({
+          initial={activeSession.exercises.map((o) => ({
             id: o.id,
             name: o.name,
             sub:
@@ -20840,7 +20904,7 @@ export function App() {
           </div>
         </div>
       )}
-      {tg && d && (
+      {tg && activeSession && (
         <div
           className="fixed inset-0 z-40 flex items-end justify-center"
           style={{
@@ -20861,7 +20925,7 @@ export function App() {
             <div className="grid grid-cols-3 gap-2 mb-4">
               {[
                 {
-                  v: formatDuration(Fa - d.startTime),
+                  v: formatDuration(Fa - activeSession.startTime),
                   l: 'Durée',
                 },
                 {
@@ -20893,7 +20957,7 @@ export function App() {
             {(() => {
               let o = 0;
               let u = 0;
-              d.exercises.forEach((p) => {
+              activeSession.exercises.forEach((p) => {
                 p.sets.forEach((m) => {
                   if (!m.done) {
                     if (Of(m, p.kind)) {
@@ -20904,7 +20968,7 @@ export function App() {
                   }
                 });
               });
-              let c = u > 0 && d.routineId;
+              let c = u > 0 && activeSession.routineId;
               if (o === 0 && !c) {
                 return null;
               } else {
@@ -20984,9 +21048,9 @@ export function App() {
                         <div className="text-[14px]">Mettre à jour le modèle</div>
                         <div className="text-[11px] sub mt-0.5">
                           {'Appliquer ces changements à « '}
-                          {d.name}
+                          {activeSession.name}
                           {' »'}
-                          {d.program ? ` dans ${d.program}` : ''}
+                          {activeSession.program ? ` dans ${activeSession.program}` : ''}
                           {' ?'}
                         </div>
                       </div>
@@ -21022,7 +21086,7 @@ export function App() {
                   </div>
                 );
               })()}
-            {h.reviewsOn && (
+            {settings.reviewsOn && (
               <div className="mb-4">
                 <div className="lbl mb-1.5">Bilan de séance (optionnel)</div>
                 <textarea
@@ -21035,7 +21099,9 @@ export function App() {
               </div>
             )}
             {(() => {
-              let o = tf && d.exercises.some((c) => c.sets.some((p) => !p.done && Of(p, c.kind)));
+              let o =
+                tf &&
+                activeSession.exercises.some((c) => c.sets.some((p) => !p.done && Of(p, c.kind)));
               let u = Gn.sets === 0 && !o;
               return (
                 <>
@@ -21091,15 +21157,16 @@ export function App() {
             <h2 className="text-lg font-semibold tracking-tight mb-1">Séance déjà en cours</h2>
             <p className="text-[13px] sub mb-5">
               {'« '}
-              {d?.name}
+              {activeSession?.name}
               {' » est en cours depuis '}
-              {formatDuration(Fa - (d?.startTime || Fa))}. La remplacer effacera sa saisie.
+              {formatDuration(Fa - (activeSession?.startTime || Fa))}. La remplacer effacera sa
+              saisie.
             </p>
             <button
               onClick={() => {
                 hr(false);
-                _f('carnet');
-                r('workout');
+                setSpace('carnet');
+                setTab('workout');
                 vu(null);
               }}
               className="btn-ac w-full py-3 text-[14px] mb-2"
@@ -21108,11 +21175,11 @@ export function App() {
             </button>
             <button
               onClick={() => {
-                g(ig);
+                setActiveSession(ig);
                 vu(null);
                 hr(false);
-                _f('carnet');
-                r('workout');
+                setSpace('carnet');
+                setTab('workout');
               }}
               className="w-full py-3 rounded-full text-[14px] font-medium mb-1"
               style={{
@@ -21127,19 +21194,19 @@ export function App() {
           </div>
         </div>
       )}
-      {d && (sl || a !== 'workout') && (
+      {activeSession && (sl || tab !== 'workout') && (
         <button
           onClick={() => {
             zzRet.current =
-              Kt !== 'carnet' || a !== 'workout'
+              space !== 'carnet' || tab !== 'workout'
                 ? {
-                    k: Kt,
-                    t: a,
+                    k: space,
+                    t: tab,
                   }
                 : null;
-            _f('carnet');
+            setSpace('carnet');
             hr(false);
-            r('workout');
+            setTab('workout');
           }}
           className="fixed left-0 right-0 z-30 px-4 active-dim"
           style={{
@@ -21154,11 +21221,11 @@ export function App() {
               }}
             />
             <div className="min-w-0 flex-1 text-left">
-              <div className="text-[13px] font-semibold truncate">{d.name}</div>
+              <div className="text-[13px] font-semibold truncate">{activeSession.name}</div>
               <div className="text-[10.5px] sub">Séance en cours — toucher pour reprendre</div>
             </div>
             <span className="data text-[17px] tabular-nums acc shrink-0">
-              {formatDuration(Fa - d.startTime)}
+              {formatDuration(Fa - activeSession.startTime)}
             </span>
           </div>
         </button>
@@ -21173,12 +21240,12 @@ export function App() {
           <div className="navbar pointer-events-auto flex items-stretch px-1">
             {pL.map((o) => {
               let U_ = o.icon;
-              let c = a === o.id;
+              let c = tab === o.id;
               return (
                 <button
                   key={o.id}
                   onClick={() => {
-                    r(o.id);
+                    setTab(o.id);
                     va(false);
                     ya(null);
                     cg(null);
@@ -21201,7 +21268,7 @@ export function App() {
                     }
                   >
                     <U_ size={19} strokeWidth={c ? 2.3 : 1.8} />
-                    {o.id === 'workout' && d && !c && (
+                    {o.id === 'workout' && activeSession && !c && (
                       <span
                         className="rec-dot absolute -top-0.5 right-1 w-1.5 h-1.5 rounded-full"
                         style={{
