@@ -1,3 +1,4 @@
+import { PushSettings } from './components/PushSettings';
 import { adaptiveMaintenance, dateKey, estimate1RM, exerciseStats } from './lib/stats';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
@@ -15036,6 +15037,7 @@ export function App() {
             )}
           </div>
         </div>
+        <PushSettings user={user} getSupabase={oe} />
         <div className="lbl mb-2">Modules</div>
         <div className="card mb-7">
           <div className="flex items-center justify-between px-4 py-3.5 hl-b">
