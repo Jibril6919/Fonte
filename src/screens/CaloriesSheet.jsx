@@ -7,14 +7,21 @@ import { locale } from '../i18n/index';
 import { gapAmount, scenarioSettings } from '../lib/nutrition';
 import { GapPicker } from '../components/GapPicker';
 
-export function CaloriesSheet({ Me, mg, setSettings, settings, te, uf }) {
+export function CaloriesSheet({
+  Me,
+  mg,
+  setSettings,
+  settings,
+  calorieTarget,
+  setCaloriesSheetOpen,
+}) {
   return (
     <div
       className="fixed inset-0 z-[60] flex items-end justify-center"
       style={{
         background: 'var(--overlay)',
       }}
-      onClick={() => uf(false)}
+      onClick={() => setCaloriesSheetOpen(false)}
     >
       <div
         className="w-full max-w-md rounded-t-3xl p-5 pb-8"
@@ -27,7 +34,11 @@ export function CaloriesSheet({ Me, mg, setSettings, settings, te, uf }) {
       >
         <div className="flex items-center justify-between mb-3">
           <div className="text-[17px] font-semibold tracking-tight">Besoins caloriques</div>
-          <button onClick={() => uf(false)} className="p-1.5 sub" aria-label="Fermer">
+          <button
+            onClick={() => setCaloriesSheetOpen(false)}
+            className="p-1.5 sub"
+            aria-label="Fermer"
+          >
             <XIcon size={18} />
           </button>
         </div>
@@ -44,16 +55,16 @@ export function CaloriesSheet({ Me, mg, setSettings, settings, te, uf }) {
           let c = o.gender || 'm';
           let p = o.activity ?? 1;
           let m = ACTIVITY_LEVELS;
-          let x = !!te;
-          let w = te?.bmr || 0;
-          let N = te?.tdee || 0;
-          let _ = te?.bmi || 0;
+          let x = !!calorieTarget;
+          let w = calorieTarget?.bmr || 0;
+          let N = calorieTarget?.tdee || 0;
+          let _ = calorieTarget?.bmi || 0;
           let v = o.scenario || 'maintain';
           let k = MACRO_SPLITS.find((F) => F.id === (o.diet || 'moderate')) || MACRO_SPLITS[0];
-          let P = te?.target || 0;
-          let A = te?.prot ?? 0;
-          let R = te?.fat ?? 0;
-          let q = te?.carb ?? 0;
+          let P = calorieTarget?.target || 0;
+          let A = calorieTarget?.prot ?? 0;
+          let R = calorieTarget?.fat ?? 0;
+          let q = calorieTarget?.carb ?? 0;
           return (
             <>
               <div className="grid grid-cols-2 gap-2 mb-3">
@@ -168,7 +179,9 @@ export function CaloriesSheet({ Me, mg, setSettings, settings, te, uf }) {
                 <>
                   <div className="card p-4 text-center mb-2.5">
                     <div className="lbl mb-1">
-                      {te && te.adapt ? 'Maintien (adaptatif)' : 'Maintien (TDEE)'}
+                      {calorieTarget && calorieTarget.adapt
+                        ? 'Maintien (adaptatif)'
+                        : 'Maintien (TDEE)'}
                     </div>
                     <div className="data text-[38px] leading-none">
                       {N.toLocaleString(locale())}{' '}
@@ -179,8 +192,8 @@ export function CaloriesSheet({ Me, mg, setSettings, settings, te, uf }) {
                       {Math.round(w).toLocaleString(locale())}
                       {' kcal · IMC '}
                       {Math.round(_ * 10) / 10}
-                      {te && te.adapt
-                        ? ' · formule ' + te.tdeeF.toLocaleString(locale()) + ' kcal'
+                      {calorieTarget && calorieTarget.adapt
+                        ? ' · formule ' + calorieTarget.tdeeF.toLocaleString(locale()) + ' kcal'
                         : ''}
                     </div>
                   </div>
@@ -337,7 +350,7 @@ export function CaloriesSheet({ Me, mg, setSettings, settings, te, uf }) {
                       </button>
                     ))}
                   </div>
-                  {k.id === 'prot2' && te?.lean && (
+                  {k.id === 'prot2' && calorieTarget?.lean && (
                     <button
                       onClick={() => u('protOnLean', !o.protOnLean)}
                       className="flex items-center gap-2 mb-3 text-[12px] sub"
@@ -349,18 +362,18 @@ export function CaloriesSheet({ Me, mg, setSettings, settings, te, uf }) {
                           height: 16,
                         }}
                       />
-                      Calculer sur la masse maigre ({Math.round(te.lean)}
+                      Calculer sur la masse maigre ({Math.round(calorieTarget.lean)}
                       {' kg) au lieu du poids total'}
                     </button>
                   )}
-                  {k.id === 'prot2' && (te?.issues || []).length > 0 && (
+                  {k.id === 'prot2' && (calorieTarget?.issues || []).length > 0 && (
                     <div
                       className="rounded-xl p-3 mb-3"
                       style={{
                         background: 'var(--surface2)',
                       }}
                     >
-                      {te.issues.map((F, re) => (
+                      {calorieTarget.issues.map((F, re) => (
                         <div
                           key={re}
                           className="flex items-start gap-1.5 text-[11px] mb-1"
@@ -418,7 +431,7 @@ export function CaloriesSheet({ Me, mg, setSettings, settings, te, uf }) {
                             if (ee !== fe && ($[ee] || {}).mode === 'rest') {
                               $[ee] = {
                                 mode: 'pct',
-                                v: te?.pct?.[ee] || 20,
+                                v: calorieTarget?.pct?.[ee] || 20,
                               };
                             }
                           });
@@ -509,7 +522,7 @@ export function CaloriesSheet({ Me, mg, setSettings, settings, te, uf }) {
                             })}
                           </div>
                           {(() => {
-                            let fe = te?.issues || [];
+                            let fe = calorieTarget?.issues || [];
                             if (fe.length) {
                               return (
                                 <div
@@ -595,7 +608,7 @@ export function CaloriesSheet({ Me, mg, setSettings, settings, te, uf }) {
                         </div>
                       ))}
                     </div>
-                    {te?.over > 0 && (
+                    {calorieTarget?.over > 0 && (
                       <div
                         className="rounded-lg px-2.5 py-2 mt-3 text-[11px]"
                         style={{
@@ -604,15 +617,15 @@ export function CaloriesSheet({ Me, mg, setSettings, settings, te, uf }) {
                         }}
                       >
                         {'Tes réglages dépassent tes calories de '}
-                        {Math.round(te.over)}
+                        {Math.round(calorieTarget.over)}
                         {' kcal — les glucides ont été ramenés à '}
-                        {te.carb}
+                        {calorieTarget.carb}
                         {' g.'}
                       </div>
                     )}
                     <p className="text-[10px] faint mt-3 leading-relaxed">
                       {k.special
-                        ? `Soit ${te?.pct?.prot ?? 0} % prot\xE9ines \xB7 ${te?.pct?.carb ?? 0} % glucides \xB7 ${te?.pct?.fat ?? 0} % lipides (${te?.kcalUsed ?? 0} kcal).`
+                        ? `Soit ${calorieTarget?.pct?.prot ?? 0} % prot\xE9ines \xB7 ${calorieTarget?.pct?.carb ?? 0} % glucides \xB7 ${calorieTarget?.pct?.fat ?? 0} % lipides (${calorieTarget?.kcalUsed ?? 0} kcal).`
                         : `R\xE9partition ${k.p} % prot\xE9ines \xB7 ${k.c} % glucides \xB7 ${k.f} % lipides.`}{' '}
                       Formule Mifflin-St Jeor
                       {o.bf ? ' (Katch-McArdle avec ta masse grasse)' : ''}.

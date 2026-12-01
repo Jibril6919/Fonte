@@ -48,7 +48,7 @@ export function CoachingSpace({
   Fw,
   Gg,
   Gu,
-  He,
+  setProfilePage,
   Hg,
   Hu,
   If,
@@ -79,7 +79,7 @@ export function CoachingSpace({
   qn,
   reviews,
   Rf,
-  rt,
+  myProfile,
   Rw,
   Se,
   setPrograms,
@@ -102,7 +102,7 @@ export function CoachingSpace({
   We,
   wx,
   xe,
-  Za,
+  setLibraryTab,
   zk,
   zn,
   zzBk,
@@ -142,7 +142,7 @@ export function CoachingSpace({
         }
       />
       <div className="px-5">
-        {rt ? (
+        {myProfile ? (
           <>
             {space !== 'coaching' && (
               <div className="seg mb-4">
@@ -399,7 +399,7 @@ export function CoachingSpace({
                         <div className="lbl mb-2">Bilans à rendre</div>
                         <button
                           onClick={() => {
-                            He('reviews');
+                            setProfilePage('reviews');
                             W(p.includes('mensuel') && !p.includes('hebdo') ? 'month' : 'week');
                           }}
                           className="card w-full flex items-center gap-3 p-3.5 text-left active-dim"
@@ -1991,12 +1991,12 @@ export function CoachingSpace({
                               <div key={v.id} className="card flex items-center gap-2 p-3">
                                 <button
                                   onClick={() => {
-                                    He(null);
+                                    setProfilePage(null);
                                     Pr(null);
                                     setProgramNav({
                                       programId: v.id,
                                     });
-                                    Za('programs');
+                                    setLibraryTab('programs');
                                     setSpace('carnet');
                                     setTab('programs');
                                   }}
@@ -2046,12 +2046,12 @@ export function CoachingSpace({
                                   };
                                   setPrograms((P) => [...P, k]);
                                   setNewAthleteProgramName(null);
-                                  He(null);
+                                  setProfilePage(null);
                                   Pr(null);
                                   setProgramNav({
                                     programId: k.id,
                                   });
-                                  Za('programs');
+                                  setLibraryTab('programs');
                                   setSpace('carnet');
                                   setTab('programs');
                                 }
@@ -2072,12 +2072,12 @@ export function CoachingSpace({
                                 };
                                 setPrograms((k) => [...k, v]);
                                 setNewAthleteProgramName(null);
-                                He(null);
+                                setProfilePage(null);
                                 Pr(null);
                                 setProgramNav({
                                   programId: v.id,
                                 });
-                                Za('programs');
+                                setLibraryTab('programs');
                                 setSpace('carnet');
                                 setTab('programs');
                               }}

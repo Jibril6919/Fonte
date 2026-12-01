@@ -8,11 +8,11 @@ import { locale } from '../i18n/index';
 
 export function ProfileScreen({
   body,
-  Cr,
-  gt,
-  He,
+  setFriendsView,
+  setFriendsMessage,
+  setProfilePage,
   history,
-  jn,
+  setProfileDraft,
   Ju,
   ka,
   ku,
@@ -20,12 +20,12 @@ export function ProfileScreen({
   Me,
   qf,
   Qu,
-  rt,
+  myProfile,
   Se,
   setTab,
   settings,
-  te,
-  ts,
+  calorieTarget,
+  friendsList,
   user,
   yl,
 }) {
@@ -36,7 +36,7 @@ export function ProfileScreen({
           <h1 className="data text-[34px] leading-none font-bold">PROFIL</h1>
           <div className="flex items-center">
             <button
-              onClick={() => He('account')}
+              onClick={() => setProfilePage('account')}
               className="p-2 sub active-dim"
               aria-label="Compte et cloud"
             >
@@ -65,15 +65,18 @@ export function ProfileScreen({
           </div>
         </div>
         <div className="flex items-center gap-4 mb-5">
-          <Avatar src={rt?.avatar} name={rt?.username || '?'} size={64} />
+          <Avatar src={myProfile?.avatar} name={myProfile?.username || '?'} size={64} />
           <div className="flex-1 min-w-0">
             <div className="text-[20px] font-bold tracking-tight truncate">
-              {rt ? `@${rt.username}` : 'Sans profil'}
+              {myProfile ? `@${myProfile.username}` : 'Sans profil'}
             </div>
             {user ? (
               <div className="text-[11px] sub truncate">{user.email}</div>
             ) : (
-              <button onClick={() => He('account')} className="text-[12px] acc font-medium">
+              <button
+                onClick={() => setProfilePage('account')}
+                className="text-[12px] acc font-medium"
+              >
                 Se connecter
               </button>
             )}
@@ -82,12 +85,12 @@ export function ProfileScreen({
             <button
               onClick={() => {
                 setTab('friends');
-                Cr('profile');
-                gt(null);
-                if (rt) {
-                  jn({
-                    username: rt.username || '',
-                    avatar: rt.avatar || '',
+                setFriendsView('profile');
+                setFriendsMessage(null);
+                if (myProfile) {
+                  setProfileDraft({
+                    username: myProfile.username || '',
+                    avatar: myProfile.avatar || '',
                   });
                 }
               }}
@@ -103,8 +106,8 @@ export function ProfileScreen({
         </div>
         <div className="grid grid-cols-2 gap-2.5 mb-7">
           <button onClick={() => setTab('friends')} className="card py-3.5 text-center active-dim">
-            <div className="data text-[26px]">{user ? ts.length : '—'}</div>
-            <div className="text-[11px] sub">ami{ts.length > 1 ? 's' : ''}</div>
+            <div className="data text-[26px]">{user ? friendsList.length : '—'}</div>
+            <div className="text-[11px] sub">ami{friendsList.length > 1 ? 's' : ''}</div>
           </button>
           <div className="card py-3.5 text-center">
             <div className="data text-[26px]">{history.length}</div>
@@ -114,7 +117,7 @@ export function ProfileScreen({
         <div className="lbl mb-2 mt-1">Mon suivi</div>
         <div className="card overflow-hidden mb-6">
           <button
-            onClick={() => He('history')}
+            onClick={() => setProfilePage('history')}
             className="w-full flex items-center gap-3 px-3.5 py-3 text-left active-dim hl-b"
           >
             <span
@@ -138,7 +141,7 @@ export function ProfileScreen({
           </button>
           {settings.bodyTracking && (
             <button
-              onClick={() => He('body')}
+              onClick={() => setProfilePage('body')}
               className="w-full flex items-center gap-3 px-3.5 py-3 text-left active-dim hl-b"
             >
               <span
@@ -169,7 +172,7 @@ export function ProfileScreen({
                 if (!Ju) {
                   qf(Kx);
                 }
-                He('reviews');
+                setProfilePage('reviews');
               }}
               className={`w-full flex items-center gap-3 px-3.5 py-3 text-left active-dim ${Ju ? '' : 'hot'}`}
             >
@@ -223,8 +226,8 @@ export function ProfileScreen({
                 Besoins caloriques
               </span>
               <span className="block text-[11.5px] sub truncate mt-0.5">
-                {te
-                  ? `${te.target.toLocaleString(locale())} kcal / j \xB7 ${te.scenario === 'cut' ? 'Sèche' : te.scenario === 'bulk' ? 'Prise' : 'Maintien'} \xB7 ${te.diet.l}`
+                {calorieTarget
+                  ? `${calorieTarget.target.toLocaleString(locale())} kcal / j \xB7 ${calorieTarget.scenario === 'cut' ? 'Sèche' : calorieTarget.scenario === 'bulk' ? 'Prise' : 'Maintien'} \xB7 ${calorieTarget.diet.l}`
                   : 'Calcule tes besoins et tes macros'}
               </span>
             </span>
@@ -236,7 +239,7 @@ export function ProfileScreen({
             <div className="lbl mb-2">Amis</div>
             <div className="card overflow-hidden mb-4">
               <button
-                onClick={() => He('feed')}
+                onClick={() => setProfilePage('feed')}
                 className="w-full flex items-center gap-3 px-3.5 py-3 text-left active-dim"
               >
                 <span

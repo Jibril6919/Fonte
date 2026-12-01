@@ -4,33 +4,33 @@ import { FonteLogo } from '../components/FonteLogo';
 import { guessCountry } from '../data/countries';
 
 export function OnboardingFlow({
-  _u,
+  newPassword,
   _x,
   setProgramNav,
   Ax,
-  ba,
-  bf,
-  de,
+  setProgramToast,
+  authMode,
+  setAuthMessage,
   setOnboardingStep,
-  gl,
-  hl,
-  kr,
-  ml,
+  setNewPassword,
+  setPasswordRecovery,
+  authEmail,
+  authPassword,
   onboardingStep,
-  Ns,
+  setAuthPassword,
   setImportCode,
-  Pu,
+  setAuthMode,
   Px,
-  Rt,
+  authBusy,
   setSettings,
   setTab,
   settings,
-  st,
+  authMessage,
   Tx,
   Uu,
-  vf,
-  yf,
-  Za,
+  setAuthEmail,
+  passwordRecovery,
+  setLibraryTab,
   setImportSheetOpen,
   zzCtySelect,
   zzSetCountry,
@@ -80,7 +80,7 @@ export function OnboardingFlow({
             </button>
           </div>
         )}
-        {onboardingStep === 1 && yf && (
+        {onboardingStep === 1 && passwordRecovery && (
           <div>
             <h2 className="text-[24px] font-bold tracking-tight mb-1.5">Nouveau mot de passe</h2>
             <p className="text-[13px] sub mb-6 leading-relaxed">
@@ -88,29 +88,33 @@ export function OnboardingFlow({
             </p>
             <input
               type="password"
-              value={_u}
-              onChange={(o) => gl(o.target.value)}
+              value={newPassword}
+              onChange={(o) => setNewPassword(o.target.value)}
               placeholder="Nouveau mot de passe (6+ caractères)"
               className="tinput w-full mb-2"
             />
-            {st && (
+            {authMessage && (
               <p
                 className="text-[12px] mb-2 leading-snug"
                 style={{
-                  color: st.ok ? 'var(--ac)' : '#E5484D',
+                  color: authMessage.ok ? 'var(--ac)' : '#E5484D',
                 }}
               >
-                {st.text}
+                {authMessage.text}
               </p>
             )}
-            <button onClick={_x} disabled={Rt} className="btn-ac w-full py-3 disabled:opacity-50">
-              {Rt ? '…' : 'Valider et me connecter'}
+            <button
+              onClick={_x}
+              disabled={authBusy}
+              className="btn-ac w-full py-3 disabled:opacity-50"
+            >
+              {authBusy ? '…' : 'Valider et me connecter'}
             </button>
             <button
               onClick={() => {
-                hl(false);
-                gl('');
-                de(null);
+                setPasswordRecovery(false);
+                setNewPassword('');
+                setAuthMessage(null);
               }}
               className="w-full text-center text-[12.5px] sub py-2.5 mt-1"
             >
@@ -118,7 +122,7 @@ export function OnboardingFlow({
             </button>
           </div>
         )}
-        {onboardingStep === 1 && !yf && (
+        {onboardingStep === 1 && !passwordRecovery && (
           <div>
             <h2 className="text-[24px] font-bold tracking-tight mb-1.5">
               Ne perds jamais tes données
@@ -132,41 +136,41 @@ export function OnboardingFlow({
               inputMode="email"
               autoCapitalize="none"
               autoCorrect="off"
-              value={kr}
-              onChange={(o) => vf(o.target.value)}
+              value={authEmail}
+              onChange={(o) => setAuthEmail(o.target.value)}
               placeholder="Email"
               className="tinput w-full mb-2"
             />
             <input
               type="password"
-              value={ml}
-              onChange={(o) => Ns(o.target.value)}
-              placeholder={bf === 'signup' ? 'Mot de passe (6+ caractères)' : 'Mot de passe'}
+              value={authPassword}
+              onChange={(o) => setAuthPassword(o.target.value)}
+              placeholder={authMode === 'signup' ? 'Mot de passe (6+ caractères)' : 'Mot de passe'}
               className="tinput w-full mb-2"
             />
-            {st && (
+            {authMessage && (
               <p
                 className="text-[12px] mb-2 leading-snug"
                 style={{
-                  color: st.ok ? 'var(--ac)' : '#E5484D',
+                  color: authMessage.ok ? 'var(--ac)' : '#E5484D',
                 }}
               >
-                {st.text}
+                {authMessage.text}
               </p>
             )}
-            {bf === 'signup' ? (
+            {authMode === 'signup' ? (
               <>
                 <button
                   onClick={Px}
-                  disabled={Rt}
+                  disabled={authBusy}
                   className="btn-ac w-full py-3 disabled:opacity-50"
                 >
-                  {Rt ? '…' : 'Créer mon compte'}
+                  {authBusy ? '…' : 'Créer mon compte'}
                 </button>
                 <button
                   onClick={() => {
-                    Pu('signin');
-                    de(null);
+                    setAuthMode('signin');
+                    setAuthMessage(null);
                   }}
                   className="w-full text-center text-[12.5px] sub py-2.5 mt-1"
                 >
@@ -178,22 +182,22 @@ export function OnboardingFlow({
               <>
                 <button
                   onClick={Tx}
-                  disabled={Rt}
+                  disabled={authBusy}
                   className="btn-ac w-full py-3 disabled:opacity-50"
                 >
-                  {Rt ? '…' : 'Se connecter'}
+                  {authBusy ? '…' : 'Se connecter'}
                 </button>
                 <button
                   onClick={Ax}
-                  disabled={Rt}
+                  disabled={authBusy}
                   className="w-full text-center text-[12px] sub py-2 mt-1"
                 >
                   Mot de passe oublié ?
                 </button>
                 <button
                   onClick={() => {
-                    Pu('signup');
-                    de(null);
+                    setAuthMode('signup');
+                    setAuthMessage(null);
                   }}
                   className="w-full text-center text-[12.5px] sub py-2.5"
                 >
@@ -252,7 +256,7 @@ export function OnboardingFlow({
               onClick={() => {
                 Uu();
                 setProgramNav({});
-                Za('programs');
+                setLibraryTab('programs');
                 setTab('programs');
               }}
               className="btn-ac w-full py-3.5 mb-2"
@@ -263,11 +267,11 @@ export function OnboardingFlow({
               onClick={() => {
                 Uu();
                 setProgramNav({});
-                Za('programs');
+                setLibraryTab('programs');
                 setTab('programs');
                 setImportSheetOpen(true);
                 setImportCode('');
-                ba(null);
+                setProgramToast(null);
               }}
               className="w-full py-3.5 rounded-xl text-[14px] font-medium mb-2"
               style={{

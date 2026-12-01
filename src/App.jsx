@@ -267,13 +267,13 @@ export function App() {
     let o = new Date();
     return new Date(o.getFullYear(), o.getMonth(), 1);
   });
-  let [Oa, wu] = useState(null);
-  let [En, nl] = useState(null);
-  let [lf, gw] = useState(false);
-  let [xw, uf] = useState(false);
+  let [historyDayFilter, setHistoryDayFilter] = useState(null);
+  let [historyWeekFilter, setHistoryWeekFilter] = useState(null);
+  let [bodyCalendarOpen, setBodyCalendarOpen] = useState(false);
+  let [caloriesSheetOpen, setCaloriesSheetOpen] = useState(false);
   let [vw, ku] = useState(false);
-  let [ol, He] = useState(null);
-  let te = useMemo(() => {
+  let [profilePage, setProfilePage] = useState(null);
+  let calorieTarget = useMemo(() => {
     let o = settings.tdee || {};
     let u = parseFloat(String(o.weight ?? '').replace(',', '.'));
     let c = settings.unit === 'lb' ? u * 0.45359 : u;
@@ -445,7 +445,7 @@ export function App() {
     };
   }, [settings.tdee, settings.unit, settings.adaptMod, settings.kcalOn, settings.alimOn]);
   let mg = () => {
-    let o = te;
+    let o = calorieTarget;
     if (!o) {
       return;
     }
@@ -544,66 +544,66 @@ export function App() {
         }));
       }
     }
-    uf(true);
+    setCaloriesSheetOpen(true);
   };
-  let [yw, bw] = useState(() => {
+  let [bodyCalendarMonth, setBodyCalendarMonth] = useState(() => {
     let o = new Date();
     return new Date(o.getFullYear(), o.getMonth(), 1);
   });
-  let [xr, gg] = useState(null);
-  let [df, Za] = useState('programs');
-  let [xg, ww] = useState('');
-  let [kI, vr] = useState(null);
-  let [es, Rn] = useState(null);
-  let [vg, yg] = useState('');
-  let [cf, Mn] = useState(false);
+  let [bodySelectedDay, setBodySelectedDay] = useState(null);
+  let [libraryTab, setLibraryTab] = useState('programs');
+  let [exerciseSearch, setExerciseSearch] = useState('');
+  let [lastOpenedExerciseId, setLastOpenedExerciseId] = useState(null);
+  let [exerciseDraft, setExerciseDraft] = useState(null);
+  let [exerciseNoteDraft, setExerciseNoteDraft] = useState('');
+  let [exerciseDirty, setExerciseDirty] = useState(false);
   let [kw, ll] = useState(false);
-  let [Ss, Lu] = useState('all');
-  let [Cu, wg] = useState(10);
-  let ff = useRef(false);
-  let br = useRef(0);
+  let [exerciseHistoryFilter, setExerciseHistoryFilter] = useState('all');
+  let [exerciseHistoryLimit, setExerciseHistoryLimit] = useState(10);
+  let noteFocusHandled = useRef(false);
+  let sessionScrollY = useRef(0);
   let pf = useRef(false);
-  let [kg, ul] = useState(false);
-  let [Lw, mf] = useState(false);
-  let [Ba, dl] = useState({});
+  let [newExerciseFormOpen, setNewExerciseFormOpen] = useState(false);
+  let [rotationEditorOpen, setRotationEditorOpen] = useState(false);
+  let [photoCache, setPhotoCache] = useState({});
   let [Fn, Su] = useState(null);
-  let [Lg, Nu] = useState(false);
-  let [be, Xe] = useState(null);
-  let [Cg, hf] = useState([]);
-  let [Cw, Sg] = useState([]);
-  let [Sw, Ng] = useState(false);
-  let [On, ba] = useState(null);
+  let [bodyFormOpen, setBodyFormOpen] = useState(false);
+  let [bodyEntryDraft, setBodyEntryDraft] = useState(null);
+  let [photosToDelete, setPhotosToDelete] = useState([]);
+  let [newPhotoKeys, setNewPhotoKeys] = useState([]);
+  let [photoUploading, setPhotoUploading] = useState(false);
+  let [programToast, setProgramToast] = useState(null);
   let [user, setUser] = useState(null);
-  let [Rt, ut] = useState(false);
-  let [st, de] = useState(null);
-  let [gf, Bn] = useState(null);
-  let [Ig, Iu] = useState(false);
-  let [xf, ja] = useState('idle');
-  let cl = useRef(false);
-  let fl = useRef('');
-  let pl = useRef(null);
-  let [kr, vf] = useState('');
-  let [ml, Ns] = useState('');
-  let [yf, hl] = useState(false);
-  let [_u, gl] = useState('');
-  let [bf, Pu] = useState('signin');
-  let Tu = useRef(null);
-  let [rt, Au] = useState(null);
-  let [Is, jn] = useState({
+  let [authBusy, setAuthBusy] = useState(false);
+  let [authMessage, setAuthMessage] = useState(null);
+  let [lastBackup, setLastBackup] = useState(null);
+  let [syncReady, setSyncReady] = useState(false);
+  let [syncStatus, setSyncStatus] = useState('idle');
+  let syncLoadedRef = useRef(false);
+  let lastSyncedHashRef = useRef('');
+  let syncTimerRef = useRef(null);
+  let [authEmail, setAuthEmail] = useState('');
+  let [authPassword, setAuthPassword] = useState('');
+  let [passwordRecovery, setPasswordRecovery] = useState(false);
+  let [newPassword, setNewPassword] = useState('');
+  let [authMode, setAuthMode] = useState('signin');
+  let supabaseRef = useRef(null);
+  let [myProfile, setMyProfile] = useState(null);
+  let [profileDraft, setProfileDraft] = useState({
     username: '',
     avatar: '',
   });
-  let [ts, _g] = useState([]);
-  let [Eu, Pg] = useState([]);
-  let [wf, Tg] = useState([]);
-  let [Ag, Nw] = useState('');
-  let [Eg, Ru] = useState([]);
-  let [Lr, wa] = useState(false);
-  let [as, gt] = useState(null);
-  let [Mu, Cr] = useState('list');
-  let [Du, Rg] = useState(null);
-  let [za, xl] = useState(null);
-  let [Iw, Mg] = useState(false);
+  let [friendsList, setFriendsList] = useState([]);
+  let [incomingRequests, setIncomingRequests] = useState([]);
+  let [outgoingRequests, setOutgoingRequests] = useState([]);
+  let [friendSearch, setFriendSearch] = useState('');
+  let [friendSearchResults, setFriendSearchResults] = useState([]);
+  let [socialBusy, setSocialBusy] = useState(false);
+  let [friendsMessage, setFriendsMessage] = useState(null);
+  let [friendsView, setFriendsView] = useState('list');
+  let [selectedFriend, setSelectedFriend] = useState(null);
+  let [friendData, setFriendData] = useState(null);
+  let [friendDataLoading, setFriendDataLoading] = useState(false);
   let [_s, Fu] = useState('workouts');
   let [vl, Dg] = useState('all');
   let [kf, Fg] = useState('');
@@ -707,7 +707,7 @@ export function App() {
     if (tab === 'workout' && activeSession) {
       return;
     }
-    let zk = `${space}|${tab}|${es?.id || ''}|${programNav?.programId || ''}|${programNav?.routineId || ''}`;
+    let zk = `${space}|${tab}|${exerciseDraft?.id || ''}|${programNav?.programId || ''}|${programNav?.routineId || ''}`;
     let zy = zzPos.current[zk] || 0;
     if (zzNavT.current) {
       clearTimeout(zzNavT.current);
@@ -724,7 +724,7 @@ export function App() {
       }
       zzPos.current[zk] = window.scrollY;
     };
-  }, [space, tab, es?.id, programNav?.programId, programNav?.routineId]);
+  }, [space, tab, exerciseDraft?.id, programNav?.programId, programNav?.routineId]);
   useEffect(() => {
     if (tab === 'workout' && space !== 'carnet') {
       setSpace('carnet');
@@ -1137,19 +1137,19 @@ export function App() {
     } catch {}
   }, [isLoaded, settings.tdee?.adaptOn, settings.adaptMod, kcalLog, body]);
   useEffect(() => {
-    if (!!Ig && !!cl.current && !!user && Wu() !== fl.current) {
-      if (pl.current) {
-        clearTimeout(pl.current);
+    if (!!syncReady && !!syncLoadedRef.current && !!user && Wu() !== lastSyncedHashRef.current) {
+      if (syncTimerRef.current) {
+        clearTimeout(syncTimerRef.current);
       }
-      ja('syncing');
-      pl.current = setTimeout(() => {
-        pl.current = null;
-        fl.current = Wu();
+      setSyncStatus('syncing');
+      syncTimerRef.current = setTimeout(() => {
+        syncTimerRef.current = null;
+        lastSyncedHashRef.current = Wu();
         Rx();
       }, 3000);
       return () => {
-        if (pl.current) {
-          clearTimeout(pl.current);
+        if (syncTimerRef.current) {
+          clearTimeout(syncTimerRef.current);
         }
       };
     }
@@ -1166,7 +1166,7 @@ export function App() {
     equipments,
     coachLibrary,
     kcalLog,
-    Ig,
+    syncReady,
     user,
   ]);
   let zzRtIds = useMemo(() => {
@@ -1444,25 +1444,25 @@ export function App() {
             block: 'start',
           });
         }
-      } else if (br.current > 0) {
-        window.scrollTo(0, br.current);
+      } else if (sessionScrollY.current > 0) {
+        window.scrollTo(0, sessionScrollY.current);
       }
     }, 60);
     return () => {
       clearTimeout(u);
       if (tab === 'workout' && activeSession) {
-        br.current = window.scrollY;
+        sessionScrollY.current = window.scrollY;
       }
     };
   }, [tab, sessionMinimized, activeSession?.id]);
   useEffect(() => {
     if (tab === 'workout' && !!activeSession) {
       if (exerciseSheet) {
-        br.current = window.scrollY;
+        sessionScrollY.current = window.scrollY;
         return;
       }
-      if (br.current > 0) {
-        let o = setTimeout(() => window.scrollTo(0, br.current), 40);
+      if (sessionScrollY.current > 0) {
+        let o = setTimeout(() => window.scrollTo(0, sessionScrollY.current), 40);
         return () => clearTimeout(o);
       }
     }
@@ -1784,12 +1784,12 @@ export function App() {
     return zzKeyOf(e);
   };
   let zzWarn = (t) => {
-    ba({
+    setProgramToast({
       ok: false,
       warn: true,
       text: t,
     });
-    setTimeout(() => ba((c) => (c && c.warn && c.text === t ? null : c)), 4000);
+    setTimeout(() => setProgramToast((c) => (c && c.warn && c.text === t ? null : c)), 4000);
   };
   let zzRelink = (id, patch) => {
     let L = zzIx.byId.get(id);
@@ -2083,7 +2083,7 @@ export function App() {
     if (v && v.kcal > 0) {
       return {
         kcal: v.kcal,
-        ref: v.ref || (te ? te.target : null),
+        ref: v.ref || (calorieTarget ? calorieTarget.target : null),
         act: zzKAct(k),
         src: 'log',
       };
@@ -2092,7 +2092,7 @@ export function App() {
     if (b2 > 0) {
       return {
         kcal: b2,
-        ref: (v && v.ref) || (te ? te.target : null),
+        ref: (v && v.ref) || (calorieTarget ? calorieTarget.target : null),
         act: zzKAct(k),
         src: 'body',
       };
@@ -2149,7 +2149,7 @@ export function App() {
         fAct += aA;
       }
     }
-    let rW = refN ? refS / refN : te ? te.target : 0;
+    let rW = refN ? refS / refN : calorieTarget ? calorieTarget.target : 0;
     let avg = logged
       ? Math.round(rW ? (sumL + filled * rW + fAct) / (logged + filled) : sumL / logged)
       : null;
@@ -2165,7 +2165,7 @@ export function App() {
     };
   };
   let zzKToday = () => {
-    if (!te) {
+    if (!calorieTarget) {
       return null;
     }
     let now = Date.now();
@@ -2173,9 +2173,9 @@ export function App() {
     let w = zzKWeek(startOfWeek(now));
     let dow = (new Date(td).getDay() + 6) % 7;
     let rem = 7 - dow;
-    let ref = te.target;
+    let ref = calorieTarget.target;
     let raw = ref - w.balB / rem;
-    let lo = Math.min(ref, Math.max(Math.round(te.bmr || 0), ref - 500));
+    let lo = Math.min(ref, Math.max(Math.round(calorieTarget.bmr || 0), ref - 500));
     let hi = ref + 500;
     let t = Math.round(Math.min(hi, Math.max(lo, raw)));
     let act = zzKAct(dateKey(td));
@@ -2213,11 +2213,11 @@ export function App() {
       } else {
         delete e[fld];
       }
-      if (!e.ref && te) {
-        e.refSc = te.scenario;
-        e.refGap = te.gap || 0;
+      if (!e.ref && calorieTarget) {
+        e.refSc = calorieTarget.scenario;
+        e.refGap = calorieTarget.gap || 0;
       }
-      e.ref = e.ref || (te ? te.target : null);
+      e.ref = e.ref || (calorieTarget ? calorieTarget.target : null);
       if (e.kcal > 0 || e.act > 0) {
         m[k] = e;
       } else {
@@ -2227,20 +2227,20 @@ export function App() {
     });
   };
   let zzKPhase = () =>
-    te
-      ? te.scenario === 'cut'
+    calorieTarget
+      ? calorieTarget.scenario === 'cut'
         ? 'sèche'
-        : te.scenario === 'bulk'
+        : calorieTarget.scenario === 'bulk'
           ? 'prise de masse'
           : 'maintien'
       : '';
   let zzKFmt = (n) =>
     (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(Math.round(n)).toLocaleString(locale()) + ' kcal';
-  let zzAlimOn = settings.alimOn ?? (!!te || settings.kcalOn === true);
+  let zzAlimOn = settings.alimOn ?? (!!calorieTarget || settings.kcalOn === true);
   let zzKOn = () => zzAlimOn && (settings.kcalOn ?? true);
   let zzAlimShow = zzAlimOn;
   let zzAlimSub = () => {
-    if (!te) {
+    if (!calorieTarget) {
       return 'Calcule ton besoin calorique';
     }
     if (zzKOn()) {
@@ -2266,7 +2266,9 @@ export function App() {
         );
       }
     }
-    return 'Réf. ' + zzKPhase() + ' · ' + te.target.toLocaleString(locale()) + ' kcal / j';
+    return (
+      'Réf. ' + zzKPhase() + ' · ' + calorieTarget.target.toLocaleString(locale()) + ' kcal / j'
+    );
   };
   let zzKcalCard = () => {
     let now = Date.now();
@@ -2288,15 +2290,15 @@ export function App() {
     let raw = selK && kcalLog[selK] && kcalLog[selK].kcal > 0 ? String(kcalLog[selK].kcal) : '';
     let rawA = selK && zzKAct(selK) ? String(zzKAct(selK)) : '';
     let bodyV = selK && !raw && zzKBody[selK] > 0 ? zzKBody[selK] : null;
-    let T = te ? te.target : null;
+    let T = calorieTarget ? calorieTarget.target : null;
     let tdy = zzKToday();
     let fmt = zzKFmt;
     let lab = (n) => (Math.abs(n) < 100 ? 'Dans la cible' : n > 0 ? 'Surplus' : 'Déficit');
     let col = (n) => {
-      if (!te) {
+      if (!calorieTarget) {
         return 'var(--text)';
       }
-      let g = te.scenario;
+      let g = calorieTarget.scenario;
       if (g === 'cut') {
         if (n <= 100) {
           return '#5FC48E';
@@ -2481,7 +2483,7 @@ export function App() {
                     if (e && rf) {
                       let a = e.act || 0;
                       let d = e.kcal - rf - a;
-                      let sc = ce.refSc || (te ? te.scenario : null);
+                      let sc = ce.refSc || (calorieTarget ? calorieTarget.scenario : null);
                       let ph = ce.refSc
                         ? ce.refSc === 'cut'
                           ? 'sèche'
@@ -2660,10 +2662,10 @@ export function App() {
       entries: body.entries || [],
       getDay: zzKDay,
       getActivity: zzKAct,
-      formula: te ? te.tdeeF : null,
+      formula: calorieTarget ? calorieTarget.tdeeF : null,
     });
   let zzAdaptCard = () => {
-    if (!te || !(settings.adaptMod ?? true) || !zzKOn()) {
+    if (!calorieTarget || !(settings.adaptMod ?? true) || !zzKOn()) {
       return null;
     }
     let a = zzAdapt();
@@ -2775,8 +2777,8 @@ export function App() {
         ' / sem.'
       );
     };
-    let sc = te.scenario || 'maintain';
-    let gp = te.gap || 0;
+    let sc = calorieTarget.scenario || 'maintain';
+    let gp = calorieTarget.gap || 0;
     let nt2 = Math.round(a.est + gp);
     return (
       <div className="card p-4 mb-2.5 mt-4">
@@ -2817,7 +2819,9 @@ export function App() {
           {row('Rythme réel', rt(a.chg4 / 4))}
           {row(
             'Cible avec ce maintien',
-            fk(nt2) + ' kcal / j' + (nt2 !== te.target ? ' (actuelle ' + fk(te.target) + ')' : ''),
+            fk(nt2) +
+              ' kcal / j' +
+              (nt2 !== calorieTarget.target ? ' (actuelle ' + fk(calorieTarget.target) + ')' : ''),
           )}
         </div>
         {a.weird && (
@@ -3202,7 +3206,7 @@ export function App() {
         id: 'kcal',
         t: 'Calculer tes besoins caloriques',
         d: 'Ton maintien et ta cible selon ton objectif',
-        done: !!te,
+        done: !!calorieTarget,
         go: () => hg(),
       },
     ];
@@ -3214,7 +3218,7 @@ export function App() {
         done: (body.entries || []).length > 0,
         go: () => {
           setTab('profile');
-          He('body');
+          setProfilePage('body');
           hx();
         },
       });
@@ -3355,26 +3359,26 @@ export function App() {
         >
           <div className="flex-1 min-w-0">
             <div className="text-[11px] sub mb-0.5">
-              {te
+              {calorieTarget
                 ? 'Calories de référence · ' +
                   capitalize(zzKPhase()) +
-                  (te.adapt ? ' · adaptatif' : '')
+                  (calorieTarget.adapt ? ' · adaptatif' : '')
                 : 'Besoin calorique'}
             </div>
-            {te ? (
+            {calorieTarget ? (
               <div className="data text-[34px] leading-none">
-                {te.target.toLocaleString(locale())}{' '}
+                {calorieTarget.target.toLocaleString(locale())}{' '}
                 <span className="text-[13px] sub font-normal">kcal / j</span>
               </div>
             ) : (
               <div className="text-[14px] font-medium acc">Calcule ton besoin calorique</div>
             )}
-            {te && te.scenario !== 'maintain' && (
+            {calorieTarget && calorieTarget.scenario !== 'maintain' && (
               <div className="text-[11px] faint mt-2">
                 {'Maintien ' +
-                  te.tdee.toLocaleString(locale()) +
+                  calorieTarget.tdee.toLocaleString(locale()) +
                   ' kcal' +
-                  (te.adapt ? ' (adaptatif)' : '')}
+                  (calorieTarget.adapt ? ' (adaptatif)' : '')}
               </div>
             )}
           </div>
@@ -3423,13 +3427,13 @@ export function App() {
       });
     }
     return {
-      ref: te
+      ref: calorieTarget
         ? {
-            target: te.target,
-            tdee: te.tdee,
-            tdeeF: te.tdeeF,
-            adapt: !!te.adapt,
-            scenario: te.scenario,
+            target: calorieTarget.target,
+            tdee: calorieTarget.tdee,
+            tdeeF: calorieTarget.tdeeF,
+            adapt: !!calorieTarget.adapt,
+            scenario: calorieTarget.scenario,
           }
         : null,
       weeks: W,
@@ -4018,7 +4022,7 @@ export function App() {
       setSessionConflict(c);
     } else {
       pf.current = true;
-      br.current = 0;
+      sessionScrollY.current = 0;
       setActiveSession(c);
       setSessionMinimized(false);
       setSpace('carnet');
@@ -4049,7 +4053,7 @@ export function App() {
       },
     ]);
     setNewSoloSessionName(null);
-    Za('programs');
+    setLibraryTab('programs');
     setProgramNav({
       programId: u,
       routineId: c,
@@ -4092,7 +4096,7 @@ export function App() {
   let Ww = () => {
     let o = decodeShareCode(importCode);
     if (!o || o.t !== 'program' || !o.program) {
-      ba({
+      setProgramToast({
         ok: false,
         text: 'Code invalide. Vérifie que tu as bien collé tout le code.',
       });
@@ -4196,7 +4200,7 @@ export function App() {
     let k = m.length;
     setImportCode('');
     setImportSheetOpen(false);
-    ba({
+    setProgramToast({
       ok: true,
       text: `\xAB ${w} \xBB import\xE9${v > 1 ? ` \xB7 ${v} s\xE9ances` : ''}${k > 0 ? ` \xB7 ${k} nouvel${k > 1 ? 's' : ''} exercice${k > 1 ? 's' : ''}` : ''}.`,
     });
@@ -5094,19 +5098,19 @@ export function App() {
     d: activeSession,
     dx: dx,
     sync: (q) => {
-      if (!Ig || !cl.current || !user) {
+      if (!syncReady || !syncLoadedRef.current || !user) {
         return;
       }
       if (q) {
-        if (pl.current) {
-          clearTimeout(pl.current);
+        if (syncTimerRef.current) {
+          clearTimeout(syncTimerRef.current);
         }
-        pl.current = null;
-      } else if (pl.current) {
+        syncTimerRef.current = null;
+      } else if (syncTimerRef.current) {
         return;
       }
-      if (Wu() !== fl.current) {
-        fl.current = Wu();
+      if (Wu() !== lastSyncedHashRef.current) {
+        lastSyncedHashRef.current = Wu();
         Rx();
       }
     },
@@ -5135,11 +5139,11 @@ export function App() {
       return N;
     });
     zzSetCopy(null);
-    ba({
+    setProgramToast({
       ok: true,
       text: `\xAB ${m} \xBB copi\xE9e dans \xAB ${p.name} \xBB.`,
     });
-    setTimeout(() => ba(null), 3500);
+    setTimeout(() => setProgramToast(null), 3500);
   };
   let fx = (o, u) =>
     setExerciseNotes((c) => {
@@ -5287,12 +5291,12 @@ export function App() {
     if (tab === 'body' && !!settings.bodyTracking) {
       body.entries.forEach((o) => {
         (o.photoKeys || []).forEach((u) => {
-          if (!Ba[u]) {
+          if (!photoCache[u]) {
             window.storage
               .get(u)
               .then((c) => {
                 if (c?.value) {
-                  dl((p) => ({
+                  setPhotoCache((p) => ({
                     ...p,
                     [u]: c.value,
                   }));
@@ -5305,7 +5309,7 @@ export function App() {
     }
   }, [tab, body.entries, settings.bodyTracking]);
   useEffect(() => {
-    ff.current = false;
+    noteFocusHandled.current = false;
   }, [exerciseSheet?.index, exerciseSheet?.type, exerciseSheet == null]);
   let mx = useRef({});
   useEffect(() => {
@@ -5355,11 +5359,11 @@ export function App() {
       .catch(() => {});
   }, []);
   useEffect(() => {
-    if (tab === 'friends' && user && Mu === 'list') {
+    if (tab === 'friends' && user && friendsView === 'list') {
       Er(user.id);
     }
-    if (tab === 'profile' && user && ts.length > 0) {
-      Ox(ts);
+    if (tab === 'profile' && user && friendsList.length > 0) {
+      Ox(friendsList);
     }
   }, [tab]);
   let Uu = () => {
@@ -5396,7 +5400,7 @@ export function App() {
   let Uf = (o) => {
     if (o) {
       let u = Array.isArray(o.weighins) && o.weighins.length > 0;
-      Xe({
+      setBodyEntryDraft({
         editId: o.id,
         weekly: u,
         date: toISODate(o.date),
@@ -5429,7 +5433,7 @@ export function App() {
     } else {
       let u = settings.bodyMode === 'week';
       let c = toISODate(Date.now());
-      Xe({
+      setBodyEntryDraft({
         editId: null,
         weekly: u,
         date: c,
@@ -5455,60 +5459,60 @@ export function App() {
         photoKeys: [],
       });
     }
-    hf([]);
-    Sg([]);
-    Nu(true);
+    setPhotosToDelete([]);
+    setNewPhotoKeys([]);
+    setBodyFormOpen(true);
   };
   let fk = async (o) => {
     if (o) {
-      Ng(true);
+      setPhotoUploading(true);
       try {
         let u = await resizeImage(o);
         let c = `gymlog-photo-${uid()}`;
         await window.storage.set(c, u);
-        dl((p) => ({
+        setPhotoCache((p) => ({
           ...p,
           [c]: u,
         }));
-        Xe((p) => ({
+        setBodyEntryDraft((p) => ({
           ...p,
           photoKeys: [...p.photoKeys, c],
         }));
-        hf((p) => [...p, c]);
+        setPhotosToDelete((p) => [...p, c]);
       } catch {}
-      Ng(false);
+      setPhotoUploading(false);
     }
   };
   let pk = (o) => {
-    Xe((u) => ({
+    setBodyEntryDraft((u) => ({
       ...u,
       photoKeys: u.photoKeys.filter((c) => c !== o),
     }));
-    if (Cg.includes(o)) {
+    if (photosToDelete.includes(o)) {
       window.storage.delete(o).catch(() => {});
-      hf((u) => u.filter((c) => c !== o));
+      setPhotosToDelete((u) => u.filter((c) => c !== o));
     } else {
-      Sg((u) => [...u, o]);
+      setNewPhotoKeys((u) => [...u, o]);
     }
   };
   let gx = () => {
-    Cg.forEach((o) => window.storage.delete(o).catch(() => {}));
-    Nu(false);
-    Xe(null);
+    photosToDelete.forEach((o) => window.storage.delete(o).catch(() => {}));
+    setBodyFormOpen(false);
+    setBodyEntryDraft(null);
   };
   let mk = () => {
     let o = {};
     BODY_MEASURES.forEach((A) => {
-      let R = parseFloat(be.vals[A.id]);
+      let R = parseFloat(bodyEntryDraft.vals[A.id]);
       if (R > 0) {
         o[A.id] = R;
       }
     });
     let u = null;
     let c = null;
-    let p = parseISODate(be.date);
-    if (be.weekly) {
-      let A = (be.weighins || [])
+    let p = parseISODate(bodyEntryDraft.date);
+    if (bodyEntryDraft.weekly) {
+      let A = (bodyEntryDraft.weighins || [])
         .map((R) => ({
           date: parseISODate(R.date),
           weight: parseFloat(String(R.weight).replace(',', '.')),
@@ -5521,34 +5525,34 @@ export function App() {
         p = A[A.length - 1].date;
       }
     } else {
-      u = parseFloat(String(be.weight).replace(',', '.')) || null;
+      u = parseFloat(String(bodyEntryDraft.weight).replace(',', '.')) || null;
     }
     let m = {};
-    let x = parseFloat(be.nutrition?.kcal);
+    let x = parseFloat(bodyEntryDraft.nutrition?.kcal);
     if (x > 0) {
       m.kcal = x;
     }
-    let w = parseFloat(be.nutrition?.prot);
+    let w = parseFloat(bodyEntryDraft.nutrition?.prot);
     if (w > 0) {
       m.prot = w;
     }
-    let N = parseFloat(be.nutrition?.carb);
+    let N = parseFloat(bodyEntryDraft.nutrition?.carb);
     if (N > 0) {
       m.carb = N;
     }
-    let _ = parseFloat(be.nutrition?.fat);
+    let _ = parseFloat(bodyEntryDraft.nutrition?.fat);
     if (_ > 0) {
       m.fat = _;
     }
     let v = Object.keys(m).length > 0;
-    let k = (be.note || '').trim();
-    if (u == null && !Object.keys(o).length && !be.photoKeys.length && !v && !k) {
+    let k = (bodyEntryDraft.note || '').trim();
+    if (u == null && !Object.keys(o).length && !bodyEntryDraft.photoKeys.length && !v && !k) {
       gx();
       return;
     }
-    Cw.forEach((A) => window.storage.delete(A).catch(() => {}));
+    newPhotoKeys.forEach((A) => window.storage.delete(A).catch(() => {}));
     let P = {
-      id: be.editId || uid(),
+      id: bodyEntryDraft.editId || uid(),
       date: p,
       weight: u,
       vals: o,
@@ -5567,13 +5571,13 @@ export function App() {
             note: k,
           }
         : {}),
-      photoKeys: be.photoKeys,
+      photoKeys: bodyEntryDraft.photoKeys,
     };
     setBody((A) => ({
       entries: [...A.entries.filter((R) => R.id !== P.id), P].sort((R, q) => q.date - R.date),
     }));
-    Nu(false);
-    Xe(null);
+    setBodyFormOpen(false);
+    setBodyEntryDraft(null);
   };
   let hk = (o) => {
     if (o) {
@@ -5581,8 +5585,8 @@ export function App() {
       setBody((u) => ({
         entries: u.entries.filter((c) => c.id !== o.id),
       }));
-      Nu(false);
-      Xe(null);
+      setBodyFormOpen(false);
+      setBodyEntryDraft(null);
     }
   };
   let _l = useMemo(() => {
@@ -5815,7 +5819,7 @@ export function App() {
   };
   let yk = (o) => exerciseStats(history, zzM(o));
   let oe = async () => {
-    Tu.current ||= createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    supabaseRef.current ||= createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
@@ -5823,13 +5827,13 @@ export function App() {
         storageKey: 'fonte-auth',
       },
     });
-    return Tu.current;
+    return supabaseRef.current;
   };
   let vx = async () => {
     let o = {};
     for (let u of body.entries) {
       for (let c of u.photoKeys || []) {
-        let p = Ba[c];
+        let p = photoCache[c];
         if (!p) {
           try {
             p = (await window.storage.get(c))?.value;
@@ -6077,7 +6081,7 @@ export function App() {
         if (re >= yx) {
           break;
         }
-        let H = Ba[ee];
+        let H = photoCache[ee];
         if (!H) {
           try {
             H = (await window.storage.get(ee))?.value || null;
@@ -6894,7 +6898,7 @@ export function App() {
       };
     }
   };
-  let Nx = async (o) => Sx(o, rt);
+  let Nx = async (o) => Sx(o, myProfile);
   let Ix = async (o) => {
     if (!o || typeof o != 'object') {
       return false;
@@ -6946,7 +6950,7 @@ export function App() {
           } catch {}
         }
       }
-      dl((u) => ({
+      setPhotoCache((u) => ({
         ...u,
         ...o.photosData,
       }));
@@ -6967,7 +6971,7 @@ export function App() {
       let w = p.includes('access_token') || p.includes('code=');
       o.auth.onAuthStateChange((v, k) => {
         if (v === 'PASSWORD_RECOVERY') {
-          hl(true);
+          setPasswordRecovery(true);
           setTab('settings');
           if (k?.user) {
             setUser({
@@ -6982,7 +6986,7 @@ export function App() {
           window.history.replaceState(null, '', location.pathname);
         } catch {}
         setTab('settings');
-        de({
+        setAuthMessage({
           ok: false,
           text: 'Lien expiré ou invalide. Refais une demande de réinitialisation.',
         });
@@ -6995,7 +6999,7 @@ export function App() {
         try {
           window.history.replaceState(null, '', location.pathname);
         } catch {}
-        hl(true);
+        setPasswordRecovery(true);
         setTab('settings');
         if (_) {
           setUser({
@@ -7020,26 +7024,26 @@ export function App() {
     } catch {}
   };
   let _x = async () => {
-    if (_u.length < 6) {
-      de({
+    if (newPassword.length < 6) {
+      setAuthMessage({
         ok: false,
         text: 'Mot de passe : 6 caractères minimum.',
       });
       return;
     }
-    ut(true);
-    de(null);
+    setAuthBusy(true);
+    setAuthMessage(null);
     try {
       let o = await oe();
       let { error } = await o.auth.updateUser({
-        password: _u,
+        password: newPassword,
       });
       if (error) {
         throw error;
       }
-      gl('');
-      hl(false);
-      de({
+      setNewPassword('');
+      setPasswordRecovery(false);
+      setAuthMessage({
         ok: true,
         text: 'Mot de passe modifié. Tu es connecté.',
       });
@@ -7052,49 +7056,49 @@ export function App() {
         Hf(data.session.user.id);
       }
     } catch (o) {
-      de({
+      setAuthMessage({
         ok: false,
         text: isSamePasswordError(o),
       });
     }
-    ut(false);
+    setAuthBusy(false);
   };
   let CI = async (o, u) => {
     try {
       let { data } = await o.from('backups').select('updated_at').eq('user_id', u).maybeSingle();
       if (data) {
-        Bn({
+        setLastBackup({
           updated_at: data.updated_at,
         });
       }
     } catch {}
   };
   let Px = async () => {
-    let o = kr.trim();
-    let u = ml;
+    let o = authEmail.trim();
+    let u = authPassword;
     if (!o || !u) {
-      de({
+      setAuthMessage({
         ok: false,
         text: 'Renseigne un email et un mot de passe.',
       });
       return;
     }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o)) {
-      de({
+      setAuthMessage({
         ok: false,
         text: 'Adresse email invalide.',
       });
       return;
     }
     if (u.length < 6) {
-      de({
+      setAuthMessage({
         ok: false,
         text: 'Mot de passe : 6 caractères minimum.',
       });
       return;
     }
-    ut(true);
-    de(null);
+    setAuthBusy(true);
+    setAuthMessage(null);
     try {
       let c = await oe();
       let { data, error } = await c.auth.signUp({
@@ -7108,11 +7112,11 @@ export function App() {
         throw error;
       }
       if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-        de({
+        setAuthMessage({
           ok: false,
           text: 'Cet email a déjà un compte. Connecte-toi, ou utilise « Mot de passe oublié ».',
         });
-        ut(false);
+        setAuthBusy(false);
         return;
       }
       if (data.session && data.user) {
@@ -7120,43 +7124,43 @@ export function App() {
           id: data.user.id,
           email: data.user.email,
         });
-        Ns('');
-        cl.current = true;
-        fl.current = '';
-        Iu(true);
-        ja('syncing');
+        setAuthPassword('');
+        syncLoadedRef.current = true;
+        lastSyncedHashRef.current = '';
+        setSyncReady(true);
+        setSyncStatus('syncing');
         Rx();
-        de({
+        setAuthMessage({
           ok: true,
           text: 'Compte créé. Tes données se synchronisent automatiquement.',
         });
       } else {
-        Ns('');
-        de({
+        setAuthPassword('');
+        setAuthMessage({
           ok: true,
           text: `Compte cr\xE9\xE9. Un email de confirmation a \xE9t\xE9 envoy\xE9 \xE0 ${o}. Clique le lien, puis connecte-toi ici.`,
         });
       }
     } catch (c) {
-      de({
+      setAuthMessage({
         ok: false,
         text: isSamePasswordError(c),
       });
     }
-    ut(false);
+    setAuthBusy(false);
   };
   let Tx = async () => {
-    let o = kr.trim();
-    let u = ml;
+    let o = authEmail.trim();
+    let u = authPassword;
     if (!o || !u) {
-      de({
+      setAuthMessage({
         ok: false,
         text: 'Renseigne un email et un mot de passe.',
       });
       return;
     }
-    ut(true);
-    de(null);
+    setAuthBusy(true);
+    setAuthMessage(null);
     try {
       let c = await oe();
       let { data, error } = await c.auth.signInWithPassword({
@@ -7170,38 +7174,38 @@ export function App() {
         id: data.user.id,
         email: data.user.email,
       });
-      Ns('');
+      setAuthPassword('');
       Hf(data.user.id);
-      de({
+      setAuthMessage({
         ok: true,
         text: 'Connecté.',
       });
     } catch (c) {
-      de({
+      setAuthMessage({
         ok: false,
         text: isSamePasswordError(c),
       });
     }
-    ut(false);
+    setAuthBusy(false);
   };
   let Ax = async () => {
-    let o = kr.trim();
+    let o = authEmail.trim();
     if (!o) {
-      de({
+      setAuthMessage({
         ok: false,
         text: "Saisis ton email d'abord, puis retape « Mot de passe oublié ».",
       });
       return;
     }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o)) {
-      de({
+      setAuthMessage({
         ok: false,
         text: 'Adresse email invalide.',
       });
       return;
     }
-    ut(true);
-    de(null);
+    setAuthBusy(true);
+    setAuthMessage(null);
     try {
       let u = await oe();
       let { error } = await u.auth.resetPasswordForEmail(o, {
@@ -7210,29 +7214,29 @@ export function App() {
       if (error) {
         throw error;
       }
-      de({
+      setAuthMessage({
         ok: true,
         text: `Si un compte existe pour ${o}, un email de r\xE9initialisation vient d'\xEAtre envoy\xE9.`,
       });
     } catch (u) {
-      de({
+      setAuthMessage({
         ok: false,
         text: isSamePasswordError(u),
       });
     }
-    ut(false);
+    setAuthBusy(false);
   };
   let SI = async () => {
-    let o = kr.trim();
+    let o = authEmail.trim();
     if (!o) {
-      de({
+      setAuthMessage({
         ok: false,
         text: "Saisis ton email d'abord.",
       });
       return;
     }
-    ut(true);
-    de(null);
+    setAuthBusy(true);
+    setAuthMessage(null);
     try {
       let u = await oe();
       let { error } = await u.auth.resend({
@@ -7245,36 +7249,36 @@ export function App() {
       if (error) {
         throw error;
       }
-      de({
+      setAuthMessage({
         ok: true,
         text: `Nouvel email de confirmation envoy\xE9 \xE0 ${o}.`,
       });
     } catch (u) {
-      de({
+      setAuthMessage({
         ok: false,
         text: isSamePasswordError(u),
       });
     }
-    ut(false);
+    setAuthBusy(false);
   };
   let Ex = async () => {
     try {
       await (await oe()).auth.signOut();
     } catch {}
     setUser(null);
-    Bn(null);
-    de(null);
-    Iu(false);
-    ja('idle');
-    cl.current = false;
+    setLastBackup(null);
+    setAuthMessage(null);
+    setSyncReady(false);
+    setSyncStatus('idle');
+    syncLoadedRef.current = false;
     window.storage.delete('gymlog-synced-at').catch(() => {});
     window.storage.delete('gymlog-sync-fp').catch(() => {});
-    Au(null);
-    _g([]);
-    Pg([]);
-    Tg([]);
-    Ru([]);
-    Cr('list');
+    setMyProfile(null);
+    setFriendsList([]);
+    setIncomingRequests([]);
+    setOutgoingRequests([]);
+    setFriendSearchResults([]);
+    setFriendsView('list');
     Bg([]);
     jg(null);
     zg([]);
@@ -7333,18 +7337,18 @@ export function App() {
   };
   let NI = async () => {
     if (user) {
-      ut(true);
-      de(null);
+      setAuthBusy(true);
+      setAuthMessage(null);
       try {
         let o = await oe();
         let { data } = await o.auth.getSession();
         let c = data?.session?.user?.id;
         if (!c) {
-          de({
+          setAuthMessage({
             ok: false,
             text: 'Session expirée. Reconnecte-toi (Déconnexion puis Se connecter).',
           });
-          ut(false);
+          setAuthBusy(false);
           return;
         }
         let p = await vx();
@@ -7361,26 +7365,26 @@ export function App() {
         if (error) {
           throw error;
         }
-        Bn({
+        setLastBackup({
           updated_at: new Date().toISOString(),
         });
-        de({
+        setAuthMessage({
           ok: true,
           text: 'Sauvegarde envoyée dans le cloud.',
         });
       } catch (o) {
-        de({
+        setAuthMessage({
           ok: false,
           text: 'Échec de la sauvegarde : ' + (o?.message || 'réessaie.'),
         });
       }
-      ut(false);
+      setAuthBusy(false);
     }
   };
   let II = async () => {
     if (user) {
-      ut(true);
-      de(null);
+      setAuthBusy(true);
+      setAuthMessage(null);
       try {
         let o = await oe();
         let { data, error } = await o
@@ -7392,28 +7396,28 @@ export function App() {
           throw error;
         }
         if (!data || !data.data) {
-          de({
+          setAuthMessage({
             ok: false,
             text: 'Aucune sauvegarde trouvée dans le cloud.',
           });
-          ut(false);
+          setAuthBusy(false);
           return;
         }
         await Ix(data.data);
-        Bn({
+        setLastBackup({
           updated_at: data.updated_at,
         });
-        de({
+        setAuthMessage({
           ok: true,
           text: 'Données restaurées depuis le cloud.',
         });
       } catch (o) {
-        de({
+        setAuthMessage({
           ok: false,
           text: 'Échec de la restauration : ' + (o?.message || 'réessaie.'),
         });
       }
-      ut(false);
+      setAuthBusy(false);
     }
   };
   let Wu = () => {
@@ -7441,7 +7445,7 @@ export function App() {
   let Hf = async (o) => {
     let zzPulled = false;
     try {
-      ja('syncing');
+      setSyncStatus('syncing');
       let u = await oe();
       let { data, error } = await u
         .from('backups')
@@ -7457,37 +7461,37 @@ export function App() {
         if (!m || new Date(x) > new Date(m)) {
           await Ix(data.data);
           await window.storage.set('gymlog-synced-at', JSON.stringify(x)).catch(() => {});
-          Bn({
+          setLastBackup({
             updated_at: x,
           });
           zzPulled = true;
         }
       }
       let zzFp = zzPulled ? null : await loadStored('gymlog-sync-fp', null);
-      cl.current = true;
-      fl.current = zzFp;
-      Iu(true);
-      ja('synced');
+      syncLoadedRef.current = true;
+      lastSyncedHashRef.current = zzFp;
+      setSyncReady(true);
+      setSyncStatus('synced');
       Ek(o);
     } catch {
       let zzFp = await loadStored('gymlog-sync-fp', null);
-      cl.current = true;
-      fl.current = zzFp ?? Wu();
-      Iu(true);
-      ja('offline');
+      syncLoadedRef.current = true;
+      lastSyncedHashRef.current = zzFp ?? Wu();
+      setSyncReady(true);
+      setSyncStatus('offline');
     }
   };
   let Rx = async () => {
     if (user) {
       try {
-        ja('syncing');
+        setSyncStatus('syncing');
         let zfp = Wu();
         let o = await oe();
         let { data } = await o.auth.getSession();
         let c = data?.session?.user?.id;
         if (!c) {
-          fl.current = null;
-          ja('offline');
+          lastSyncedHashRef.current = null;
+          setSyncStatus('offline');
           return;
         }
         let p = await vx();
@@ -7507,19 +7511,19 @@ export function App() {
         }
         await window.storage.set('gymlog-synced-at', JSON.stringify(m)).catch(() => {});
         await window.storage.set('gymlog-sync-fp', JSON.stringify(zfp)).catch(() => {});
-        Bn({
+        setLastBackup({
           updated_at: m,
         });
-        if (rt) {
+        if (myProfile) {
           Nx(c);
         }
         if (xe) {
           bx(c);
         }
-        ja('synced');
+        setSyncStatus('synced');
       } catch {
-        fl.current = null;
-        ja('offline');
+        lastSyncedHashRef.current = null;
+        setSyncStatus('offline');
       }
     }
   };
@@ -7528,14 +7532,14 @@ export function App() {
       let u = await oe();
       let { data } = await u.from('profiles').select('username, avatar').eq('id', o).maybeSingle();
       if (data) {
-        Au(data);
-        jn({
+        setMyProfile(data);
+        setProfileDraft({
           username: data.username || '',
           avatar: data.avatar || '',
         });
         setTimeout(() => Sx(o, data), 2500);
       } else {
-        Au(null);
+        setMyProfile(null);
       }
       await Er(o);
       Rk(o);
@@ -7597,9 +7601,9 @@ export function App() {
           }
         }
       });
-      _g(x);
-      Pg(w);
-      Tg(N);
+      setFriendsList(x);
+      setIncomingRequests(w);
+      setOutgoingRequests(N);
       Ox(x);
     } catch {}
   };
@@ -7660,23 +7664,23 @@ export function App() {
     if (!user) {
       return;
     }
-    let o = (Is.username || '').trim().toLowerCase().replace(/^@/, '');
+    let o = (profileDraft.username || '').trim().toLowerCase().replace(/^@/, '');
     if (!/^[a-z0-9_.]{3,20}$/.test(o)) {
-      gt({
+      setFriendsMessage({
         ok: false,
         text: 'Pseudo : 3 à 20 caractères (lettres, chiffres, _ ou .).',
       });
       return;
     }
-    wa(true);
-    gt(null);
+    setSocialBusy(true);
+    setFriendsMessage(null);
     try {
       let u = await oe();
       let { error } = await u.from('profiles').upsert(
         {
           id: user.id,
           username: o,
-          avatar: Is.avatar || null,
+          avatar: profileDraft.avatar || null,
           updated_at: new Date().toISOString(),
         },
         {
@@ -7685,42 +7689,42 @@ export function App() {
       );
       if (error) {
         if ((error.message || '').toLowerCase().includes('duplicate') || error.code === '23505') {
-          gt({
+          setFriendsMessage({
             ok: false,
             text: 'Ce pseudo est déjà pris, choisis-en un autre.',
           });
         } else {
           throw error;
         }
-        wa(false);
+        setSocialBusy(false);
         return;
       }
-      Au({
+      setMyProfile({
         username: o,
-        avatar: Is.avatar || null,
+        avatar: profileDraft.avatar || null,
       });
-      gt({
+      setFriendsMessage({
         ok: true,
         text: 'Profil enregistré.',
       });
-      Cr('list');
+      setFriendsView('list');
       setTab('profile');
       Nx(user.id);
     } catch (u) {
-      gt({
+      setFriendsMessage({
         ok: false,
         text: 'Erreur : ' + (u?.message || 'réessaie.'),
       });
     }
-    wa(false);
+    setSocialBusy(false);
   };
   let Mx = async () => {
-    let o = Ag.trim().toLowerCase().replace(/^@/, '');
+    let o = friendSearch.trim().toLowerCase().replace(/^@/, '');
     if (o.length < 2) {
-      Ru([]);
+      setFriendSearchResults([]);
       return;
     }
-    wa(true);
+    setSocialBusy(true);
     try {
       let u = await oe();
       let { data } = await u
@@ -7729,8 +7733,8 @@ export function App() {
         .ilike('username', `%${o}%`)
         .limit(15);
       let p = user?.id;
-      let m = new Set([...ts, ...Eu, ...wf].map((x) => x.id));
-      Ru(
+      let m = new Set([...friendsList, ...incomingRequests, ...outgoingRequests].map((x) => x.id));
+      setFriendSearchResults(
         (data || [])
           .filter((x) => x.id !== p && !zzBlR.current.has(x.id))
           .map((x) => ({
@@ -7739,12 +7743,12 @@ export function App() {
           })),
       );
     } catch {}
-    wa(false);
+    setSocialBusy(false);
   };
   let Fk = async (o) => {
     if (user) {
-      wa(true);
-      gt(null);
+      setSocialBusy(true);
+      setFriendsMessage(null);
       try {
         let u = await oe();
         let { error } = await u.from('friendships').insert({
@@ -7754,21 +7758,21 @@ export function App() {
         });
         if (error) {
           if (error.code === '42501') {
-            gt({
+            setFriendsMessage({
               ok: false,
               text: "Impossible d'envoyer la demande à cet utilisateur.",
             });
-            wa(false);
+            setSocialBusy(false);
             return;
           }
           throw error;
         }
-        gt({
+        setFriendsMessage({
           ok: true,
           text: 'Demande envoyée.',
         });
         await Er(user.id);
-        Ru((p) =>
+        setFriendSearchResults((p) =>
           p.map((m) =>
             m.id === o
               ? {
@@ -7779,17 +7783,17 @@ export function App() {
           ),
         );
       } catch (u) {
-        gt({
+        setFriendsMessage({
           ok: false,
           text: 'Erreur : ' + (u?.message || 'réessaie.'),
         });
       }
-      wa(false);
+      setSocialBusy(false);
     }
   };
   let Ok = async (o) => {
-    wa(true);
-    gt(null);
+    setSocialBusy(true);
+    setFriendsMessage(null);
     try {
       let u = await oe();
       let { error } = await u
@@ -7803,16 +7807,16 @@ export function App() {
       }
       await Er(user.id);
     } catch (u) {
-      gt({
+      setFriendsMessage({
         ok: false,
         text: 'Erreur : ' + (u?.message || 'réessaie.'),
       });
     }
-    wa(false);
+    setSocialBusy(false);
   };
   let Vf = async (o) => {
-    wa(true);
-    gt(null);
+    setSocialBusy(true);
+    setFriendsMessage(null);
     try {
       let u = await oe();
       let { error } = await u.from('friendships').delete().eq('id', o);
@@ -7821,12 +7825,12 @@ export function App() {
       }
       await Er(user.id);
     } catch (u) {
-      gt({
+      setFriendsMessage({
         ok: false,
         text: 'Erreur : ' + (u?.message || 'réessaie.'),
       });
     }
-    wa(false);
+    setSocialBusy(false);
   };
   let zzLoadBl = async (o) => {
     try {
@@ -7863,8 +7867,8 @@ export function App() {
     if (!user || !o || !o.id) {
       return false;
     }
-    wa(true);
-    gt(null);
+    setSocialBusy(true);
+    setFriendsMessage(null);
     try {
       let u = await oe();
       let { error } = await u.from('blocks').insert({
@@ -7889,27 +7893,27 @@ export function App() {
         );
       zzSetMod(null);
       zzSetRep(null);
-      if (Du && Du.id === o.id) {
-        Cr('list');
-        Rg(null);
-        xl(null);
+      if (selectedFriend && selectedFriend.id === o.id) {
+        setFriendsView('list');
+        setSelectedFriend(null);
+        setFriendData(null);
       }
-      Ru((p) => p.filter((m) => m.id !== o.id));
+      setFriendSearchResults((p) => p.filter((m) => m.id !== o.id));
       Ou((p) => p.filter((m) => m.id !== o.id));
-      gt({
+      setFriendsMessage({
         ok: true,
         text: 'Utilisateur bloqué.',
       });
       await Er(user.id);
       await ns(user.id);
-      wa(false);
+      setSocialBusy(false);
       return true;
     } catch (u) {
-      gt({
+      setFriendsMessage({
         ok: false,
         text: 'Erreur : ' + (u?.message || 'réessaie.'),
       });
-      wa(false);
+      setSocialBusy(false);
       return false;
     }
   };
@@ -7917,8 +7921,8 @@ export function App() {
     if (!user) {
       return;
     }
-    wa(true);
-    gt(null);
+    setSocialBusy(true);
+    setFriendsMessage(null);
     try {
       let u = await oe();
       let { error } = await u.from('blocks').delete().eq('blocker', user.id).eq('blocked', id);
@@ -7929,17 +7933,17 @@ export function App() {
       n2.delete(id);
       zzBlR.current = n2;
       await zzLoadBl(user.id);
-      gt({
+      setFriendsMessage({
         ok: true,
         text: 'Utilisateur débloqué.',
       });
     } catch (u) {
-      gt({
+      setFriendsMessage({
         ok: false,
         text: 'Erreur : ' + (u?.message || 'réessaie.'),
       });
     }
-    wa(false);
+    setSocialBusy(false);
   };
   let zzReport = async () => {
     let o = zzMod;
@@ -7947,8 +7951,8 @@ export function App() {
     if (!user || !o || !R || !R.reason) {
       return;
     }
-    wa(true);
-    gt(null);
+    setSocialBusy(true);
+    setFriendsMessage(null);
     try {
       let u = await oe();
       let { error } = await u.from('reports').insert({
@@ -7960,10 +7964,10 @@ export function App() {
       if (error) {
         throw error;
       }
-      wa(false);
+      setSocialBusy(false);
       if (R.block) {
         if (await zzBlock(o)) {
-          gt({
+          setFriendsMessage({
             ok: true,
             text: 'Signalement envoyé, utilisateur bloqué.',
           });
@@ -7971,17 +7975,17 @@ export function App() {
       } else {
         zzSetRep(null);
         zzSetMod(null);
-        gt({
+        setFriendsMessage({
           ok: true,
           text: 'Signalement envoyé. Merci.',
         });
       }
     } catch (u) {
-      gt({
+      setFriendsMessage({
         ok: false,
         text: 'Erreur : ' + (u?.message || 'réessaie.'),
       });
-      wa(false);
+      setSocialBusy(false);
     }
   };
   let ns = async (o) => {
@@ -8253,14 +8257,14 @@ export function App() {
     } catch {}
   };
   let Fx = async (o) => {
-    Rg(o);
-    xl(null);
-    Mg(true);
+    setSelectedFriend(o);
+    setFriendData(null);
+    setFriendDataLoading(true);
     Fu('workouts');
     Dg('all');
     Fg('');
     Og(null);
-    Cr('friend');
+    setFriendsView('friend');
     try {
       let u = await oe();
       let { data } = await u
@@ -8269,25 +8273,25 @@ export function App() {
         .eq('user_id', o.id)
         .maybeSingle();
       if (data && data.payload) {
-        xl({
+        setFriendData({
           ...data.payload,
           updated_at: data.updated_at,
         });
       } else {
-        xl({
+        setFriendData({
           empty: true,
         });
       }
     } catch {
-      xl({
+      setFriendData({
         error: true,
       });
     }
-    Mg(false);
+    setFriendDataLoading(false);
   };
   let Ox = async (o) => {
     try {
-      let u = o || ts;
+      let u = o || friendsList;
       if (!u.length) {
         Lf([]);
         return;
@@ -8341,7 +8345,7 @@ export function App() {
       setMuscles((p) => [...p, ...zzNM]);
     }
     setPrograms((p) => [...p, c]);
-    gt({
+    setFriendsMessage({
       ok: true,
       text: `Programme \xAB ${o.name} \xBB copi\xE9 dans tes programmes.${zzNE.length ? ` Mat\xE9riel ajout\xE9 : ${zzNE.map((p) => p.l).join(', ')}.` : ''}`,
     });
@@ -8351,7 +8355,7 @@ export function App() {
       let o = {};
       for (let m of body.entries) {
         for (let x of m.photoKeys || []) {
-          let w = Ba[x];
+          let w = photoCache[x];
           if (!w) {
             try {
               w = (await window.storage.get(x))?.value;
@@ -8449,20 +8453,20 @@ export function App() {
               } catch {}
             }
           }
-          dl((p) => ({
+          setPhotoCache((p) => ({
             ...p,
             ...c.photosData,
           }));
         }
-        ba('ok');
+        setProgramToast('ok');
       } catch {
-        ba('err');
+        setProgramToast('err');
       }
-      setTimeout(() => ba(null), 3500);
+      setTimeout(() => setProgramToast(null), 3500);
     };
     u.onerror = () => {
-      ba('err');
-      setTimeout(() => ba(null), 3500);
+      setProgramToast('err');
+      setTimeout(() => setProgramToast(null), 3500);
     };
     u.readAsText(o);
   };
@@ -8481,11 +8485,11 @@ export function App() {
     setExercises([]);
     setMuscles([]);
     window.storage.delete('gymlog-seeded').catch(() => {});
-    dl({});
+    setPhotoCache({});
     setProgramNav({});
     setOpenedHistoryId(null);
     setEditingWeekReview(null);
-    vr(null);
+    setLastOpenedExerciseId(null);
   };
   if (!isLoaded) {
     return (
@@ -8521,7 +8525,7 @@ export function App() {
     athMsgs: Gk,
     progs: Wk.length,
     requests: zn.length,
-    friends: Eu.length,
+    friends: incomingRequests.length,
   };
   Se.coaching = Se.msgs + Se.athMsgs + Se.requests;
   Se.profile = Se.friends;
@@ -8631,42 +8635,42 @@ export function App() {
   };
 
   let Pl;
-  let nt = es;
+  let nt = exerciseDraft;
   let jx = (o) => {
     let u = exercises.find((c) => c.id === o);
     if (u) {
-      Rn({
+      setExerciseDraft({
         ...u,
       });
-      yg(zzNoteGet(u));
-      Mn(false);
-      Lu('all');
-      wg(10);
-      vr(o);
+      setExerciseNoteDraft(zzNoteGet(u));
+      setExerciseDirty(false);
+      setExerciseHistoryFilter('all');
+      setExerciseHistoryLimit(10);
+      setLastOpenedExerciseId(o);
     }
   };
   let ls = (o) => {
-    Rn((u) => ({
+    setExerciseDraft((u) => ({
       ...u,
       ...(typeof o == 'function' ? o(u) : o),
     }));
-    Mn(true);
+    setExerciseDirty(true);
   };
   let zx = () => {
-    if (es) {
+    if (exerciseDraft) {
       if (
-        zzRelink(es.id, {
-          ...es,
-          name: cleanName(es.name),
+        zzRelink(exerciseDraft.id, {
+          ...exerciseDraft,
+          name: cleanName(exerciseDraft.name),
         })
       ) {
-        zzNoteSet(es.id, vg);
-        Mn(false);
-        vr(null);
-        Rn(null);
+        zzNoteSet(exerciseDraft.id, exerciseNoteDraft);
+        setExerciseDirty(false);
+        setLastOpenedExerciseId(null);
+        setExerciseDraft(null);
       } else {
         zzWarn(
-          zzIsS(es)
+          zzIsS(exerciseDraft)
             ? 'Un autre exercice porte déjà ce nom avec ce matériel.'
             : 'Un autre exercice porte déjà ce nom.',
         );
@@ -8674,12 +8678,12 @@ export function App() {
     }
   };
   let Yk = () => {
-    if (cf) {
+    if (exerciseDirty) {
       ll(true);
       return;
     }
-    vr(null);
-    Rn(null);
+    setLastOpenedExerciseId(null);
+    setExerciseDraft(null);
   };
   if (nt) {
     let o = yk(exercises.some((zq) => zq.id === nt.id) ? '#' + nt.id : nt);
@@ -8700,29 +8704,29 @@ export function App() {
     Pl = (
       <ExerciseDetailScreen
         c={c}
-        cf={cf}
-        Cu={Cu}
-        es={es}
+        exerciseDirty={exerciseDirty}
+        exerciseHistoryLimit={exerciseHistoryLimit}
+        exerciseDraft={exerciseDraft}
         exercises={exercises}
         history={history}
         kw={kw}
         ll={ll}
         ls={ls}
-        Lu={Lu}
+        setExerciseHistoryFilter={setExerciseHistoryFilter}
         Me={Me}
-        Mn={Mn}
+        setExerciseDirty={setExerciseDirty}
         nt={nt}
         o={o}
         oa={oa}
-        Rn={Rn}
+        setExerciseDraft={setExerciseDraft}
         rs={rs}
         setExercises={setExercises}
-        Ss={Ss}
+        exerciseHistoryFilter={exerciseHistoryFilter}
         u={u}
-        vg={vg}
-        vr={vr}
-        wg={wg}
-        yg={yg}
+        exerciseNoteDraft={exerciseNoteDraft}
+        setLastOpenedExerciseId={setLastOpenedExerciseId}
+        setExerciseHistoryLimit={setExerciseHistoryLimit}
+        setExerciseNoteDraft={setExerciseNoteDraft}
         Yk={Yk}
         zx={zx}
         zzAddEq={zzAddEq}
@@ -8797,12 +8801,12 @@ export function App() {
         sx={sx}
         tx={tx}
         Yg={Yg}
-        Za={Za}
+        setLibraryTab={setLibraryTab}
         programNameDraft={programNameDraft}
       />
     );
   } else {
-    let o = norm(xg);
+    let o = norm(exerciseSearch);
     let zzMu = zzExoMus;
     let zzFlt = !!o || !!zzMu;
     let u = zzFlt
@@ -8884,18 +8888,18 @@ export function App() {
       <ProgramsListScreen
         setProgramNav={setProgramNav}
         ax={ax}
-        ba={ba}
+        setProgramToast={setProgramToast}
         c={c}
-        df={df}
+        libraryTab={libraryTab}
         exercises={exercises}
         Ft={Ft}
         jx={jx}
         ka={ka}
-        kg={kg}
+        newExerciseFormOpen={newExerciseFormOpen}
         Kk={Kk}
         newProgramName={newProgramName}
-        Lw={Lw}
-        mf={mf}
+        rotationEditorOpen={rotationEditorOpen}
+        setRotationEditorOpen={setRotationEditorOpen}
         Nl={Nl}
         oa={oa}
         p={p}
@@ -8909,13 +8913,13 @@ export function App() {
         setPrograms={setPrograms}
         settings={settings}
         u={u}
-        ul={ul}
+        setNewExerciseFormOpen={setNewExerciseFormOpen}
         user={user}
-        ww={ww}
+        setExerciseSearch={setExerciseSearch}
         newSoloSessionName={newSoloSessionName}
-        xg={xg}
+        exerciseSearch={exerciseSearch}
         setNewSoloSessionName={setNewSoloSessionName}
-        Za={Za}
+        setLibraryTab={setLibraryTab}
         setImportSheetOpen={setImportSheetOpen}
         zzAddEq={zzAddEq}
         zzEqAll={zzEqAll}
@@ -8929,15 +8933,17 @@ export function App() {
   let qx = $f[1];
   let Al = Tl && qx ? Tl.weight - qx.weight : null;
   let Zk = new Set(body.entries.map((o) => startOfDay(o.date)));
-  let Ux = xr ? body.entries.filter((o) => startOfDay(o.date) === xr) : body.entries;
+  let Ux = bodySelectedDay
+    ? body.entries.filter((o) => startOfDay(o.date) === bodySelectedDay)
+    : body.entries;
   let eL = (
     <div className="pb-32">
       <ScreenHeader
         title="Mesures"
         right={
           <button
-            onClick={() => gw(!lf)}
-            className={`p-2 active-dim ${lf || xr ? 'acc' : 'sub'}`}
+            onClick={() => setBodyCalendarOpen(!bodyCalendarOpen)}
+            className={`p-2 active-dim ${bodyCalendarOpen || bodySelectedDay ? 'acc' : 'sub'}`}
             aria-label="Calendrier"
           >
             <CalendarDaysIcon size={19} />
@@ -8945,7 +8951,15 @@ export function App() {
         }
       />
       <div className="px-5">
-        {lf && <MonthCalendar month={yw} onMonth={bw} selected={xr} onSelect={gg} marks={Zk} />}
+        {bodyCalendarOpen && (
+          <MonthCalendar
+            month={bodyCalendarMonth}
+            onMonth={setBodyCalendarMonth}
+            selected={bodySelectedDay}
+            onSelect={setBodySelectedDay}
+            marks={Zk}
+          />
+        )}
         <div className="card p-4 mb-5">
           {Tl ? (
             <div className="flex items-end justify-between mb-1">
@@ -8984,7 +8998,7 @@ export function App() {
             </div>
           )}
         </div>
-        {!Lg && (
+        {!bodyFormOpen && (
           <button
             onClick={() => hx()}
             className="card w-full py-3.5 text-[14px] font-medium acc active-dim mb-5"
@@ -8992,22 +9006,22 @@ export function App() {
             + Nouveau relevé
           </button>
         )}
-        {Lg && be && (
+        {bodyFormOpen && bodyEntryDraft && (
           <div className="card p-4 mb-5 space-y-3.5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-[15px] font-semibold tracking-tight">
-                {be.editId
+                {bodyEntryDraft.editId
                   ? 'Modifier le relevé'
-                  : be.weekly
+                  : bodyEntryDraft.weekly
                     ? 'Relevé de la semaine'
                     : 'Nouveau relevé'}
               </h2>
-              {!be.weekly && (
+              {!bodyEntryDraft.weekly && (
                 <input
                   type="date"
-                  value={be.date}
+                  value={bodyEntryDraft.date}
                   onChange={(o) =>
-                    Xe((u) => ({
+                    setBodyEntryDraft((u) => ({
                       ...u,
                       date: o.target.value,
                     }))
@@ -9020,12 +9034,12 @@ export function App() {
                 />
               )}
             </div>
-            {be.weekly ? (
+            {bodyEntryDraft.weekly ? (
               <div>
                 <div className="flex items-baseline justify-between mb-1.5">
                   <span className="lbl">Pesées de la semaine</span>
                   {(() => {
-                    let o = (be.weighins || [])
+                    let o = (bodyEntryDraft.weighins || [])
                       .map((c) => parseFloat(String(c.weight).replace(',', '.')))
                       .filter((c) => c > 0);
                     if (o.length < 1) {
@@ -9041,13 +9055,13 @@ export function App() {
                   })()}
                 </div>
                 <div className="space-y-1.5">
-                  {(be.weighins || []).map((o, u) => (
+                  {(bodyEntryDraft.weighins || []).map((o, u) => (
                     <div key={u} className="flex items-center gap-2">
                       <input
                         type="date"
                         value={o.date}
                         onChange={(c) =>
-                          Xe((p) => ({
+                          setBodyEntryDraft((p) => ({
                             ...p,
                             weighins: p.weighins.map((m, x) =>
                               x === u
@@ -9068,7 +9082,7 @@ export function App() {
                       <NumberInput
                         value={o.weight}
                         onChange={(c) =>
-                          Xe((p) => ({
+                          setBodyEntryDraft((p) => ({
                             ...p,
                             weighins: p.weighins.map((m, x) =>
                               x === u
@@ -9083,10 +9097,10 @@ export function App() {
                         placeholder={Me}
                         className="w-20 shrink-0"
                       />
-                      {be.weighins.length > 2 && (
+                      {bodyEntryDraft.weighins.length > 2 && (
                         <button
                           onClick={() =>
-                            Xe((c) => ({
+                            setBodyEntryDraft((c) => ({
                               ...c,
                               weighins: c.weighins.filter((p, m) => m !== u),
                             }))
@@ -9102,7 +9116,7 @@ export function App() {
                 </div>
                 <button
                   onClick={() =>
-                    Xe((o) => ({
+                    setBodyEntryDraft((o) => ({
                       ...o,
                       weighins: [
                         ...o.weighins,
@@ -9123,9 +9137,9 @@ export function App() {
               <div className="flex items-center gap-3">
                 <span className="text-xs sub w-12">Poids</span>
                 <NumberInput
-                  value={be.weight}
+                  value={bodyEntryDraft.weight}
                   onChange={(o) =>
-                    Xe((u) => ({
+                    setBodyEntryDraft((u) => ({
                       ...u,
                       weight: o,
                     }))
@@ -9142,9 +9156,9 @@ export function App() {
                 <div>
                   <div className="text-[10px] sub mb-1">Calories (kcal)</div>
                   <NumberInput
-                    value={be.nutrition?.kcal ?? ''}
+                    value={bodyEntryDraft.nutrition?.kcal ?? ''}
                     onChange={(o) =>
-                      Xe((u) => ({
+                      setBodyEntryDraft((u) => ({
                         ...u,
                         nutrition: {
                           ...u.nutrition,
@@ -9159,9 +9173,9 @@ export function App() {
                 <div>
                   <div className="text-[10px] sub mb-1">Protéines (g)</div>
                   <NumberInput
-                    value={be.nutrition?.prot ?? ''}
+                    value={bodyEntryDraft.nutrition?.prot ?? ''}
                     onChange={(o) =>
-                      Xe((u) => ({
+                      setBodyEntryDraft((u) => ({
                         ...u,
                         nutrition: {
                           ...u.nutrition,
@@ -9176,9 +9190,9 @@ export function App() {
                 <div>
                   <div className="text-[10px] sub mb-1">Glucides (g)</div>
                   <NumberInput
-                    value={be.nutrition?.carb ?? ''}
+                    value={bodyEntryDraft.nutrition?.carb ?? ''}
                     onChange={(o) =>
-                      Xe((u) => ({
+                      setBodyEntryDraft((u) => ({
                         ...u,
                         nutrition: {
                           ...u.nutrition,
@@ -9193,9 +9207,9 @@ export function App() {
                 <div>
                   <div className="text-[10px] sub mb-1">Lipides (g)</div>
                   <NumberInput
-                    value={be.nutrition?.fat ?? ''}
+                    value={bodyEntryDraft.nutrition?.fat ?? ''}
                     onChange={(o) =>
-                      Xe((u) => ({
+                      setBodyEntryDraft((u) => ({
                         ...u,
                         nutrition: {
                           ...u.nutrition,
@@ -9216,9 +9230,9 @@ export function App() {
                   <div key={o.id}>
                     <div className="text-[10px] sub mb-1">{o.l}</div>
                     <NumberInput
-                      value={be.vals[o.id] ?? ''}
+                      value={bodyEntryDraft.vals[o.id] ?? ''}
                       onChange={(u) =>
-                        Xe((c) => ({
+                        setBodyEntryDraft((c) => ({
                           ...c,
                           vals: {
                             ...c.vals,
@@ -9236,9 +9250,9 @@ export function App() {
             <div>
               <div className="lbl mb-1.5">Note (optionnel)</div>
               <textarea
-                value={be.note ?? ''}
+                value={bodyEntryDraft.note ?? ''}
                 onChange={(o) =>
-                  Xe((u) => ({
+                  setBodyEntryDraft((u) => ({
                     ...u,
                     note: o.target.value,
                   }))
@@ -9258,7 +9272,7 @@ export function App() {
                   }}
                 >
                   <CameraIcon size={17} className="sub" />
-                  <span className="text-[9px] sub">{Sw ? '…' : 'Ajouter'}</span>
+                  <span className="text-[9px] sub">{photoUploading ? '…' : 'Ajouter'}</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -9269,7 +9283,7 @@ export function App() {
                     }}
                   />
                 </label>
-                {be.photoKeys.map((o) => (
+                {bodyEntryDraft.photoKeys.map((o) => (
                   <div
                     key={o}
                     className="relative w-16 h-16 rounded-xl overflow-hidden"
@@ -9277,7 +9291,9 @@ export function App() {
                       background: 'var(--surface2)',
                     }}
                   >
-                    {Ba[o] && <img src={Ba[o]} alt="" className="w-full h-full object-cover" />}
+                    {photoCache[o] && (
+                      <img src={photoCache[o]} alt="" className="w-full h-full object-cover" />
+                    )}
                     <button
                       onClick={() => pk(o)}
                       className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full flex items-center justify-center"
@@ -9293,9 +9309,9 @@ export function App() {
               </div>
             </div>
             <div className="flex items-center justify-end gap-2 pt-1">
-              {be.editId && (
+              {bodyEntryDraft.editId && (
                 <ConfirmButton
-                  onConfirm={() => hk(body.entries.find((o) => o.id === be.editId))}
+                  onConfirm={() => hk(body.entries.find((o) => o.id === bodyEntryDraft.editId))}
                   className="text-[12px] faint px-2 py-2 mr-auto"
                   label="Supprimer ce relevé ?"
                 >
@@ -9311,10 +9327,13 @@ export function App() {
             </div>
           </div>
         )}
-        {xr && (
+        {bodySelectedDay && (
           <div className="flex items-center justify-between mb-2 px-1">
-            <span className="text-[12px] sub">{formatLongDate(xr)}</span>
-            <button onClick={() => gg(null)} className="text-[12px] acc font-medium">
+            <span className="text-[12px] sub">{formatLongDate(bodySelectedDay)}</span>
+            <button
+              onClick={() => setBodySelectedDay(null)}
+              className="text-[12px] acc font-medium"
+            >
               Tout afficher
             </button>
           </div>
@@ -9322,7 +9341,7 @@ export function App() {
         <div className="space-y-3">
           {Ux.length === 0 && (
             <p className="text-[13px] faint text-center py-6">
-              {xr
+              {bodySelectedDay
                 ? 'Aucun relevé ce jour-là.'
                 : 'Tes relevés (poids, photos, mensurations) apparaîtront ici, groupés par date.'}
             </p>
@@ -9441,8 +9460,8 @@ export function App() {
                         background: 'var(--surface2)',
                       }}
                     >
-                      {Ba[u] ? (
-                        <img src={Ba[u]} alt="" className="w-full h-full object-cover" />
+                      {photoCache[u] ? (
+                        <img src={photoCache[u]} alt="" className="w-full h-full object-cover" />
                       ) : (
                         <span className="w-full h-full flex items-center justify-center text-[10px] faint">
                           …
@@ -9460,17 +9479,19 @@ export function App() {
   );
   let tL = new Set(history.map((o) => startOfDay(o.date)));
   let EI = new Set(reviews.map((o) => o.weekStart));
-  let $x = Oa
-    ? history.filter((o) => startOfDay(o.date) === Oa)
-    : En != null
-      ? history.filter((o) => startOfWeek(o.date) === En)
+  let $x = historyDayFilter
+    ? history.filter((o) => startOfDay(o.date) === historyDayFilter)
+    : historyWeekFilter != null
+      ? history.filter((o) => startOfWeek(o.date) === historyWeekFilter)
       : history;
-  let Hx = Oa ? px.filter((o) => o === startOfWeek(Oa)) : px;
+  let Hx = historyDayFilter ? px.filter((o) => o === startOfWeek(historyDayFilter)) : px;
   let aL = (
     <div>
       {$x.length === 0 && (
         <p className="text-[13px] faint text-center mt-10 leading-relaxed">
-          {Oa ? 'Aucune séance ce jour-là.' : "Aucune séance enregistrée pour l'instant."}
+          {historyDayFilter
+            ? 'Aucune séance ce jour-là.'
+            : "Aucune séance enregistrée pour l'instant."}
         </p>
       )}
       {$x.map((o) => {
@@ -9923,11 +9944,11 @@ export function App() {
             <button
               onClick={() => {
                 if (!historyFilterOpen) {
-                  nl(null);
+                  setHistoryWeekFilter(null);
                 }
                 setHistoryFilterOpen(!historyFilterOpen);
               }}
-              className={`p-2 active-dim ${historyFilterOpen || Oa || En != null ? 'acc' : 'sub'}`}
+              className={`p-2 active-dim ${historyFilterOpen || historyDayFilter || historyWeekFilter != null ? 'acc' : 'sub'}`}
               aria-label="Calendrier"
             >
               <CalendarDaysIcon size={19} />
@@ -9940,31 +9961,37 @@ export function App() {
           <MonthCalendar
             month={calendarMonth}
             onMonth={setCalendarMonth}
-            selected={Oa}
+            selected={historyDayFilter}
             onSelect={(o) => {
-              wu(o);
+              setHistoryDayFilter(o);
               if (o != null) {
-                nl(null);
+                setHistoryWeekFilter(null);
               }
             }}
             marks={tL}
           />
         )}
-        {Oa && (
+        {historyDayFilter && (
           <div className="flex items-center justify-between mb-2 px-1">
-            <span className="text-[12px] sub">{formatLongDate(Oa)}</span>
-            <button onClick={() => wu(null)} className="text-[12px] acc font-medium">
+            <span className="text-[12px] sub">{formatLongDate(historyDayFilter)}</span>
+            <button
+              onClick={() => setHistoryDayFilter(null)}
+              className="text-[12px] acc font-medium"
+            >
               Tout afficher
             </button>
           </div>
         )}
-        {!Oa && En != null && (
+        {!historyDayFilter && historyWeekFilter != null && (
           <div className="flex items-center justify-between mb-2 px-1">
             <span className="text-[12px] sub">
-              {weekLabel(En)}
-              {En === startOfWeek(Date.now()) ? ' · en cours' : ''}
+              {weekLabel(historyWeekFilter)}
+              {historyWeekFilter === startOfWeek(Date.now()) ? ' · en cours' : ''}
             </span>
-            <button onClick={() => nl(null)} className="text-[12px] acc font-medium">
+            <button
+              onClick={() => setHistoryWeekFilter(null)}
+              className="text-[12px] acc font-medium"
+            >
               Tout afficher
             </button>
           </div>
@@ -9977,7 +10004,7 @@ export function App() {
     if (o) {
       try {
         let u = await cropSquareImage(o);
-        jn((c) => ({
+        setProfileDraft((c) => ({
           ...c,
           avatar: u,
         }));
@@ -9992,41 +10019,41 @@ export function App() {
         {' Cloud'}
       </div>
       <div className="card p-4 mb-7">
-        {yf ? (
+        {passwordRecovery ? (
           <>
             <p className="text-[11.5px] sub mb-3 leading-relaxed">
               Choisis ton nouveau mot de passe.
             </p>
             <input
               type="password"
-              value={_u}
-              onChange={(o) => gl(o.target.value)}
+              value={newPassword}
+              onChange={(o) => setNewPassword(o.target.value)}
               placeholder="Nouveau mot de passe (6+ caractères)"
               className="tinput w-full mb-3"
             />
-            {st && (
+            {authMessage && (
               <p
                 className="text-[12px] mb-2"
                 style={{
-                  color: st.ok ? 'var(--ac)' : '#E5484D',
+                  color: authMessage.ok ? 'var(--ac)' : '#E5484D',
                 }}
               >
-                {st.text}
+                {authMessage.text}
               </p>
             )}
             <div className="flex gap-2">
               <button
                 onClick={_x}
-                disabled={Rt}
+                disabled={authBusy}
                 className="btn-ac flex-1 py-2.5 disabled:opacity-50"
               >
-                {Rt ? '…' : 'Valider le nouveau mot de passe'}
+                {authBusy ? '…' : 'Valider le nouveau mot de passe'}
               </button>
               <button
                 onClick={() => {
-                  hl(false);
-                  gl('');
-                  de(null);
+                  setPasswordRecovery(false);
+                  setNewPassword('');
+                  setAuthMessage(null);
                 }}
                 className="px-3 py-2.5 rounded-xl text-[13px] sub"
                 style={{
@@ -10057,12 +10084,12 @@ export function App() {
                 background: 'var(--surface2)',
               }}
             >
-              {xf === 'syncing' ? (
+              {syncStatus === 'syncing' ? (
                 <>
                   <CloudIcon size={14} className="acc" />
                   <span className="text-[12px] sub">Synchronisation…</span>
                 </>
-              ) : xf === 'offline' || xf === 'error' ? (
+              ) : syncStatus === 'offline' || syncStatus === 'error' ? (
                 <>
                   <CloudIcon
                     size={14}
@@ -10092,10 +10119,10 @@ export function App() {
                 </>
               )}
             </div>
-            {gf && gf.updated_at && (
+            {lastBackup && lastBackup.updated_at && (
               <p className="text-[11px] faint mb-1">
                 {'Dernière synchro : '}
-                {new Date(gf.updated_at).toLocaleString(locale(), {
+                {new Date(lastBackup.updated_at).toLocaleString(locale(), {
                   day: 'numeric',
                   month: 'short',
                   hour: '2-digit',
@@ -10103,18 +10130,18 @@ export function App() {
                 })}
               </p>
             )}
-            {st && (
+            {authMessage && (
               <p
                 className="text-[12px]"
                 style={{
-                  color: st.ok ? 'var(--ac)' : '#E5484D',
+                  color: authMessage.ok ? 'var(--ac)' : '#E5484D',
                 }}
               >
-                {st.text}
+                {authMessage.text}
               </p>
             )}
           </>
-        ) : bf === 'signin' ? (
+        ) : authMode === 'signin' ? (
           <>
             <div className="mb-3">
               <div className="text-[15px] font-semibold tracking-tight">Se connecter</div>
@@ -10127,45 +10154,49 @@ export function App() {
               inputMode="email"
               autoCapitalize="none"
               autoCorrect="off"
-              value={kr}
-              onChange={(o) => vf(o.target.value)}
+              value={authEmail}
+              onChange={(o) => setAuthEmail(o.target.value)}
               placeholder="Email"
               className="tinput w-full mb-2"
             />
             <input
               type="password"
-              value={ml}
-              onChange={(o) => Ns(o.target.value)}
+              value={authPassword}
+              onChange={(o) => setAuthPassword(o.target.value)}
               placeholder="Mot de passe"
               className="tinput w-full mb-1"
             />
-            <button onClick={Ax} disabled={Rt} className="text-[12px] sub active-dim py-1 mb-2">
+            <button
+              onClick={Ax}
+              disabled={authBusy}
+              className="text-[12px] sub active-dim py-1 mb-2"
+            >
               Mot de passe oublié ?
             </button>
-            {st && (
+            {authMessage && (
               <p
                 className="text-[12px] mb-2 leading-snug"
                 style={{
-                  color: st.ok ? 'var(--ac)' : '#E5484D',
+                  color: authMessage.ok ? 'var(--ac)' : '#E5484D',
                 }}
               >
-                {st.text}
+                {authMessage.text}
               </p>
             )}
             <button
               onClick={Tx}
-              disabled={Rt}
+              disabled={authBusy}
               className="btn-ac w-full py-3 disabled:opacity-50 mb-3"
             >
-              {Rt ? '…' : 'Se connecter'}
+              {authBusy ? '…' : 'Se connecter'}
             </button>
             <div className="text-center text-[12.5px] sub">
               Pas encore de compte ?{' '}
               <button
                 onClick={() => {
-                  Pu('signup');
-                  de(null);
-                  Ns('');
+                  setAuthMode('signup');
+                  setAuthMessage(null);
+                  setAuthPassword('');
                 }}
                 className="acc font-medium active-dim"
               >
@@ -10186,42 +10217,42 @@ export function App() {
               inputMode="email"
               autoCapitalize="none"
               autoCorrect="off"
-              value={kr}
-              onChange={(o) => vf(o.target.value)}
+              value={authEmail}
+              onChange={(o) => setAuthEmail(o.target.value)}
               placeholder="Email"
               className="tinput w-full mb-2"
             />
             <input
               type="password"
-              value={ml}
-              onChange={(o) => Ns(o.target.value)}
+              value={authPassword}
+              onChange={(o) => setAuthPassword(o.target.value)}
               placeholder="Mot de passe (6+ caractères)"
               className="tinput w-full mb-2"
             />
-            {st && (
+            {authMessage && (
               <p
                 className="text-[12px] mb-2 leading-snug"
                 style={{
-                  color: st.ok ? 'var(--ac)' : '#E5484D',
+                  color: authMessage.ok ? 'var(--ac)' : '#E5484D',
                 }}
               >
-                {st.text}
+                {authMessage.text}
               </p>
             )}
             <button
               onClick={Px}
-              disabled={Rt}
+              disabled={authBusy}
               className="btn-ac w-full py-3 disabled:opacity-50 mb-3"
             >
-              {Rt ? '…' : 'Créer mon compte'}
+              {authBusy ? '…' : 'Créer mon compte'}
             </button>
             <div className="text-center text-[12.5px] sub">
               Déjà un compte ?{' '}
               <button
                 onClick={() => {
-                  Pu('signin');
-                  de(null);
-                  Ns('');
+                  setAuthMode('signin');
+                  setAuthMessage(null);
+                  setAuthPassword('');
                 }}
                 className="acc font-medium active-dim"
               >
@@ -10716,8 +10747,8 @@ export function App() {
               <div className="py-3 hl-b">
                 <div
                   ref={(N) => {
-                    if (!!N && exerciseSheet?.focus === 'note' && !ff.current) {
-                      ff.current = true;
+                    if (!!N && exerciseSheet?.focus === 'note' && !noteFocusHandled.current) {
+                      noteFocusHandled.current = true;
                       setTimeout(
                         () =>
                           N.scrollIntoView({
@@ -10934,11 +10965,11 @@ export function App() {
   let cL = (
     <ProfileScreen
       body={body}
-      Cr={Cr}
-      gt={gt}
-      He={He}
+      setFriendsView={setFriendsView}
+      setFriendsMessage={setFriendsMessage}
+      setProfilePage={setProfilePage}
       history={history}
-      jn={jn}
+      setProfileDraft={setProfileDraft}
       Ju={Ju}
       ka={ka}
       ku={ku}
@@ -10946,12 +10977,12 @@ export function App() {
       Me={Me}
       qf={qf}
       Qu={Qu}
-      rt={rt}
+      myProfile={myProfile}
       Se={Se}
       setTab={setTab}
       settings={settings}
-      te={te}
-      ts={ts}
+      calorieTarget={calorieTarget}
+      friendsList={friendsList}
       user={user}
       yl={yl}
     />
@@ -10960,44 +10991,44 @@ export function App() {
     <FriendsScreen
       _s={_s}
       _w={_w}
-      Ag={Ag}
-      as={as}
+      friendSearch={friendSearch}
+      friendsMessage={friendsMessage}
       blockedUsers={blockedUsers}
-      Cr={Cr}
+      setFriendsView={setFriendsView}
       Dg={Dg}
       Dk={Dk}
-      Du={Du}
-      Eg={Eg}
-      Eu={Eu}
+      selectedFriend={selectedFriend}
+      friendSearchResults={friendSearchResults}
+      incomingRequests={incomingRequests}
       Fg={Fg}
       Fk={Fk}
       Fu={Fu}
       Fx={Fx}
-      gt={gt}
+      setFriendsMessage={setFriendsMessage}
       Hk={Hk}
       iL={iL}
-      Is={Is}
-      Iw={Iw}
-      jn={jn}
+      profileDraft={profileDraft}
+      friendDataLoading={friendDataLoading}
+      setProfileDraft={setProfileDraft}
       ka={ka}
       kf={kf}
-      Lr={Lr}
-      Mu={Mu}
+      socialBusy={socialBusy}
+      friendsView={friendsView}
       Mx={Mx}
-      Nw={Nw}
+      setFriendSearch={setFriendSearch}
       Og={Og}
       Ok={Ok}
-      Rg={Rg}
-      rt={rt}
+      setSelectedFriend={setSelectedFriend}
+      myProfile={myProfile}
       Se={Se}
       settings={settings}
-      ts={ts}
+      friendsList={friendsList}
       user={user}
       Vf={Vf}
       vl={vl}
-      wf={wf}
-      xl={xl}
-      za={za}
+      outgoingRequests={outgoingRequests}
+      setFriendData={setFriendData}
+      friendData={friendData}
       zzSetMod={zzSetMod}
       zzUnblock={zzUnblock}
     />
@@ -11015,7 +11046,7 @@ export function App() {
       exercises={exercises}
       Ft={Ft}
       setOpenedHistoryId={setOpenedHistoryId}
-      He={He}
+      setProfilePage={setProfilePage}
       history={history}
       Hn={Hn}
       setSessionMinimized={setSessionMinimized}
@@ -11025,7 +11056,7 @@ export function App() {
       ku={ku}
       setExpandedProgramId={setExpandedProgramId}
       Me={Me}
-      nl={nl}
+      setHistoryWeekFilter={setHistoryWeekFilter}
       nx={nx}
       oa={oa}
       expandedProgramId={expandedProgramId}
@@ -11046,18 +11077,18 @@ export function App() {
       setTab={setTab}
       settings={settings}
       sessionMinimized={sessionMinimized}
-      te={te}
+      calorieTarget={calorieTarget}
       Un={Un}
       user={user}
       setAddExerciseOpen={setAddExerciseOpen}
       vt={vt}
       Wn={Wn}
-      wu={wu}
+      setHistoryDayFilter={setHistoryDayFilter}
       Xk={Xk}
       Xu={Xu}
       yt={yt}
       Yw={Yw}
-      Za={Za}
+      setLibraryTab={setLibraryTab}
       zzAddEq={zzAddEq}
       zzAlimShow={zzAlimShow}
       zzAlimSub={zzAlimSub}
@@ -11208,7 +11239,7 @@ export function App() {
             ku={ku}
             Se={Se}
             settings={settings}
-            te={te}
+            calorieTarget={calorieTarget}
             user={user}
             xe={xe}
             zzAllMeals={zzAllMeals}
@@ -11236,7 +11267,7 @@ export function App() {
             Fw={Fw}
             Gg={Gg}
             Gu={Gu}
-            He={He}
+            setProfilePage={setProfilePage}
             Hg={Hg}
             Hu={Hu}
             If={If}
@@ -11267,7 +11298,7 @@ export function App() {
             qn={qn}
             reviews={reviews}
             Rf={Rf}
-            rt={rt}
+            myProfile={myProfile}
             Rw={Rw}
             Se={Se}
             setPrograms={setPrograms}
@@ -11290,7 +11321,7 @@ export function App() {
             We={We}
             wx={wx}
             xe={xe}
-            Za={Za}
+            setLibraryTab={setLibraryTab}
             zk={zk}
             zn={zn}
             zzBk={zzBk}
@@ -11314,7 +11345,7 @@ export function App() {
         )}
       </div>
       {Xx}
-      {ol === 'history' && (
+      {profilePage === 'history' && (
         <div
           className="fixed inset-0 z-[55] flex flex-col"
           style={{
@@ -11330,7 +11361,7 @@ export function App() {
             >
               <button
                 onClick={() => {
-                  He(null);
+                  setProfilePage(null);
                   setOpenedHistoryId(null);
                 }}
                 className="flex items-center gap-1 text-[13px] sub"
@@ -11343,7 +11374,7 @@ export function App() {
           </div>
         </div>
       )}
-      {ol === 'body' && (
+      {profilePage === 'body' && (
         <div
           className="fixed inset-0 z-[55] flex flex-col"
           style={{
@@ -11357,7 +11388,10 @@ export function App() {
                 background: 'color-mix(in srgb, var(--bg) 88%, transparent)',
               }}
             >
-              <button onClick={() => He(null)} className="flex items-center gap-1 text-[13px] sub">
+              <button
+                onClick={() => setProfilePage(null)}
+                className="flex items-center gap-1 text-[13px] sub"
+              >
                 <ChevronLeftIcon size={15} />
                 {' Profil'}
               </button>
@@ -11366,7 +11400,7 @@ export function App() {
           </div>
         </div>
       )}
-      {ol === 'reviews' && (
+      {profilePage === 'reviews' && (
         <div
           className="fixed inset-0 z-[55] flex flex-col"
           style={{
@@ -11388,7 +11422,7 @@ export function App() {
             >
               <button
                 onClick={() => {
-                  He(null);
+                  setProfilePage(null);
                   setEditingWeekReview(null);
                 }}
                 className="flex items-center gap-1 text-[13px] sub"
@@ -11593,7 +11627,7 @@ export function App() {
         <SpaceSwitcherSheet
           Je={Je}
           ka={ka}
-          rt={rt}
+          myProfile={myProfile}
           Se={Se}
           setSpace={setSpace}
           setTab={setTab}
@@ -11601,7 +11635,7 @@ export function App() {
           xe={xe}
         />
       )}
-      {ol === 'feed' && (
+      {profilePage === 'feed' && (
         <div
           className="fixed inset-0 z-[55] flex flex-col"
           style={{
@@ -11615,7 +11649,10 @@ export function App() {
                 background: 'color-mix(in srgb, var(--bg) 88%, transparent)',
               }}
             >
-              <button onClick={() => He(null)} className="flex items-center gap-1 text-[13px] sub">
+              <button
+                onClick={() => setProfilePage(null)}
+                className="flex items-center gap-1 text-[13px] sub"
+              >
                 <ChevronLeftIcon size={15} />
                 {' Profil'}
               </button>
@@ -11628,9 +11665,9 @@ export function App() {
                   <button
                     key={o.userId + u.id}
                     onClick={() => {
-                      let c = ts.find((p) => p.id === o.userId);
+                      let c = friendsList.find((p) => p.id === o.userId);
                       if (c) {
-                        He(null);
+                        setProfilePage(null);
                         setTab('friends');
                         Fx(c);
                       }
@@ -11663,7 +11700,7 @@ export function App() {
           </div>
         </div>
       )}
-      {ol === 'account' && (
+      {profilePage === 'account' && (
         <div
           className="fixed inset-0 z-[55] flex flex-col"
           style={{
@@ -11677,7 +11714,10 @@ export function App() {
                 background: 'color-mix(in srgb, var(--bg) 88%, transparent)',
               }}
             >
-              <button onClick={() => He(null)} className="flex items-center gap-1 text-[13px] sub">
+              <button
+                onClick={() => setProfilePage(null)}
+                className="flex items-center gap-1 text-[13px] sub"
+              >
                 <ChevronLeftIcon size={15} />
                 {' Profil'}
               </button>
@@ -11708,28 +11748,28 @@ export function App() {
               </button>
             </div>
             <h1 className="data text-[34px] leading-none font-bold mt-2 mb-4">NUTRITION</h1>
-            {te ? (
+            {calorieTarget ? (
               <div className="card p-4 mb-2.5">
                 <div className="flex items-start justify-between">
                   <div>
                     <div className="text-[11px] sub mb-0.5">
-                      {te.scenario === 'cut'
+                      {calorieTarget.scenario === 'cut'
                         ? 'Sèche'
-                        : te.scenario === 'bulk'
+                        : calorieTarget.scenario === 'bulk'
                           ? 'Prise de masse'
                           : 'Maintien'}
                       {' · '}
-                      {te.diet.l}
+                      {calorieTarget.diet.l}
                     </div>
                     <div className="data text-[34px] leading-none">
-                      {te.target.toLocaleString(locale())}{' '}
+                      {calorieTarget.target.toLocaleString(locale())}{' '}
                       <span className="text-[13px] sub font-normal">kcal / j</span>
                     </div>
                     <div className="text-[11px] faint mt-2">
                       {'Métabolisme de base '}
-                      {Math.round(te.bmr).toLocaleString(locale())}
+                      {Math.round(calorieTarget.bmr).toLocaleString(locale())}
                       {' kcal · IMC '}
-                      {Math.round(te.bmi * 10) / 10}
+                      {Math.round(calorieTarget.bmi * 10) / 10}
                     </div>
                   </div>
                   <button onClick={hg} className="text-[12px] acc font-medium py-1 shrink-0">
@@ -11773,14 +11813,14 @@ export function App() {
                             {o.l}{' '}
                             <span className="text-[10px] faint font-normal ml-1">{o.kcal}</span>
                           </span>
-                          {te && (
+                          {calorieTarget && (
                             <span
                               className="data text-[18px] shrink-0"
                               style={{
                                 color: c,
                               }}
                             >
-                              {te[o.id]}
+                              {calorieTarget[o.id]}
                               {' g '}
                               <span className="text-[10px] sub font-normal">/ j</span>
                             </span>
@@ -11797,7 +11837,7 @@ export function App() {
                 );
               })}
             </div>
-            {!te && (
+            {!calorieTarget && (
               <p className="text-[11px] faint mt-3 leading-relaxed">
                 Calcule tes besoins pour voir tes quantités personnalisées en grammes par jour.
               </p>
@@ -11805,14 +11845,14 @@ export function App() {
           </div>
         </div>
       )}
-      {xw && (
+      {caloriesSheetOpen && (
         <CaloriesSheet
           Me={Me}
           mg={mg}
           setSettings={setSettings}
           settings={settings}
-          te={te}
-          uf={uf}
+          calorieTarget={calorieTarget}
+          setCaloriesSheetOpen={setCaloriesSheetOpen}
         />
       )}
       {finishedSession && (
@@ -11907,33 +11947,33 @@ export function App() {
         })()}
       {onboardingStep != null && (
         <OnboardingFlow
-          _u={_u}
+          newPassword={newPassword}
           _x={_x}
           setProgramNav={setProgramNav}
           Ax={Ax}
-          ba={ba}
-          bf={bf}
-          de={de}
+          setProgramToast={setProgramToast}
+          authMode={authMode}
+          setAuthMessage={setAuthMessage}
           setOnboardingStep={setOnboardingStep}
-          gl={gl}
-          hl={hl}
-          kr={kr}
-          ml={ml}
+          setNewPassword={setNewPassword}
+          setPasswordRecovery={setPasswordRecovery}
+          authEmail={authEmail}
+          authPassword={authPassword}
           onboardingStep={onboardingStep}
-          Ns={Ns}
+          setAuthPassword={setAuthPassword}
           setImportCode={setImportCode}
-          Pu={Pu}
+          setAuthMode={setAuthMode}
           Px={Px}
-          Rt={Rt}
+          authBusy={authBusy}
           setSettings={setSettings}
           setTab={setTab}
           settings={settings}
-          st={st}
+          authMessage={authMessage}
           Tx={Tx}
           Uu={Uu}
-          vf={vf}
-          yf={yf}
-          Za={Za}
+          setAuthEmail={setAuthEmail}
+          passwordRecovery={passwordRecovery}
+          setLibraryTab={setLibraryTab}
           setImportSheetOpen={setImportSheetOpen}
           zzCtySelect={zzCtySelect}
           zzSetCountry={zzSetCountry}
@@ -11941,9 +11981,9 @@ export function App() {
       )}
       {zzMod && (
         <UserActionsSheet
-          as={as}
-          gt={gt}
-          Lr={Lr}
+          friendsMessage={friendsMessage}
+          setFriendsMessage={setFriendsMessage}
+          socialBusy={socialBusy}
           zzBlock={zzBlock}
           zzMod={zzMod}
           zzRep={zzRep}
@@ -12049,7 +12089,7 @@ export function App() {
               value={importCode}
               onChange={(o) => {
                 setImportCode(o.target.value);
-                ba(null);
+                setProgramToast(null);
               }}
               rows={5}
               placeholder="Colle le code FONTE1:… ici"
@@ -12059,14 +12099,14 @@ export function App() {
                 wordBreak: 'break-all',
               }}
             />
-            {On && (
+            {programToast && (
               <p
                 className="text-[12px] mt-2"
                 style={{
-                  color: On.ok ? 'var(--ac)' : '#E5484D',
+                  color: programToast.ok ? 'var(--ac)' : '#E5484D',
                 }}
               >
-                {On.text}
+                {programToast.text}
               </p>
             )}
             <button
@@ -12079,18 +12119,18 @@ export function App() {
           </div>
         </div>
       )}
-      {!importSheetOpen && On && (On.ok || On.warn) && (
+      {!importSheetOpen && programToast && (programToast.ok || programToast.warn) && (
         <div
           className="fixed left-0 right-0 z-[70] flex justify-center px-5"
           style={{
             bottom: 'calc(env(safe-area-inset-bottom, 0px) + 72px)',
           }}
-          onClick={() => ba(null)}
+          onClick={() => setProgramToast(null)}
         >
           <div
             className="max-w-md w-full rounded-xl px-4 py-3 text-[13px] text-center"
             style={
-              On.warn
+              programToast.warn
                 ? {
                     background: '#E5484D',
                     color: '#FFFFFF',
@@ -12101,7 +12141,7 @@ export function App() {
                   }
             }
           >
-            {On.text}
+            {programToast.text}
           </div>
         </div>
       )}
@@ -12221,9 +12261,9 @@ export function App() {
             </button>
           </div>
           <div className="flex-1 flex items-center justify-center px-3 min-h-0">
-            {Ba[Fn] && (
+            {photoCache[Fn] && (
               <img
-                src={Ba[Fn]}
+                src={photoCache[Fn]}
                 alt=""
                 className="max-w-full max-h-full object-contain rounded-xl"
                 onClick={(o) => o.stopPropagation()}
@@ -12417,7 +12457,7 @@ export function App() {
                     setExerciseSheet(null);
                     setOpenSwipeRow(null);
                     setOpenedHistoryId(null);
-                    vr(null);
+                    setLastOpenedExerciseId(null);
                   }}
                   className="relative flex-1 flex flex-col items-center gap-[3px] pt-2 pb-2 nav-item"
                   style={{

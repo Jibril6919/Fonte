@@ -11,18 +11,18 @@ import { RotationEditor } from '../components/RotationEditor';
 export function ProgramsListScreen({
   setProgramNav,
   ax,
-  ba,
+  setProgramToast,
   c,
-  df,
+  libraryTab,
   exercises,
   Ft,
   jx,
   ka,
-  kg,
+  newExerciseFormOpen,
   Kk,
   newProgramName,
-  Lw,
-  mf,
+  rotationEditorOpen,
+  setRotationEditorOpen,
   Nl,
   oa,
   p,
@@ -36,13 +36,13 @@ export function ProgramsListScreen({
   setPrograms,
   settings,
   u,
-  ul,
+  setNewExerciseFormOpen,
   user,
-  ww,
+  setExerciseSearch,
   newSoloSessionName,
-  xg,
+  exerciseSearch,
   setNewSoloSessionName,
-  Za,
+  setLibraryTab,
   setImportSheetOpen,
   zzAddEq,
   zzEqAll,
@@ -53,7 +53,7 @@ export function ProgramsListScreen({
   return (
     <div className="pb-32">
       <ScreenHeader
-        title={df === 'programs' ? 'Programmes' : 'Exercices'}
+        title={libraryTab === 'programs' ? 'Programmes' : 'Exercices'}
         right={
           <Segmented
             options={[
@@ -66,10 +66,10 @@ export function ProgramsListScreen({
                 l: 'Exos',
               },
             ]}
-            value={df}
+            value={libraryTab}
             onChange={(m) => {
-              Za(m);
-              ul(false);
+              setLibraryTab(m);
+              setNewExerciseFormOpen(false);
             }}
           />
         }
@@ -77,7 +77,7 @@ export function ProgramsListScreen({
         badge={Se.coaching}
       />
       <div className="px-5">
-        {df === 'programs' ? (
+        {libraryTab === 'programs' ? (
           <>
             {Ft.length === 0 && Rr.length === 0 && (
               <p className="text-[13px] faint py-2 mb-2">
@@ -230,7 +230,7 @@ export function ProgramsListScreen({
                   onClick={() => {
                     setImportSheetOpen(true);
                     setImportCode('');
-                    ba(null);
+                    setProgramToast(null);
                   }}
                   className="text-[14px] font-medium sub py-2 flex items-center gap-1.5"
                 >
@@ -317,8 +317,8 @@ export function ProgramsListScreen({
             <div className="relative mb-3">
               <SearchIcon size={15} className="faint absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
-                value={xg}
-                onChange={(m) => ww(m.target.value)}
+                value={exerciseSearch}
+                onChange={(m) => setExerciseSearch(m.target.value)}
                 placeholder="Rechercher…"
                 className="tinput w-full"
                 style={{
@@ -379,7 +379,7 @@ export function ProgramsListScreen({
                 Cardio
               </button>
             </div>
-            {kg ? (
+            {newExerciseFormOpen ? (
               <div className="mb-4">
                 <CreateExerciseForm
                   exercises={exercises}
@@ -389,16 +389,16 @@ export function ProgramsListScreen({
                   onAddEquip={zzAddEq}
                   onCreate={(m) => {
                     setExercises((x) => [...x, m]);
-                    ul(false);
+                    setNewExerciseFormOpen(false);
                   }}
                   onUseExisting={(m) => {
-                    ul(false);
+                    setNewExerciseFormOpen(false);
                     jx(m.id);
                   }}
-                  onCancel={() => ul(false)}
+                  onCancel={() => setNewExerciseFormOpen(false)}
                 />
               </div>
-            ) : Lw ? (
+            ) : rotationEditorOpen ? (
               <div className="mb-4">
                 <RotationEditor
                   equips={zzEqAll}
@@ -408,18 +408,21 @@ export function ProgramsListScreen({
                   onCreateExo={(m) => setExercises((x) => [...x, m])}
                   onCreate={(m) => {
                     setExercises((x) => [...x, m]);
-                    mf(false);
+                    setRotationEditorOpen(false);
                   }}
-                  onCancel={() => mf(false)}
+                  onCancel={() => setRotationEditorOpen(false)}
                 />
               </div>
             ) : (
               <div className="flex items-center gap-4 mb-2">
-                <button onClick={() => ul(true)} className="text-[14px] font-medium acc py-1.5">
+                <button
+                  onClick={() => setNewExerciseFormOpen(true)}
+                  className="text-[14px] font-medium acc py-1.5"
+                >
                   + Nouvel exercice
                 </button>
                 <button
-                  onClick={() => mf(true)}
+                  onClick={() => setRotationEditorOpen(true)}
                   className="text-[14px] font-medium sub py-1.5 flex items-center gap-1.5"
                 >
                   <RepeatIcon size={14} />
@@ -427,7 +430,7 @@ export function ProgramsListScreen({
                 </button>
               </div>
             )}
-            {exercises.length === 0 && !kg && (
+            {exercises.length === 0 && !newExerciseFormOpen && (
               <p className="text-[13px] faint py-3">
                 Ta bibliothèque est vide. Crée un exercice ou ajoute-en un pendant une séance.
               </p>

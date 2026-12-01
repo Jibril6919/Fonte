@@ -39,7 +39,7 @@ export function WorkoutScreen({
   exercises,
   Ft,
   setOpenedHistoryId,
-  He,
+  setProfilePage,
   history,
   Hn,
   setSessionMinimized,
@@ -49,7 +49,7 @@ export function WorkoutScreen({
   ku,
   setExpandedProgramId,
   Me,
-  nl,
+  setHistoryWeekFilter,
   nx,
   oa,
   expandedProgramId,
@@ -70,18 +70,18 @@ export function WorkoutScreen({
   setTab,
   settings,
   sessionMinimized,
-  te,
+  calorieTarget,
   Un,
   user,
   setAddExerciseOpen,
   vt,
   Wn,
-  wu,
+  setHistoryDayFilter,
   Xk,
   Xu,
   yt,
   Yw,
-  Za,
+  setLibraryTab,
   zzAddEq,
   zzAlimShow,
   zzAlimSub,
@@ -335,11 +335,11 @@ export function WorkoutScreen({
           </div>
           <button
             onClick={() => {
-              nl(startOfWeek(Date.now()));
-              wu(null);
+              setHistoryWeekFilter(startOfWeek(Date.now()));
+              setHistoryDayFilter(null);
               setHistoryFilterOpen(false);
               setTab('profile');
-              He('history');
+              setProfilePage('history');
             }}
             className="card w-full text-left active-dim overflow-hidden"
           >
@@ -378,11 +378,11 @@ export function WorkoutScreen({
         <div className="px-5 mt-5">
           <button
             onClick={() => {
-              nl(startOfWeek(Rs.date));
-              wu(null);
+              setHistoryWeekFilter(startOfWeek(Rs.date));
+              setHistoryDayFilter(null);
               setHistoryFilterOpen(false);
               setTab('profile');
-              He('history');
+              setProfilePage('history');
             }}
             className="card w-full text-left active-dim px-4 py-4"
           >
@@ -547,7 +547,7 @@ export function WorkoutScreen({
                     onClick={() => {
                       setTab('profile');
                       qf(startOfWeek(Date.now()));
-                      He('reviews');
+                      setProfilePage('reviews');
                     }}
                     className="card px-3.5 py-3 text-left active-dim flex items-center gap-2.5"
                   >
@@ -564,7 +564,7 @@ export function WorkoutScreen({
                   <button
                     onClick={() => {
                       setTab('profile');
-                      He('body');
+                      setProfilePage('body');
                       hx();
                     }}
                     className="card px-3.5 py-3 text-left active-dim flex items-center gap-2.5"
@@ -625,7 +625,7 @@ export function WorkoutScreen({
               <button
                 onClick={() => {
                   setProgramNav({});
-                  Za('programs');
+                  setLibraryTab('programs');
                   setTab('programs');
                 }}
                 className="text-[11px] acc font-semibold flex items-center gap-0.5"
@@ -915,7 +915,7 @@ export function WorkoutScreen({
               <button
                 onClick={() => {
                   setProgramNav({});
-                  Za('programs');
+                  setLibraryTab('programs');
                   setTab('programs');
                 }}
                 className="text-[11px] acc font-semibold flex items-center gap-0.5"
@@ -1084,10 +1084,10 @@ export function WorkoutScreen({
           <button
             onClick={() => {
               setOpenedHistoryId(Rs.id);
-              nl(null);
-              wu(null);
+              setHistoryWeekFilter(null);
+              setHistoryDayFilter(null);
               setTab('profile');
-              He('history');
+              setProfilePage('history');
             }}
             className="card w-full text-left active-dim overflow-hidden"
           >
@@ -1162,8 +1162,8 @@ export function WorkoutScreen({
             <div className="flex-1 min-w-0">
               <div className="text-[14.5px] font-semibold tracking-tight">Nutrition</div>
               <div className="text-[11.5px] sub">
-                {te
-                  ? `${te.target.toLocaleString(locale())} kcal / j \xB7 ${te.scenario === 'cut' ? 'Sèche' : te.scenario === 'bulk' ? 'Prise de masse' : 'Maintien'}`
+                {calorieTarget
+                  ? `${calorieTarget.target.toLocaleString(locale())} kcal / j \xB7 ${calorieTarget.scenario === 'cut' ? 'Sèche' : calorieTarget.scenario === 'bulk' ? 'Prise de masse' : 'Maintien'}`
                   : 'Calcule tes besoins et découvre tes macros'}
               </div>
             </div>

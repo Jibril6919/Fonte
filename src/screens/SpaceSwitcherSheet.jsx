@@ -4,7 +4,7 @@ import { Avatar } from '../components/ui';
 import { CheckIcon, DumbbellIcon, XIcon } from 'lucide-react';
 import { IconProgram } from '../components/icons';
 
-export function SpaceSwitcherSheet({ Je, ka, rt, Se, setSpace, setTab, space, xe }) {
+export function SpaceSwitcherSheet({ Je, ka, myProfile, Se, setSpace, setTab, space, xe }) {
   return (
     <div
       className="fixed inset-0 z-[58] flex items-end justify-center"
@@ -22,10 +22,10 @@ export function SpaceSwitcherSheet({ Je, ka, rt, Se, setSpace, setTab, space, xe
       >
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3 min-w-0">
-            <Avatar src={rt?.avatar} name={rt?.username || '?'} size={38} />
+            <Avatar src={myProfile?.avatar} name={myProfile?.username || '?'} size={38} />
             <div className="min-w-0">
               <div className="text-[14.5px] font-semibold truncate">
-                {rt ? '@' + rt.username : 'Sans profil'}
+                {myProfile ? '@' + myProfile.username : 'Sans profil'}
               </div>
               <div className="text-[11px] sub">Changer d'espace</div>
             </div>

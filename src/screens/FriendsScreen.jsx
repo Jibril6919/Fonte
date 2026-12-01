@@ -11,44 +11,44 @@ import { Sparkline } from '../components/charts';
 export function FriendsScreen({
   _s,
   _w,
-  Ag,
-  as,
+  friendSearch,
+  friendsMessage,
   blockedUsers,
-  Cr,
+  setFriendsView,
   Dg,
   Dk,
-  Du,
-  Eg,
-  Eu,
+  selectedFriend,
+  friendSearchResults,
+  incomingRequests,
   Fg,
   Fk,
   Fu,
   Fx,
-  gt,
+  setFriendsMessage,
   Hk,
   iL,
-  Is,
-  Iw,
-  jn,
+  profileDraft,
+  friendDataLoading,
+  setProfileDraft,
   ka,
   kf,
-  Lr,
-  Mu,
+  socialBusy,
+  friendsView,
   Mx,
-  Nw,
+  setFriendSearch,
   Og,
   Ok,
-  Rg,
-  rt,
+  setSelectedFriend,
+  myProfile,
   Se,
   settings,
-  ts,
+  friendsList,
   user,
   Vf,
   vl,
-  wf,
-  xl,
-  za,
+  outgoingRequests,
+  setFriendData,
+  friendData,
   zzSetMod,
   zzUnblock,
 }) {
@@ -56,13 +56,13 @@ export function FriendsScreen({
     <div className="pb-32">
       <ScreenHeader title="Amis" onMenu={user ? () => ka(true) : null} badge={Se.coaching} />
       <div className="px-5">
-        {Mu === 'friend' && Du ? (
+        {friendsView === 'friend' && selectedFriend ? (
           <>
             <button
               onClick={() => {
-                Cr('list');
-                Rg(null);
-                xl(null);
+                setFriendsView('list');
+                setSelectedFriend(null);
+                setFriendData(null);
               }}
               className="flex items-center gap-1 text-[13px] sub mb-4"
             >
@@ -70,18 +70,20 @@ export function FriendsScreen({
               {' Mes amis'}
             </button>
             <div className="flex items-center gap-3 mb-5">
-              <Avatar src={Du.avatar} name={Du.username} size={56} />
+              <Avatar src={selectedFriend.avatar} name={selectedFriend.username} size={56} />
               <div className="min-w-0">
-                <div className="text-[19px] font-bold tracking-tight truncate">@{Du.username}</div>
-                {za && za.updated_at && (
+                <div className="text-[19px] font-bold tracking-tight truncate">
+                  @{selectedFriend.username}
+                </div>
+                {friendData && friendData.updated_at && (
                   <div className="text-[11px] faint">
                     {'Actif '}
-                    {formatDayMonth(za.updated_at)}
+                    {formatDayMonth(friendData.updated_at)}
                   </div>
                 )}
               </div>
               <button
-                onClick={() => zzSetMod(Du)}
+                onClick={() => zzSetMod(selectedFriend)}
                 className="sub p-2 shrink-0"
                 style={{
                   marginLeft: 'auto',
@@ -91,13 +93,13 @@ export function FriendsScreen({
                 <EllipsisIcon size={18} />
               </button>
             </div>
-            {Iw ? (
+            {friendDataLoading ? (
               <p className="text-[13px] faint py-4 text-center">Chargement…</p>
-            ) : za?.empty ? (
+            ) : friendData?.empty ? (
               <p className="text-[13px] faint py-4">
                 Cet ami n'a pas encore partagé de données. Il doit ouvrir l'app pour synchroniser.
               </p>
-            ) : za?.error ? (
+            ) : friendData?.error ? (
               <p
                 className="text-[13px] py-4"
                 style={{
@@ -106,7 +108,7 @@ export function FriendsScreen({
               >
                 Impossible de charger ses données.
               </p>
-            ) : za ? (
+            ) : friendData ? (
               (() => {
                 let o = Date.now();
                 let u = {
@@ -132,12 +134,12 @@ export function FriendsScreen({
                   }
                   return o - v <= u[vl] * 24 * 60 * 60 * 1000;
                 };
-                let p = za.recentWorkouts || [];
-                let m = za.weights || [];
+                let p = friendData.recentWorkouts || [];
+                let m = friendData.weights || [];
                 let x = p.filter((v) => c(v.date));
                 let w = m.filter((v) => c(v.date));
                 let N = m.length > 0;
-                let _ = (za.programs || []).length > 0;
+                let _ = (friendData.programs || []).length > 0;
                 return (
                   <>
                     <div className="flex gap-1.5 mb-4">
@@ -392,18 +394,18 @@ export function FriendsScreen({
                       ))}
                     {_s === 'programs' && _ && (
                       <>
-                        {as && (
+                        {friendsMessage && (
                           <p
                             className="text-[12px] mb-2"
                             style={{
-                              color: as.ok ? 'var(--ac)' : '#E5484D',
+                              color: friendsMessage.ok ? 'var(--ac)' : '#E5484D',
                             }}
                           >
-                            {as.text}
+                            {friendsMessage.text}
                           </p>
                         )}
                         <div className="space-y-2">
-                          {za.programs.map((v, k) => (
+                          {friendData.programs.map((v, k) => (
                             <div key={k} className="card p-3">
                               <div className="flex items-center gap-3 mb-1">
                                 <div className="min-w-0 flex-1">
@@ -434,7 +436,7 @@ export function FriendsScreen({
               })()
             ) : null}
           </>
-        ) : !rt && Mu !== 'profile' ? (
+        ) : !myProfile && friendsView !== 'profile' ? (
           <div className="card p-4 mb-5">
             <p className="text-[12.5px] sub mb-3 leading-relaxed">
               Choisis un pseudo pour que tes amis puissent te trouver et voir tes séances. Tu peux
@@ -442,21 +444,21 @@ export function FriendsScreen({
             </p>
             <button
               onClick={() => {
-                Cr('profile');
-                gt(null);
+                setFriendsView('profile');
+                setFriendsMessage(null);
               }}
               className="btn-ac w-full py-3"
             >
               Créer mon profil
             </button>
           </div>
-        ) : Mu === 'profile' ? (
+        ) : friendsView === 'profile' ? (
           <div className="card p-4 mb-5">
             <div className="flex items-center gap-3 mb-4">
-              <Avatar src={Is.avatar} name={Is.username} size={60} />
+              <Avatar src={profileDraft.avatar} name={profileDraft.username} size={60} />
               <div className="flex flex-col gap-1.5">
                 <label className="text-[12px] acc font-medium active-dim cursor-pointer">
-                  {Is.avatar ? 'Changer la photo' : 'Ajouter une photo'}
+                  {profileDraft.avatar ? 'Changer la photo' : 'Ajouter une photo'}
                   <input
                     type="file"
                     accept="image/*"
@@ -464,10 +466,10 @@ export function FriendsScreen({
                     onChange={(o) => iL(o.target.files?.[0])}
                   />
                 </label>
-                {Is.avatar && (
+                {profileDraft.avatar && (
                   <button
                     onClick={() =>
-                      jn((o) => ({
+                      setProfileDraft((o) => ({
                         ...o,
                         avatar: '',
                       }))
@@ -483,9 +485,9 @@ export function FriendsScreen({
             <div className="flex items-center gap-1 mb-1">
               <span className="text-[15px] sub">@</span>
               <input
-                value={Is.username}
+                value={profileDraft.username}
                 onChange={(o) =>
-                  jn((u) => ({
+                  setProfileDraft((u) => ({
                     ...u,
                     username: o.target.value,
                   }))
@@ -499,32 +501,32 @@ export function FriendsScreen({
             <p className="text-[10.5px] faint mb-3">
               3 à 20 caractères : lettres, chiffres, _ ou .
             </p>
-            {as && (
+            {friendsMessage && (
               <p
                 className="text-[12px] mb-2"
                 style={{
-                  color: as.ok ? 'var(--ac)' : '#E5484D',
+                  color: friendsMessage.ok ? 'var(--ac)' : '#E5484D',
                 }}
               >
-                {as.text}
+                {friendsMessage.text}
               </p>
             )}
             <div className="flex gap-2">
               <button
                 onClick={Dk}
-                disabled={Lr}
+                disabled={socialBusy}
                 className="btn-ac flex-1 py-2.5 disabled:opacity-50"
               >
-                {Lr ? '…' : 'Enregistrer'}
+                {socialBusy ? '…' : 'Enregistrer'}
               </button>
-              {rt && (
+              {myProfile && (
                 <button
                   onClick={() => {
-                    Cr('list');
-                    gt(null);
-                    jn({
-                      username: rt.username || '',
-                      avatar: rt.avatar || '',
+                    setFriendsView('list');
+                    setFriendsMessage(null);
+                    setProfileDraft({
+                      username: myProfile.username || '',
+                      avatar: myProfile.avatar || '',
                     });
                   }}
                   className="px-3 py-2.5 rounded-xl text-[13px] sub"
@@ -543,8 +545,8 @@ export function FriendsScreen({
               <div className="lbl mb-1.5">Ajouter un ami</div>
               <div className="flex gap-2">
                 <input
-                  value={Ag}
-                  onChange={(o) => Nw(o.target.value)}
+                  value={friendSearch}
+                  onChange={(o) => setFriendSearch(o.target.value)}
                   onKeyDown={(o) => {
                     if (o.key === 'Enter') {
                       Mx();
@@ -555,18 +557,22 @@ export function FriendsScreen({
                   autoCorrect="off"
                   className="tinput flex-1 min-w-0"
                 />
-                <button onClick={Mx} disabled={Lr} className="btn-ac px-4 disabled:opacity-50">
+                <button
+                  onClick={Mx}
+                  disabled={socialBusy}
+                  className="btn-ac px-4 disabled:opacity-50"
+                >
                   Chercher
                 </button>
               </div>
-              {Eg.length > 0 && (
+              {friendSearchResults.length > 0 && (
                 <div
                   className="card mt-2 divide-y"
                   style={{
                     borderColor: 'var(--hairline)',
                   }}
                 >
-                  {Eg.map((o) => (
+                  {friendSearchResults.map((o) => (
                     <div key={o.id} className="flex items-center gap-2.5 p-2.5">
                       <Avatar src={o.avatar} name={o.username} size={36} />
                       <span className="text-[14px] flex-1 truncate">@{o.username}</span>
@@ -575,7 +581,7 @@ export function FriendsScreen({
                       ) : (
                         <button
                           onClick={() => Fk(o.id)}
-                          disabled={Lr}
+                          disabled={socialBusy}
                           className="text-[12px] font-medium acc px-2 py-1 active-dim disabled:opacity-50"
                         >
                           + Ajouter
@@ -593,34 +599,34 @@ export function FriendsScreen({
                 </div>
               )}
             </div>
-            {as && (
+            {friendsMessage && (
               <p
                 className="text-[12px] mb-3"
                 style={{
-                  color: as.ok ? 'var(--ac)' : '#E5484D',
+                  color: friendsMessage.ok ? 'var(--ac)' : '#E5484D',
                 }}
               >
-                {as.text}
+                {friendsMessage.text}
               </p>
             )}
-            {Eu.length > 0 && (
+            {incomingRequests.length > 0 && (
               <div className="mb-5">
                 <div className="lbl mb-2">Demandes reçues</div>
                 <div className="space-y-2">
-                  {Eu.map((o) => (
+                  {incomingRequests.map((o) => (
                     <div key={o.friendshipId} className="card flex items-center gap-2.5 p-2.5">
                       <Avatar src={o.avatar} name={o.username} size={40} />
                       <span className="text-[14px] flex-1 truncate">@{o.username}</span>
                       <button
                         onClick={() => Ok(o.friendshipId)}
-                        disabled={Lr}
+                        disabled={socialBusy}
                         className="btn-ac px-3 py-1.5 text-[13px] disabled:opacity-50"
                       >
                         Accepter
                       </button>
                       <button
                         onClick={() => Vf(o.friendshipId)}
-                        disabled={Lr}
+                        disabled={socialBusy}
                         className="text-[12px] sub px-1.5 disabled:opacity-50"
                       >
                         Refuser
@@ -638,13 +644,13 @@ export function FriendsScreen({
               </div>
             )}
             <div className="lbl mb-2">Mes amis</div>
-            {ts.length === 0 ? (
+            {friendsList.length === 0 ? (
               <p className="text-[13px] faint py-2">
                 Tu n'as pas encore d'amis. Cherche un pseudo ci-dessus pour en ajouter.
               </p>
             ) : (
               <div className="space-y-2">
-                {ts.map((o) => (
+                {friendsList.map((o) => (
                   <div key={o.friendshipId} className="card flex items-center gap-3 p-3">
                     <button
                       onClick={() => Fx(o)}
@@ -668,11 +674,11 @@ export function FriendsScreen({
                 ))}
               </div>
             )}
-            {wf.length > 0 && (
+            {outgoingRequests.length > 0 && (
               <div className="mt-5">
                 <div className="lbl mb-2">Demandes envoyées</div>
                 <div className="space-y-2">
-                  {wf.map((o) => (
+                  {outgoingRequests.map((o) => (
                     <div
                       key={o.friendshipId}
                       className="card flex items-center gap-2.5 p-2.5 opacity-70"
@@ -682,7 +688,7 @@ export function FriendsScreen({
                       <span className="text-[11px] faint">En attente</span>
                       <button
                         onClick={() => Vf(o.friendshipId)}
-                        disabled={Lr}
+                        disabled={socialBusy}
                         className="text-[12px] sub px-1.5 disabled:opacity-50"
                       >
                         Annuler

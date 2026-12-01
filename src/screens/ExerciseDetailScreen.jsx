@@ -11,29 +11,29 @@ import { formatSet } from '../lib/utils';
 
 export function ExerciseDetailScreen({
   c,
-  cf,
-  Cu,
-  es,
+  exerciseDirty,
+  exerciseHistoryLimit,
+  exerciseDraft,
   exercises,
   history,
   kw,
   ll,
   ls,
-  Lu,
+  setExerciseHistoryFilter,
   Me,
-  Mn,
+  setExerciseDirty,
   nt,
   o,
   oa,
-  Rn,
+  setExerciseDraft,
   rs,
   setExercises,
-  Ss,
+  exerciseHistoryFilter,
   u,
-  vg,
-  vr,
-  wg,
-  yg,
+  exerciseNoteDraft,
+  setLastOpenedExerciseId,
+  setExerciseHistoryLimit,
+  setExerciseNoteDraft,
   Yk,
   zx,
   zzAddEq,
@@ -503,12 +503,12 @@ export function ExerciseDetailScreen({
         let x = [...new Set(m.map((_) => _.wName))];
         let w = [...new Set(m.map((_) => _.program).filter(Boolean))];
         let N = m.filter((_) =>
-          Ss === 'all'
+          exerciseHistoryFilter === 'all'
             ? true
-            : Ss.startsWith('s:')
-              ? _.wName === Ss.slice(2)
-              : Ss.startsWith('p:')
-                ? _.program === Ss.slice(2)
+            : exerciseHistoryFilter.startsWith('s:')
+              ? _.wName === exerciseHistoryFilter.slice(2)
+              : exerciseHistoryFilter.startsWith('p:')
+                ? _.program === exerciseHistoryFilter.slice(2)
                 : true,
         );
         return (
@@ -530,10 +530,10 @@ export function ExerciseDetailScreen({
                 }}
               >
                 <button
-                  onClick={() => Lu('all')}
+                  onClick={() => setExerciseHistoryFilter('all')}
                   className="pill shrink-0"
                   style={
-                    Ss === 'all'
+                    exerciseHistoryFilter === 'all'
                       ? {
                           background: 'var(--ac)',
                           color: 'var(--onac)',
@@ -547,10 +547,10 @@ export function ExerciseDetailScreen({
                 {w.map((_) => (
                   <button
                     key={'p' + _}
-                    onClick={() => Lu('p:' + _)}
+                    onClick={() => setExerciseHistoryFilter('p:' + _)}
                     className="pill shrink-0"
                     style={
-                      Ss === 'p:' + _
+                      exerciseHistoryFilter === 'p:' + _
                         ? {
                             background: 'var(--ac)',
                             color: 'var(--onac)',
@@ -565,10 +565,10 @@ export function ExerciseDetailScreen({
                 {x.map((_) => (
                   <button
                     key={'s' + _}
-                    onClick={() => Lu('s:' + _)}
+                    onClick={() => setExerciseHistoryFilter('s:' + _)}
                     className="pill shrink-0"
                     style={
-                      Ss === 's:' + _
+                      exerciseHistoryFilter === 's:' + _
                         ? {
                             background: 'var(--ac)',
                             color: 'var(--onac)',
@@ -586,8 +586,11 @@ export function ExerciseDetailScreen({
               {N.length === 0 ? (
                 <p className="text-[12.5px] faint py-1">Aucune séance pour ce filtre.</p>
               ) : (
-                N.slice(0, Cu).map((_, v) => (
-                  <div key={v} className={`py-2.5 ${v < Math.min(N.length, Cu) - 1 ? 'hl-b' : ''}`}>
+                N.slice(0, exerciseHistoryLimit).map((_, v) => (
+                  <div
+                    key={v}
+                    className={`py-2.5 ${v < Math.min(N.length, exerciseHistoryLimit) - 1 ? 'hl-b' : ''}`}
+                  >
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="text-[12px] font-medium truncate">
                         {_.wName}
@@ -611,12 +614,12 @@ export function ExerciseDetailScreen({
                   </div>
                 ))
               )}
-              {N.length > Cu && (
+              {N.length > exerciseHistoryLimit && (
                 <button
-                  onClick={() => wg((_) => _ + 20)}
+                  onClick={() => setExerciseHistoryLimit((_) => _ + 20)}
                   className="w-full pt-3 text-[12.5px] acc font-medium"
                 >
-                  Voir plus ({N.length - Cu}
+                  Voir plus ({N.length - exerciseHistoryLimit}
                   {' restantes)'}
                 </button>
               )}
@@ -665,10 +668,10 @@ export function ExerciseDetailScreen({
       <div className="lbl mb-2">Note définitive</div>
       <div className="card p-4 mb-5">
         <textarea
-          value={vg}
+          value={exerciseNoteDraft}
           onChange={(p) => {
-            yg(p.target.value);
-            Mn(true);
+            setExerciseNoteDraft(p.target.value);
+            setExerciseDirty(true);
           }}
           rows={2}
           className="tinput w-full resize-none"
@@ -678,11 +681,11 @@ export function ExerciseDetailScreen({
       <div className="text-center">
         <ConfirmButton
           onConfirm={() => {
-            zzFreeze([es.id]);
-            setExercises((p) => p.filter((m) => m.id !== es.id));
-            vr(null);
-            Rn(null);
-            Mn(false);
+            zzFreeze([exerciseDraft.id]);
+            setExercises((p) => p.filter((m) => m.id !== exerciseDraft.id));
+            setLastOpenedExerciseId(null);
+            setExerciseDraft(null);
+            setExerciseDirty(false);
           }}
           className="text-[13px] py-2 px-4"
           label="Retirer de la bibliothèque ?"
@@ -706,10 +709,10 @@ export function ExerciseDetailScreen({
         <div className="max-w-md mx-auto">
           <button
             onClick={zx}
-            disabled={!cf || zzDup}
+            disabled={!exerciseDirty || zzDup}
             className="btn-ac w-full py-3.5 disabled:opacity-45"
           >
-            {cf ? 'Enregistrer les modifications' : 'Aucune modification'}
+            {exerciseDirty ? 'Enregistrer les modifications' : 'Aucune modification'}
           </button>
         </div>
       </div>
@@ -746,9 +749,9 @@ export function ExerciseDetailScreen({
             <button
               onClick={() => {
                 ll(false);
-                vr(null);
-                Rn(null);
-                Mn(false);
+                setLastOpenedExerciseId(null);
+                setExerciseDraft(null);
+                setExerciseDirty(false);
               }}
               className="w-full py-3 rounded-xl text-[14px] font-medium"
               style={{

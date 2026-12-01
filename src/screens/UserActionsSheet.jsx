@@ -4,9 +4,9 @@ import { Avatar, ConfirmButton } from '../components/ui';
 import { CheckIcon, XIcon } from 'lucide-react';
 
 export function UserActionsSheet({
-  as,
-  gt,
-  Lr,
+  friendsMessage,
+  setFriendsMessage,
+  socialBusy,
   zzBlock,
   zzMod,
   zzRep,
@@ -21,7 +21,7 @@ export function UserActionsSheet({
         background: 'var(--overlay)',
       }}
       onClick={() => {
-        if (!Lr) {
+        if (!socialBusy) {
           zzSetMod(null);
           zzSetRep(null);
         }
@@ -50,14 +50,14 @@ export function UserActionsSheet({
             <XIcon size={18} />
           </button>
         </div>
-        {as && !as.ok && (
+        {friendsMessage && !friendsMessage.ok && (
           <p
             className="text-[12px] mb-3"
             style={{
               color: '#E5484D',
             }}
           >
-            {as.text}
+            {friendsMessage.text}
           </p>
         )}
         {zzRep ? (
@@ -141,10 +141,10 @@ export function UserActionsSheet({
             </button>
             <button
               onClick={zzReport}
-              disabled={Lr || !zzRep.reason}
+              disabled={socialBusy || !zzRep.reason}
               className="btn-ac w-full py-3 disabled:opacity-50"
             >
-              {Lr ? '…' : 'Envoyer le signalement'}
+              {socialBusy ? '…' : 'Envoyer le signalement'}
             </button>
             <p className="text-[11.5px] sub mt-3 leading-relaxed">
               Il ne sait pas que tu l'as signalé. Les comptes qui ne respectent pas les règles sont
@@ -161,7 +161,7 @@ export function UserActionsSheet({
           <>
             <button
               onClick={() => {
-                gt(null);
+                setFriendsMessage(null);
                 zzSetRep({
                   reason: null,
                   details: '',

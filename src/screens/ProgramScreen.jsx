@@ -42,7 +42,7 @@ export function ProgramScreen({
   sx,
   tx,
   Yg,
-  Za,
+  setLibraryTab,
   programNameDraft,
 }) {
   return (
@@ -52,7 +52,7 @@ export function ProgramScreen({
           if (Q.forAthlete) {
             let o = Je.find((u) => u.id === Q.forAthlete);
             setProgramNav({});
-            Za('programs');
+            setLibraryTab('programs');
             setSpace('coaching');
             Hg('athletes');
             setTab('athletes');

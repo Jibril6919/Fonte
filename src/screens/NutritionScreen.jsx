@@ -9,7 +9,7 @@ export function NutritionScreen({
   ku,
   Se,
   settings,
-  te,
+  calorieTarget,
   user,
   xe,
   zzAllMeals,
@@ -29,28 +29,28 @@ export function NutritionScreen({
         badge={Se.coaching}
       />
       <div className="px-5">
-        {te && (
+        {calorieTarget && (
           <>
             <div className="lbl mb-2">Besoins</div>
             <div className="card p-4 mb-6 text-center">
               <div className="text-[10.5px] sub">
-                {te.scenario === 'cut'
+                {calorieTarget.scenario === 'cut'
                   ? 'Sèche'
-                  : te.scenario === 'bulk'
+                  : calorieTarget.scenario === 'bulk'
                     ? 'Prise de masse'
                     : 'Maintien'}
                 {' · '}
-                {te.diet.l}
+                {calorieTarget.diet.l}
               </div>
               <div className="data text-[38px] leading-none mt-1">
-                {te.target.toLocaleString(locale())}{' '}
+                {calorieTarget.target.toLocaleString(locale())}{' '}
                 <span className="text-[13px] sub font-normal">kcal / j</span>
               </div>
               <div className="grid grid-cols-3 gap-2 mt-3.5">
                 {[
-                  ['#9B8CFF', te.prot, 'Protéines'],
-                  ['#E0B455', te.carb, 'Glucides'],
-                  ['#5FC48E', te.fat, 'Lipides'],
+                  ['#9B8CFF', calorieTarget.prot, 'Protéines'],
+                  ['#E0B455', calorieTarget.carb, 'Glucides'],
+                  ['#5FC48E', calorieTarget.fat, 'Lipides'],
                 ].map(([m, x, w]) => (
                   <div
                     key={w}
@@ -83,12 +83,15 @@ export function NutritionScreen({
               <span
                 className="data text-[13px]"
                 style={{
-                  color: te && Math.abs(c - te.target) > 150 ? '#E5A23D' : 'var(--text)',
+                  color:
+                    calorieTarget && Math.abs(c - calorieTarget.target) > 150
+                      ? '#E5A23D'
+                      : 'var(--text)',
                 }}
               >
                 {c.toLocaleString(locale())}
               </span>
-              {te ? ` / ${te.target.toLocaleString(locale())} kcal` : ' kcal'}
+              {calorieTarget ? ` / ${calorieTarget.target.toLocaleString(locale())} kcal` : ' kcal'}
             </span>
           )}
         </div>
