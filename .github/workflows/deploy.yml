@@ -35,17 +35,19 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:unit
 
+      # Avec [ui] dans le message : l'interface a changé exprès. Le robot tourne quand même,
+      # ignore les textes changés, mais bloque sur une nouvelle erreur ou des données différentes.
       - name: Robot (version précédente vs nouvelle)
-        if: ${{ !contains(github.event.head_commit.message, '[ui]') }}
         env:
           VITE_SENTRY_DSN: ''
+          UI_FLAG: ${{ contains(github.event.head_commit.message, '[ui]') && '--ui' || '' }}
         run: |
           npx playwright install --with-deps chromium
           npx vite build --mode test --outDir dist-new
           git worktree add ../prev HEAD~1
           if [ -f ../prev/vite.config.js ]; then
             (cd ../prev && npm ci && npx vite build --mode test --outDir "$GITHUB_WORKSPACE/dist-prev")
-            node tests/robot.cjs --compare dist-prev dist-new --seeds 15
+            node tests/robot.cjs --compare dist-prev dist-new --seeds 15 $UI_FLAG
           else
             echo "Version précédente sans Vite : comparaison ignorée."
           fi

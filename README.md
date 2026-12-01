@@ -61,6 +61,7 @@ tests/                robot de test (Playwright) + tests/unit (Vitest)
 Le fichier `.github/workflows/deploy.yml`, à chaque `git push` sur `main` :
 1. vérifie TypeScript et lance les tests Vitest ;
 2. lance le robot sur la version précédente ET la nouvelle, et bloque si elles se comportent différemment
-   (si tu as changé l'interface exprès, mets `[ui]` dans le message du commit) ;
+   (si tu as changé l'interface exprès, mets `[ui]` dans le message du commit : le robot ignore alors
+   les textes changés, mais bloque toujours sur une nouvelle erreur ou des données différentes) ;
 3. si tout est vert, construit et publie l'app.
 Activation (une fois) : sur GitHub → Settings → Pages → Source : **GitHub Actions**.
