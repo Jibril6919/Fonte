@@ -6,19 +6,19 @@ import { guessCountry } from '../data/countries';
 export function OnboardingFlow({
   _u,
   _x,
-  at,
+  setProgramNav,
   Ax,
   ba,
   bf,
   de,
-  fr,
+  setOnboardingStep,
   gl,
   hl,
   kr,
   ml,
-  na,
+  onboardingStep,
   Ns,
-  pu,
+  setImportCode,
   Pu,
   Px,
   Rt,
@@ -31,7 +31,7 @@ export function OnboardingFlow({
   vf,
   yf,
   Za,
-  Zo,
+  setImportSheetOpen,
   zzCtySelect,
   zzSetCountry,
 }) {
@@ -43,7 +43,7 @@ export function OnboardingFlow({
       }}
     >
       <div className="flex-1 overflow-y-auto px-6 flex flex-col justify-center max-w-md mx-auto w-full">
-        {na === 0 && (
+        {onboardingStep === 0 && (
           <div className="text-center">
             <div className="flex justify-center">
               <FonteLogo
@@ -72,7 +72,7 @@ export function OnboardingFlow({
                 if (!settings.country) {
                   zzSetCountry(guessCountry(), true);
                 }
-                fr(1);
+                setOnboardingStep(1);
               }}
               className="btn-ac w-full py-3.5 mt-6"
             >
@@ -80,7 +80,7 @@ export function OnboardingFlow({
             </button>
           </div>
         )}
-        {na === 1 && yf && (
+        {onboardingStep === 1 && yf && (
           <div>
             <h2 className="text-[24px] font-bold tracking-tight mb-1.5">Nouveau mot de passe</h2>
             <p className="text-[13px] sub mb-6 leading-relaxed">
@@ -118,7 +118,7 @@ export function OnboardingFlow({
             </button>
           </div>
         )}
-        {na === 1 && !yf && (
+        {onboardingStep === 1 && !yf && (
           <div>
             <h2 className="text-[24px] font-bold tracking-tight mb-1.5">
               Ne perds jamais tes données
@@ -204,7 +204,7 @@ export function OnboardingFlow({
             )}
           </div>
         )}
-        {na === 2 && (
+        {onboardingStep === 2 && (
           <div>
             <h2 className="text-[24px] font-bold tracking-tight mb-1.5">Ton objectif hebdo</h2>
             <p className="text-[13px] sub mb-6 leading-relaxed">
@@ -224,7 +224,7 @@ export function OnboardingFlow({
                         programId: null,
                       },
                     }));
-                    fr(3);
+                    setOnboardingStep(3);
                   }}
                   className="card py-4 text-center active-dim"
                 >
@@ -233,12 +233,15 @@ export function OnboardingFlow({
                 </button>
               ))}
             </div>
-            <button onClick={() => fr(3)} className="w-full text-center text-[12px] faint py-2">
+            <button
+              onClick={() => setOnboardingStep(3)}
+              className="w-full text-center text-[12px] faint py-2"
+            >
               Pas d'objectif pour l'instant
             </button>
           </div>
         )}
-        {na === 3 && (
+        {onboardingStep === 3 && (
           <div>
             <h2 className="text-[24px] font-bold tracking-tight mb-1.5">Ton premier programme</h2>
             <p className="text-[13px] sub mb-6 leading-relaxed">
@@ -248,7 +251,7 @@ export function OnboardingFlow({
             <button
               onClick={() => {
                 Uu();
-                at({});
+                setProgramNav({});
                 Za('programs');
                 setTab('programs');
               }}
@@ -259,11 +262,11 @@ export function OnboardingFlow({
             <button
               onClick={() => {
                 Uu();
-                at({});
+                setProgramNav({});
                 Za('programs');
                 setTab('programs');
-                Zo(true);
-                pu('');
+                setImportSheetOpen(true);
+                setImportCode('');
                 ba(null);
               }}
               className="w-full py-3.5 rounded-xl text-[14px] font-medium mb-2"
@@ -280,14 +283,14 @@ export function OnboardingFlow({
           </div>
         )}
       </div>
-      {na != null && na > 0 && (
+      {onboardingStep != null && onboardingStep > 0 && (
         <div className="pb-8 flex justify-center gap-1.5">
           {[1, 2, 3].map((o) => (
             <span
               key={o}
               className="w-1.5 h-1.5 rounded-full"
               style={{
-                background: o <= na ? 'var(--ac)' : 'var(--surface2)',
+                background: o <= onboardingStep ? 'var(--ac)' : 'var(--surface2)',
               }}
             />
           ))}

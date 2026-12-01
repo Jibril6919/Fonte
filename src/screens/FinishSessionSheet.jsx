@@ -7,22 +7,22 @@ import { MinusIcon } from 'lucide-react';
 
 export function FinishSessionSheet({
   activeSession,
-  af,
-  ag,
+  setKeepUnvalidatedSets,
+  sessionReviewDraft,
   cx,
-  Fa,
+  renderNow,
   Gn,
   Me,
   Ms,
   nk,
   Of,
   ok,
-  pr,
-  rf,
+  setFinishSheetOpen,
+  setSaveToProgram,
   settings,
-  sf,
-  sg,
-  tf,
+  setSessionReviewDraft,
+  saveToProgram,
+  keepUnvalidatedSets,
 }) {
   return (
     <div
@@ -30,7 +30,7 @@ export function FinishSessionSheet({
       style={{
         background: 'var(--overlay)',
       }}
-      onClick={() => pr(false)}
+      onClick={() => setFinishSheetOpen(false)}
     >
       <div
         className="w-full max-w-md p-5 pb-8 overflow-y-auto"
@@ -45,7 +45,7 @@ export function FinishSessionSheet({
         <div className="grid grid-cols-3 gap-2 mb-4">
           {[
             {
-              v: formatDuration(Fa - activeSession.startTime),
+              v: formatDuration(renderNow - activeSession.startTime),
               l: 'Durée',
             },
             {
@@ -114,7 +114,7 @@ export function FinishSessionSheet({
                         Tu as saisi ces séries sans les cocher. Les enregistrer comme faites ?
                       </div>
                     </div>
-                    <Toggle value={tf} onChange={af} />
+                    <Toggle value={keepUnvalidatedSets} onChange={setKeepUnvalidatedSets} />
                   </div>
                 )}
                 {c && (
@@ -174,7 +174,7 @@ export function FinishSessionSheet({
                       {' ?'}
                     </div>
                   </div>
-                  <Toggle value={sg} onChange={rf} />
+                  <Toggle value={saveToProgram} onChange={setSaveToProgram} />
                 </div>
                 {o.length > 0 && (
                   <div
@@ -210,8 +210,8 @@ export function FinishSessionSheet({
           <div className="mb-4">
             <div className="lbl mb-1.5">Bilan de séance (optionnel)</div>
             <textarea
-              value={ag}
-              onChange={(o) => sf(o.target.value)}
+              value={sessionReviewDraft}
+              onChange={(o) => setSessionReviewDraft(o.target.value)}
               rows={2}
               className="tinput w-full resize-none"
               placeholder="Ressenti, points à retravailler…"
@@ -220,7 +220,8 @@ export function FinishSessionSheet({
         )}
         {(() => {
           let o =
-            tf && activeSession.exercises.some((c) => c.sets.some((p) => !p.done && Of(p, c.kind)));
+            keepUnvalidatedSets &&
+            activeSession.exercises.some((c) => c.sets.some((p) => !p.done && Of(p, c.kind)));
           let u = Gn.sets === 0 && !o;
           return (
             <>
@@ -240,7 +241,7 @@ export function FinishSessionSheet({
           );
         })()}
         <button
-          onClick={() => pr(false)}
+          onClick={() => setFinishSheetOpen(false)}
           className="w-full py-3 rounded-full text-[14px] font-medium"
           style={{
             background: 'var(--surface2)',

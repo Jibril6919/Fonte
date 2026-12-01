@@ -19,17 +19,17 @@ import { SwipeToDelete } from '../components/SwipeToDelete';
 import { uid, uniqueSessionName } from '../data/catalog';
 
 export function ProgramScreen({
-  al,
+  setNewRoutineDay,
   Ar,
-  at,
-  Cn,
-  Cs,
-  ef,
-  eg,
+  setProgramNav,
+  newRoutineName,
+  setReorderMode,
+  programsView,
+  setProgramsView,
   Hg,
-  In,
+  newRoutineDay,
   Je,
-  mu,
+  setProgramNameDraft,
   Nl,
   Pk,
   Q,
@@ -38,12 +38,12 @@ export function ProgramScreen({
   setSpace,
   setTab,
   settings,
-  Sn,
+  setNewRoutineName,
   sx,
   tx,
   Yg,
   Za,
-  Zc,
+  programNameDraft,
 }) {
   return (
     <div className="px-5 pt-5 pb-32">
@@ -51,7 +51,7 @@ export function ProgramScreen({
         onClick={() => {
           if (Q.forAthlete) {
             let o = Je.find((u) => u.id === Q.forAthlete);
-            at({});
+            setProgramNav({});
             Za('programs');
             setSpace('coaching');
             Hg('athletes');
@@ -61,7 +61,7 @@ export function ProgramScreen({
             }
             return;
           }
-          at({});
+          setProgramNav({});
         }}
         className="flex items-center gap-1 text-[13px] sub mb-4"
       >
@@ -71,27 +71,27 @@ export function ProgramScreen({
           : 'Programmes'}
       </button>
       <div className="flex items-center justify-between mb-5">
-        {Zc !== null ? (
+        {programNameDraft !== null ? (
           <input
             autoFocus
-            value={Zc}
-            onChange={(o) => mu(o.target.value)}
+            value={programNameDraft}
+            onChange={(o) => setProgramNameDraft(o.target.value)}
             onBlur={() => {
-              let o = Zc.trim();
+              let o = programNameDraft.trim();
               if (o && o !== Q.name) {
                 Ar(Q.id, (u) => ({
                   ...u,
                   name: o,
                 }));
               }
-              mu(null);
+              setProgramNameDraft(null);
             }}
             onKeyDown={(o) => {
               if (o.key === 'Enter') {
                 o.currentTarget.blur();
               }
               if (o.key === 'Escape') {
-                mu(null);
+                setProgramNameDraft(null);
               }
             }}
             className="tinput flex-1 mr-2 data font-bold"
@@ -101,7 +101,10 @@ export function ProgramScreen({
             }}
           />
         ) : (
-          <button onClick={() => mu(Q.name)} className="text-left flex-1 min-w-0 active-dim">
+          <button
+            onClick={() => setProgramNameDraft(Q.name)}
+            className="text-left flex-1 min-w-0 active-dim"
+          >
             <h1
               className="data font-bold uppercase tracking-tight leading-[0.9] truncate"
               style={{
@@ -125,7 +128,7 @@ export function ProgramScreen({
         <div className="flex items-center gap-1">
           {Q.routines.length > 1 && !Q.fromCoach && (
             <button
-              onClick={() => Cs('routines')}
+              onClick={() => setReorderMode('routines')}
               className="text-xs sub px-2 py-1.5 active-dim flex items-center gap-1"
               aria-label="Réorganiser les séances"
             >
@@ -142,7 +145,7 @@ export function ProgramScreen({
           <ConfirmButton
             onConfirm={() => {
               setPrograms((o) => o.filter((u) => u.id !== Q.id));
-              at({});
+              setProgramNav({});
             }}
             className="text-xs faint px-2 py-1.5"
             label="Supprimer ?"
@@ -208,14 +211,20 @@ export function ProgramScreen({
         </div>
       )}
       <div className="seg mb-3">
-        <button onClick={() => eg('week')} className={ef === 'week' ? 'on' : ''}>
+        <button
+          onClick={() => setProgramsView('week')}
+          className={programsView === 'week' ? 'on' : ''}
+        >
           Semaine
         </button>
-        <button onClick={() => eg('list')} className={ef === 'list' ? 'on' : ''}>
+        <button
+          onClick={() => setProgramsView('list')}
+          className={programsView === 'list' ? 'on' : ''}
+        >
           Liste
         </button>
       </div>
-      {ef === 'week' ? (
+      {programsView === 'week' ? (
         <div className="card overflow-hidden mb-4">
           {WEEKDAYS.map((o) => {
             let u = Q.routines.filter((p) => (p.days || []).includes(o.i));
@@ -247,7 +256,7 @@ export function ProgramScreen({
                     <button
                       key={p.id}
                       onClick={() =>
-                        at({
+                        setProgramNav({
                           programId: Q.id,
                           routineId: p.id,
                         })
@@ -272,8 +281,8 @@ export function ProgramScreen({
                   ))}
                   <button
                     onClick={() => {
-                      al(o.i);
-                      Sn('');
+                      setNewRoutineDay(o.i);
+                      setNewRoutineName('');
                     }}
                     className="w-full rounded-xl py-2.5 text-[12.5px] font-medium active-dim flex items-center justify-center gap-1.5"
                     style={
@@ -310,7 +319,7 @@ export function ProgramScreen({
                       <button
                         key={u.id}
                         onClick={() =>
-                          at({
+                          setProgramNav({
                             programId: Q.id,
                             routineId: u.id,
                           })
@@ -360,14 +369,14 @@ export function ProgramScreen({
                   {...(Q.routines.length > 1 && !Q.fromCoach
                     ? Yg(() => {
                         globalThis.zzRtLP = Date.now();
-                        Cs('routines');
+                        setReorderMode('routines');
                       })
                     : {})}
                   onClick={() => {
                     if (Date.now() - (globalThis.zzRtLP || 0) < 800) {
                       return;
                     }
-                    at({
+                    setProgramNav({
                       programId: Q.id,
                       routineId: o.id,
                     });
@@ -404,52 +413,52 @@ export function ProgramScreen({
           )}
         </>
       )}
-      {Cn !== null ? (
+      {newRoutineName !== null ? (
         <div className="flex gap-2">
           <input
             autoFocus
-            value={Cn}
-            onChange={(o) => Sn(o.target.value)}
+            value={newRoutineName}
+            onChange={(o) => setNewRoutineName(o.target.value)}
             onKeyDown={(o) => {
-              if (o.key === 'Enter' && Cn.trim()) {
+              if (o.key === 'Enter' && newRoutineName.trim()) {
                 Ar(Q.id, (u) => {
                   u.routines.push({
                     id: uid(),
-                    name: uniqueSessionName(u.routines, Cn),
+                    name: uniqueSessionName(u.routines, newRoutineName),
                     exercises: [],
-                    days: In != null ? [In] : [],
+                    days: newRoutineDay != null ? [newRoutineDay] : [],
                   });
                   return u;
                 });
-                Sn(null);
-                al(null);
+                setNewRoutineName(null);
+                setNewRoutineDay(null);
               }
             }}
             placeholder={
-              In != null
-                ? `S\xE9ance du ${WEEKDAYS[In].l.toLowerCase()}\u2026`
+              newRoutineDay != null
+                ? `S\xE9ance du ${WEEKDAYS[newRoutineDay].l.toLowerCase()}\u2026`
                 : 'Ex. Push, Pull, Legs…'
             }
             className="tinput flex-1"
           />
           <button
             onClick={() => {
-              if (!Cn.trim()) {
-                Sn(null);
-                al(null);
+              if (!newRoutineName.trim()) {
+                setNewRoutineName(null);
+                setNewRoutineDay(null);
                 return;
               }
               Ar(Q.id, (o) => {
                 o.routines.push({
                   id: uid(),
-                  name: uniqueSessionName(o.routines, Cn),
+                  name: uniqueSessionName(o.routines, newRoutineName),
                   exercises: [],
-                  days: In != null ? [In] : [],
+                  days: newRoutineDay != null ? [newRoutineDay] : [],
                 });
                 return o;
               });
-              Sn(null);
-              al(null);
+              setNewRoutineName(null);
+              setNewRoutineDay(null);
             }}
             className="btn-ac px-4"
           >
@@ -459,8 +468,8 @@ export function ProgramScreen({
       ) : Q.fromCoach ? null : (
         <button
           onClick={() => {
-            al(null);
-            Sn('');
+            setNewRoutineDay(null);
+            setNewRoutineName('');
           }}
           className="text-[14px] font-medium acc py-2"
         >

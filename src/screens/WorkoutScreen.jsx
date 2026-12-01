@@ -30,37 +30,37 @@ import { IconFood } from '../components/icons';
 export function WorkoutScreen({
   $n,
   activeSession,
-  af,
-  at,
+  setKeepUnvalidatedSets,
+  setProgramNav,
   Bx,
   cx,
   dk,
   dt,
   exercises,
   Ft,
-  gr,
+  setOpenedHistoryId,
   He,
   history,
   Hn,
-  hr,
+  setSessionMinimized,
   Hw,
   hx,
   ka,
   ku,
-  lw,
+  setExpandedProgramId,
   Me,
   nl,
   nx,
   oa,
-  ow,
+  expandedProgramId,
   ox,
-  pg,
-  pr,
+  setHistoryFilterOpen,
+  setFinishSheetOpen,
   qf,
-  Qh,
+  addExerciseOpen,
   restLeft,
   reviews,
-  rf,
+  setSaveToProgram,
   Rr,
   rs,
   Rs,
@@ -69,11 +69,11 @@ export function WorkoutScreen({
   setSpace,
   setTab,
   settings,
-  sl,
+  sessionMinimized,
   te,
   Un,
   user,
-  va,
+  setAddExerciseOpen,
   vt,
   Wn,
   wu,
@@ -92,7 +92,7 @@ export function WorkoutScreen({
   zzSetAlim,
   zzWk,
 }) {
-  return activeSession && !sl ? (
+  return activeSession && !sessionMinimized ? (
     <div className="pb-32">
       <header
         className="sticky top-0 z-20 px-5 pb-3 hl-b blur-head"
@@ -137,7 +137,7 @@ export function WorkoutScreen({
           <div className="flex items-center gap-1.5 mb-0.5">
             <button
               onClick={() => {
-                hr(true);
+                setSessionMinimized(true);
                 let z = zzRet.current;
                 zzRet.current = null;
                 if (z) {
@@ -153,9 +153,9 @@ export function WorkoutScreen({
             </button>
             <button
               onClick={() => {
-                pr(true);
-                rf(false);
-                af(true);
+                setFinishSheetOpen(true);
+                setSaveToProgram(false);
+                setKeepUnvalidatedSets(true);
               }}
               className="btn-ac px-4 py-2"
             >
@@ -235,7 +235,7 @@ export function WorkoutScreen({
             Bx(o[0])
           ),
         )}
-        {Qh ? (
+        {addExerciseOpen ? (
           <AddExerciseSheet
             exercises={exercises}
             muscles={oa}
@@ -253,13 +253,13 @@ export function WorkoutScreen({
               }
               setExercises((c) => [...c, o]);
               ox(o, 1, false, null);
-              va(false);
+              setAddExerciseOpen(false);
             }}
-            onCancel={() => va(false)}
+            onCancel={() => setAddExerciseOpen(false)}
           />
         ) : (
           <button
-            onClick={() => va(true)}
+            onClick={() => setAddExerciseOpen(true)}
             className="card w-full py-3.5 text-[14px] font-medium acc active-dim"
           >
             + Ajouter un exercice
@@ -337,7 +337,7 @@ export function WorkoutScreen({
             onClick={() => {
               nl(startOfWeek(Date.now()));
               wu(null);
-              pg(false);
+              setHistoryFilterOpen(false);
               setTab('profile');
               He('history');
             }}
@@ -380,7 +380,7 @@ export function WorkoutScreen({
             onClick={() => {
               nl(startOfWeek(Rs.date));
               wu(null);
-              pg(false);
+              setHistoryFilterOpen(false);
               setTab('profile');
               He('history');
             }}
@@ -624,7 +624,7 @@ export function WorkoutScreen({
               <span className="lbl">Programme suivi</span>
               <button
                 onClick={() => {
-                  at({});
+                  setProgramNav({});
                   Za('programs');
                   setTab('programs');
                 }}
@@ -914,7 +914,7 @@ export function WorkoutScreen({
               <span className="lbl">Mes programmes</span>
               <button
                 onClick={() => {
-                  at({});
+                  setProgramNav({});
                   Za('programs');
                   setTab('programs');
                 }}
@@ -943,12 +943,12 @@ export function WorkoutScreen({
               ) : (
                 <div>
                   {Xk.map((o) => {
-                    let u = ow === o.id;
+                    let u = expandedProgramId === o.id;
                     let c = o.routines.reduce((p, m) => p + m.exercises.length, 0);
                     return (
                       <div key={o.id} className="card overflow-hidden">
                         <button
-                          onClick={() => lw(u ? null : o.id)}
+                          onClick={() => setExpandedProgramId(u ? null : o.id)}
                           className="w-full flex items-center gap-3 px-4 py-3.5 text-left active-dim"
                         >
                           <div className="flex-1 min-w-0">
@@ -1083,7 +1083,7 @@ export function WorkoutScreen({
           <div className="lbl mb-2">Dernière séance</div>
           <button
             onClick={() => {
-              gr(Rs.id);
+              setOpenedHistoryId(Rs.id);
               nl(null);
               wu(null);
               setTab('profile');

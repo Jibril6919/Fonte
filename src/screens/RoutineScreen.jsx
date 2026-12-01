@@ -24,21 +24,21 @@ import { AddExerciseSheet } from '../components/AddExerciseSheet';
 
 export function RoutineScreen({
   Ar,
-  at,
-  Cs,
+  setProgramNav,
+  setReorderMode,
   Dt,
   Nl,
   Q,
   qa,
-  Qh,
+  addExerciseOpen,
   setExercises,
   settings,
   sx,
   tx,
-  va,
+  setAddExerciseOpen,
   ve,
   Wn,
-  ya,
+  setExerciseSheet,
   Yg,
   zzAddEqFor,
   zzAddExFor,
@@ -57,14 +57,14 @@ export function RoutineScreen({
     <div className="px-5 pt-5 pb-32">
       <button
         onClick={() => {
-          at(
+          setProgramNav(
             Q.solo
               ? {}
               : {
                   programId: Q.id,
                 },
           );
-          va(false);
+          setAddExerciseOpen(false);
         }}
         className="flex items-center gap-1 text-[13px] sub mb-4"
       >
@@ -138,7 +138,7 @@ export function RoutineScreen({
         <div className="flex items-center">
           {ve.exercises.length > 1 && (
             <button
-              onClick={() => Cs('routine')}
+              onClick={() => setReorderMode('routine')}
               className="sub p-2 active-dim"
               aria-label="Réorganiser"
             >
@@ -169,7 +169,7 @@ export function RoutineScreen({
                 u.routines = u.routines.filter((c) => c.id !== ve.id);
                 return u;
               });
-              at({
+              setProgramNav({
                 programId: o,
               });
             }}
@@ -326,7 +326,7 @@ export function RoutineScreen({
                     className="flex-1 min-w-0 select-none"
                     {...Yg(() => {
                       if (ve.exercises.length > 1) {
-                        Cs('routine');
+                        setReorderMode('routine');
                       }
                     })}
                     style={{
@@ -594,7 +594,7 @@ export function RoutineScreen({
                         })()}
                   <button
                     onClick={() =>
-                      ya({
+                      setExerciseSheet({
                         type: 'routine',
                         index: u,
                       })
@@ -610,7 +610,7 @@ export function RoutineScreen({
           );
         })}
       </div>
-      {Qh ? (
+      {addExerciseOpen ? (
         <AddExerciseSheet
           exercises={zzExFor(Q)}
           multi
@@ -654,7 +654,7 @@ export function RoutineScreen({
                 },
               ],
             }));
-            va(false);
+            setAddExerciseOpen(false);
           }}
           onCreateRotation={(o, u) => {
             if (u === 'lib') {
@@ -681,12 +681,15 @@ export function RoutineScreen({
                 },
               ],
             }));
-            va(false);
+            setAddExerciseOpen(false);
           }}
-          onCancel={() => va(false)}
+          onCancel={() => setAddExerciseOpen(false)}
         />
       ) : (
-        <button onClick={() => va(true)} className="text-[14px] font-medium acc py-2">
+        <button
+          onClick={() => setAddExerciseOpen(true)}
+          className="text-[14px] font-medium acc py-2"
+        >
           + Ajouter un exercice
         </button>
       )}

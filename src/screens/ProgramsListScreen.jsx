@@ -9,7 +9,7 @@ import { CreateExerciseForm } from '../components/CreateExerciseForm';
 import { RotationEditor } from '../components/RotationEditor';
 
 export function ProgramsListScreen({
-  at,
+  setProgramNav,
   ax,
   ba,
   c,
@@ -20,14 +20,14 @@ export function ProgramsListScreen({
   ka,
   kg,
   Kk,
-  Ln,
+  newProgramName,
   Lw,
   mf,
   Nl,
   oa,
   p,
-  pu,
-  Qo,
+  setImportCode,
+  setNewProgramName,
   Rr,
   rs,
   Se,
@@ -39,11 +39,11 @@ export function ProgramsListScreen({
   ul,
   user,
   ww,
-  Xc,
+  newSoloSessionName,
   xg,
-  Yo,
+  setNewSoloSessionName,
   Za,
-  Zo,
+  setImportSheetOpen,
   zzAddEq,
   zzEqAll,
   zzExoMus,
@@ -94,7 +94,7 @@ export function ProgramsListScreen({
                 >
                   <button
                     onClick={() => {
-                      at({
+                      setProgramNav({
                         programId: m.id,
                       });
                       if (m.fromCoach) {
@@ -174,24 +174,24 @@ export function ProgramsListScreen({
                 </SwipeToDelete>
               ))}
             </div>
-            {Ln !== null ? (
+            {newProgramName !== null ? (
               <div className="mb-2">
                 <div className="flex gap-2">
                   <input
                     autoFocus
-                    value={Ln}
-                    onChange={(m) => Qo(m.target.value)}
+                    value={newProgramName}
+                    onChange={(m) => setNewProgramName(m.target.value)}
                     onKeyDown={(m) => {
-                      if (m.key === 'Enter' && Ln.trim()) {
+                      if (m.key === 'Enter' && newProgramName.trim()) {
                         setPrograms((x) => [
                           ...x,
                           {
                             id: uid(),
-                            name: Ln.trim(),
+                            name: newProgramName.trim(),
                             routines: [],
                           },
                         ]);
-                        Qo(null);
+                        setNewProgramName(null);
                       }
                     }}
                     placeholder="Ex. PPL ×2, Full body…"
@@ -199,18 +199,18 @@ export function ProgramsListScreen({
                   />
                   <button
                     onClick={() => {
-                      if (!Ln.trim()) {
-                        return Qo(null);
+                      if (!newProgramName.trim()) {
+                        return setNewProgramName(null);
                       }
                       setPrograms((m) => [
                         ...m,
                         {
                           id: uid(),
-                          name: Ln.trim(),
+                          name: newProgramName.trim(),
                           routines: [],
                         },
                       ]);
-                      Qo(null);
+                      setNewProgramName(null);
                     }}
                     className="btn-ac px-4"
                   >
@@ -220,13 +220,16 @@ export function ProgramsListScreen({
               </div>
             ) : (
               <div className="flex items-center gap-4">
-                <button onClick={() => Qo('')} className="text-[14px] font-medium acc py-2">
+                <button
+                  onClick={() => setNewProgramName('')}
+                  className="text-[14px] font-medium acc py-2"
+                >
                   + Nouveau programme
                 </button>
                 <button
                   onClick={() => {
-                    Zo(true);
-                    pu('');
+                    setImportSheetOpen(true);
+                    setImportCode('');
                     ba(null);
                   }}
                   className="text-[14px] font-medium sub py-2 flex items-center gap-1.5"
@@ -251,7 +254,7 @@ export function ProgramsListScreen({
                   >
                     <button
                       onClick={() =>
-                        at({
+                        setProgramNav({
                           programId: prog.id,
                           routineId: routine.id,
                         })
@@ -273,18 +276,18 @@ export function ProgramsListScreen({
                   </SwipeToDelete>
                 ))}
               </div>
-              {Xc !== null ? (
+              {newSoloSessionName !== null ? (
                 <div className="flex gap-2">
                   <input
                     autoFocus
-                    value={Xc}
-                    onChange={(m) => Yo(m.target.value)}
+                    value={newSoloSessionName}
+                    onChange={(m) => setNewSoloSessionName(m.target.value)}
                     onKeyDown={(m) => {
                       if (m.key === 'Enter') {
                         ax();
                       }
                       if (m.key === 'Escape') {
-                        Yo(null);
+                        setNewSoloSessionName(null);
                       }
                     }}
                     placeholder="Ex. Cardio + abdo, Mobilité…"
@@ -295,7 +298,10 @@ export function ProgramsListScreen({
                   </button>
                 </div>
               ) : (
-                <button onClick={() => Yo('')} className="text-[14px] font-medium acc py-2">
+                <button
+                  onClick={() => setNewSoloSessionName('')}
+                  className="text-[14px] font-medium acc py-2"
+                >
                   + Nouvelle séance seule
                 </button>
               )}

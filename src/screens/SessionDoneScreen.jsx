@@ -4,7 +4,14 @@ import { CheckIcon, FlameIcon, TrophyIcon } from 'lucide-react';
 import { locale } from '../i18n/index';
 import { estimate1RM } from '../lib/stats';
 
-export function SessionDoneScreen({ $n, dt, Gt, settings, Zh, zzPrF }) {
+export function SessionDoneScreen({
+  $n,
+  dt,
+  finishedSession,
+  settings,
+  setFinishedSession,
+  zzPrF,
+}) {
   return (
     <div
       className="fixed inset-0 z-[65] flex flex-col safe-top"
@@ -23,27 +30,27 @@ export function SessionDoneScreen({ $n, dt, Gt, settings, Zh, zzPrF }) {
         </div>
         <h2 className="data text-[30px] leading-none">SÉANCE TERMINÉE</h2>
         <p className="text-[13px] sub mt-1.5">
-          {Gt.name}
+          {finishedSession.name}
           {' · '}
-          {Math.max(1, Math.round(Gt.duration / 60000))}
+          {Math.max(1, Math.round(finishedSession.duration / 60000))}
           {' min'}
         </p>
         <div className="grid grid-cols-2 gap-2.5 mt-6">
           <div className="card py-3.5">
-            <div className="data text-[24px]">{Gt.sets}</div>
-            <div className="text-[11px] sub">série{Gt.sets > 1 ? 's' : ''}</div>
+            <div className="data text-[24px]">{finishedSession.sets}</div>
+            <div className="text-[11px] sub">série{finishedSession.sets > 1 ? 's' : ''}</div>
           </div>
           <div className="card py-3.5">
             <div className="data text-[24px]">
-              {Gt.volume > 0 ? Gt.volume.toLocaleString(locale()) : '—'}
-              {Gt.volume > 0 && (
+              {finishedSession.volume > 0 ? finishedSession.volume.toLocaleString(locale()) : '—'}
+              {finishedSession.volume > 0 && (
                 <span className="text-[12px] sub font-normal"> {settings.unit || 'kg'}</span>
               )}
             </div>
             <div className="text-[11px] sub">volume total</div>
           </div>
         </div>
-        {Gt.prs.length > 0 && (
+        {finishedSession.prs.length > 0 && (
           <div
             className="rounded-xl p-3.5 mt-2.5 text-left"
             style={{
@@ -53,14 +60,14 @@ export function SessionDoneScreen({ $n, dt, Gt, settings, Zh, zzPrF }) {
             <div className="flex items-center gap-2 mb-2.5">
               <TrophyIcon size={20} className="acc shrink-0" />
               <div className="text-[14px] font-semibold acc">
-                {Gt.prs.reduce((a, o) => a + (o.types || [0]).length, 0)}
-                {Gt.prs.reduce((a, o) => a + (o.types || [0]).length, 0) > 1
+                {finishedSession.prs.reduce((a, o) => a + (o.types || [0]).length, 0)}
+                {finishedSession.prs.reduce((a, o) => a + (o.types || [0]).length, 0) > 1
                   ? ' records battus'
                   : ' record battu'}
               </div>
             </div>
             <div className="space-y-2.5">
-              {Gt.prs.map((o, zi) => (
+              {finishedSession.prs.map((o, zi) => (
                 <div key={zi}>
                   <div className="text-[13px] font-semibold truncate">{o.name}</div>
                   <div className="flex flex-wrap gap-1.5 mt-1">
@@ -135,7 +142,7 @@ export function SessionDoneScreen({ $n, dt, Gt, settings, Zh, zzPrF }) {
             )}
           </div>
         )}
-        <button onClick={() => Zh(null)} className="btn-ac w-full py-3.5 mt-7">
+        <button onClick={() => setFinishedSession(null)} className="btn-ac w-full py-3.5 mt-7">
           Continuer
         </button>
       </div>

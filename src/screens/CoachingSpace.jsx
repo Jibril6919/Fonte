@@ -33,7 +33,7 @@ export function CoachingSpace({
   _k,
   $g,
   $k,
-  at,
+  setProgramNav,
   bl,
   Bu,
   Cf,
@@ -52,7 +52,7 @@ export function CoachingSpace({
   Hg,
   Hu,
   If,
-  J,
+  coachReviewView,
   Je,
   Jg,
   ju,
@@ -67,9 +67,9 @@ export function CoachingSpace({
   Ll,
   Mf,
   monthReviews,
-  ne,
+  setCoachReviewView,
   Nf,
-  Nn,
+  newAthleteProgramName,
   os,
   Pk,
   Pr,
@@ -90,7 +90,7 @@ export function CoachingSpace({
   space,
   ss,
   tab,
-  tl,
+  setNewAthleteProgramName,
   toast,
   Tr,
   Ug,
@@ -1993,7 +1993,7 @@ export function CoachingSpace({
                                   onClick={() => {
                                     He(null);
                                     Pr(null);
-                                    at({
+                                    setProgramNav({
                                       programId: v.id,
                                     });
                                     Za('programs');
@@ -2030,25 +2030,25 @@ export function CoachingSpace({
                             ))}
                           </div>
                         )}
-                        {Nn !== null ? (
+                        {newAthleteProgramName !== null ? (
                           <div className="flex gap-2 mb-4">
                             <input
                               autoFocus
-                              value={Nn}
-                              onChange={(v) => tl(v.target.value)}
+                              value={newAthleteProgramName}
+                              onChange={(v) => setNewAthleteProgramName(v.target.value)}
                               onKeyDown={(v) => {
-                                if (v.key === 'Enter' && Nn.trim()) {
+                                if (v.key === 'Enter' && newAthleteProgramName.trim()) {
                                   let k = {
                                     id: uid(),
-                                    name: Nn.trim(),
+                                    name: newAthleteProgramName.trim(),
                                     routines: [],
                                     forAthlete: Le.id,
                                   };
                                   setPrograms((P) => [...P, k]);
-                                  tl(null);
+                                  setNewAthleteProgramName(null);
                                   He(null);
                                   Pr(null);
-                                  at({
+                                  setProgramNav({
                                     programId: k.id,
                                   });
                                   Za('programs');
@@ -2061,20 +2061,20 @@ export function CoachingSpace({
                             />
                             <button
                               onClick={() => {
-                                if (!Nn.trim()) {
-                                  return tl(null);
+                                if (!newAthleteProgramName.trim()) {
+                                  return setNewAthleteProgramName(null);
                                 }
                                 let v = {
                                   id: uid(),
-                                  name: Nn.trim(),
+                                  name: newAthleteProgramName.trim(),
                                   routines: [],
                                   forAthlete: Le.id,
                                 };
                                 setPrograms((k) => [...k, v]);
-                                tl(null);
+                                setNewAthleteProgramName(null);
                                 He(null);
                                 Pr(null);
-                                at({
+                                setProgramNav({
                                   programId: v.id,
                                 });
                                 Za('programs');
@@ -2088,7 +2088,7 @@ export function CoachingSpace({
                           </div>
                         ) : (
                           <button
-                            onClick={() => tl('')}
+                            onClick={() => setNewAthleteProgramName('')}
                             className="text-[13.5px] font-medium acc py-2 mb-4"
                           >
                             + Créer un programme pour lui
@@ -2173,7 +2173,7 @@ export function CoachingSpace({
                           .slice()
                           .sort((F, re) => re.monthStart - F.monthStart);
                         let R = A.length > 0;
-                        let q = R && J === 'month' ? A : P;
+                        let q = R && coachReviewView === 'month' ? A : P;
                         return (
                           <>
                             {k.length > 0 && (
@@ -2204,14 +2204,14 @@ export function CoachingSpace({
                             {R && (
                               <div className="seg mb-3">
                                 <button
-                                  onClick={() => ne('week')}
-                                  className={J !== 'month' ? 'on' : ''}
+                                  onClick={() => setCoachReviewView('week')}
+                                  className={coachReviewView !== 'month' ? 'on' : ''}
                                 >
                                   Hebdo
                                 </button>
                                 <button
-                                  onClick={() => ne('month')}
-                                  className={J === 'month' ? 'on' : ''}
+                                  onClick={() => setCoachReviewView('month')}
+                                  className={coachReviewView === 'month' ? 'on' : ''}
                                 >
                                   Mensuel
                                 </button>

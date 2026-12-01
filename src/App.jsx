@@ -211,59 +211,59 @@ export function App() {
   let [monthReviews, setMonthReviews] = useState([]);
   let [E, z] = useState(null);
   let [V, W] = useState('week');
-  let [J, ne] = useState('week');
-  let [ae, ue] = useState({});
+  let [coachReviewView, setCoachReviewView] = useState('week');
+  let [monthReviewDraft, setMonthReviewDraft] = useState({});
   let [exercises, setExercises] = useState([]);
   let [muscles, setMuscles] = useState([]);
   let [equipments, setEquipments] = useState([]);
   let [coachLibrary, setCoachLibrary] = useState({});
   let [zzEqAdd, zzSetEqAdd] = useState(false);
   let [zzEqTxt, zzSetEqTxt] = useState('');
-  let [it, Y] = useState(false);
-  let [je, tt] = useState('');
-  let [Ls, at] = useState({});
-  let [ow, lw] = useState(null);
+  let [muscleInputOpen, setMuscleInputOpen] = useState(false);
+  let [newMuscleName, setNewMuscleName] = useState('');
+  let [programNav, setProgramNav] = useState({});
+  let [expandedProgramId, setExpandedProgramId] = useState(null);
   // heure au moment du rendu (les chronos qui défilent utilisent <Tick>, voir lib/clock.js)
-  let Fa = Date.now();
-  let [Qh, va] = useState(false);
-  let [cr, fu] = useState(null);
-  let [Ln, Qo] = useState(null);
-  let [Xc, Yo] = useState(null);
-  let [Jc, Qc] = useState(null);
-  let [uw, dw] = useState('');
-  let [Yh, Zo] = useState(false);
-  let [na, fr] = useState(null);
-  let [Gt, Zh] = useState(null);
-  let [Yc, pu] = useState('');
-  let [cw, el] = useState(null);
-  let [Cn, Sn] = useState(null);
-  let [Nn, tl] = useState(null);
-  let [Zc, mu] = useState(null);
+  let renderNow = Date.now();
+  let [addExerciseOpen, setAddExerciseOpen] = useState(false);
+  let [swapTarget, setSwapTarget] = useState(null);
+  let [newProgramName, setNewProgramName] = useState(null);
+  let [newSoloSessionName, setNewSoloSessionName] = useState(null);
+  let [shareCode, setShareCode] = useState(null);
+  let [shareCodeProgramName, setShareCodeProgramName] = useState('');
+  let [importSheetOpen, setImportSheetOpen] = useState(false);
+  let [onboardingStep, setOnboardingStep] = useState(null);
+  let [finishedSession, setFinishedSession] = useState(null);
+  let [importCode, setImportCode] = useState('');
+  let [copyFeedback, setCopyFeedback] = useState(null);
+  let [newRoutineName, setNewRoutineName] = useState(null);
+  let [newAthleteProgramName, setNewAthleteProgramName] = useState(null);
+  let [programNameDraft, setProgramNameDraft] = useState(null);
   let [zzRtEd, zzSetRtEd] = useState(null);
-  let [ef, eg] = useState('week');
-  let [In, al] = useState(null);
-  let [tg, pr] = useState(false);
-  let [mr, hu] = useState(null);
-  let [sl, hr] = useState(false);
-  let [tf, af] = useState(true);
-  let [ag, sf] = useState('');
-  let [sg, rf] = useState(false);
-  let [rg, gu] = useState('1');
-  let [ng, xu] = useState('30');
-  let [og, _n] = useState('');
-  let [lg, Pn] = useState('');
-  let [ig, vu] = useState(null);
-  let [ug, gr] = useState(null);
-  let [fw, rl] = useState(null);
-  let [dg, nf] = useState('');
-  let [ze, ya] = useState(null);
-  let [Tn, Cs] = useState(null);
-  let [pw, cg] = useState(null);
-  let [bI, wI] = useState('sessions');
-  let [of, An] = useState(null);
-  let [fg, yu] = useState({});
-  let [bu, pg] = useState(false);
-  let [mw, hw] = useState(() => {
+  let [programsView, setProgramsView] = useState('week');
+  let [newRoutineDay, setNewRoutineDay] = useState(null);
+  let [finishSheetOpen, setFinishSheetOpen] = useState(false);
+  let [autoClosedSession, setAutoClosedSession] = useState(null);
+  let [sessionMinimized, setSessionMinimized] = useState(false);
+  let [keepUnvalidatedSets, setKeepUnvalidatedSets] = useState(true);
+  let [sessionReviewDraft, setSessionReviewDraft] = useState('');
+  let [saveToProgram, setSaveToProgram] = useState(false);
+  let [restMinutesDraft, setRestMinutesDraft] = useState('1');
+  let [restSecondsDraft, setRestSecondsDraft] = useState('30');
+  let [exRestMinDraft, setExRestMinDraft] = useState('');
+  let [exRestSecDraft, setExRestSecDraft] = useState('');
+  let [sessionConflict, setSessionConflict] = useState(null);
+  let [openedHistoryId, setOpenedHistoryId] = useState(null);
+  let [editingHistoryReviewId, setEditingHistoryReviewId] = useState(null);
+  let [historyReviewDraft, setHistoryReviewDraft] = useState('');
+  let [exerciseSheet, setExerciseSheet] = useState(null);
+  let [reorderMode, setReorderMode] = useState(null);
+  let [openSwipeRow, setOpenSwipeRow] = useState(null);
+  let [unusedSessionsTab, setUnusedSessionsTab] = useState('sessions');
+  let [editingWeekReview, setEditingWeekReview] = useState(null);
+  let [weekReviewDraft, setWeekReviewDraft] = useState({});
+  let [historyFilterOpen, setHistoryFilterOpen] = useState(false);
+  let [calendarMonth, setCalendarMonth] = useState(() => {
     let o = new Date();
     return new Date(o.getFullYear(), o.getMonth(), 1);
   });
@@ -700,14 +700,14 @@ export function App() {
     onContextMenu: (u) => u.preventDefault(),
   });
   let Nl = (o) => ({
-    open: pw === o,
-    onOpenChange: (u) => cg(u ? o : null),
+    open: openSwipeRow === o,
+    onOpenChange: (u) => setOpenSwipeRow(u ? o : null),
   });
   useEffect(() => {
     if (tab === 'workout' && activeSession) {
       return;
     }
-    let zk = `${space}|${tab}|${es?.id || ''}|${Ls?.programId || ''}|${Ls?.routineId || ''}`;
+    let zk = `${space}|${tab}|${es?.id || ''}|${programNav?.programId || ''}|${programNav?.routineId || ''}`;
     let zy = zzPos.current[zk] || 0;
     if (zzNavT.current) {
       clearTimeout(zzNavT.current);
@@ -724,7 +724,7 @@ export function App() {
       }
       zzPos.current[zk] = window.scrollY;
     };
-  }, [space, tab, es?.id, Ls?.programId, Ls?.routineId]);
+  }, [space, tab, es?.id, programNav?.programId, programNav?.routineId]);
   useEffect(() => {
     if (tab === 'workout' && space !== 'carnet') {
       setSpace('carnet');
@@ -972,8 +972,8 @@ export function App() {
       }
       setSettings(p);
       let m = p.restTarget || 90;
-      gu(String(Math.floor(m / 60)));
-      xu(String(m % 60));
+      setRestMinutesDraft(String(Math.floor(m / 60)));
+      setRestSecondsDraft(String(m % 60));
       setBody(
         normalizeBodyData(
           await loadStored('gymlog-body', {
@@ -1056,7 +1056,7 @@ export function App() {
       try {
         if (!(await loadStored('gymlog-onboarded', false))) {
           if ((u || []).length === 0 && (o || []).length === 0) {
-            fr(0);
+            setOnboardingStep(0);
           } else {
             window.storage.set('gymlog-onboarded', JSON.stringify(true)).catch(() => {});
           }
@@ -1079,10 +1079,10 @@ export function App() {
   usePersist('gymlog-equips', equipments, isLoaded);
   usePersist('gymlog-coachlib', coachLibrary, isLoaded);
   useEffect(() => {
-    if (isLoaded && na === 0 && !settings.country) {
+    if (isLoaded && onboardingStep === 0 && !settings.country) {
       zzSetCountry(guessCountry(), true);
     }
-  }, [isLoaded, na, settings.country]);
+  }, [isLoaded, onboardingStep, settings.country]);
   useEffect(() => {
     if (!isLoaded || !settings.tdee) {
       return;
@@ -1431,7 +1431,7 @@ export function App() {
     return () => clearInterval(u);
   }, [activeSession?.id, activeSession?.snoozeUntil]);
   useEffect(() => {
-    if (tab !== 'workout' || !activeSession || !!sl) {
+    if (tab !== 'workout' || !activeSession || !!sessionMinimized) {
       return;
     }
     let u = setTimeout(() => {
@@ -1454,10 +1454,10 @@ export function App() {
         br.current = window.scrollY;
       }
     };
-  }, [tab, sl, activeSession?.id]);
+  }, [tab, sessionMinimized, activeSession?.id]);
   useEffect(() => {
     if (tab === 'workout' && !!activeSession) {
-      if (ze) {
+      if (exerciseSheet) {
         br.current = window.scrollY;
         return;
       }
@@ -1466,28 +1466,29 @@ export function App() {
         return () => clearTimeout(o);
       }
     }
-  }, [ze]);
+  }, [exerciseSheet]);
   useEffect(() => {
-    if (!ze) {
-      _n('');
-      Pn('');
+    if (!exerciseSheet) {
+      setExRestMinDraft('');
+      setExRestSecDraft('');
       return;
     }
     let o = null;
-    if (ze.type === 'workout') {
-      o = activeSession?.exercises[ze.index];
+    if (exerciseSheet.type === 'workout') {
+      o = activeSession?.exercises[exerciseSheet.index];
     } else {
-      o = programs.find((p) => p.id === Ls.programId)?.routines.find((p) => p.id === Ls.routineId)
-        ?.exercises[ze.index];
+      o = programs
+        .find((p) => p.id === programNav.programId)
+        ?.routines.find((p) => p.id === programNav.routineId)?.exercises[exerciseSheet.index];
     }
     if (o && typeof o.rest == 'number' && o.rest > 0) {
-      _n(String(Math.floor(o.rest / 60)));
-      Pn(String(o.rest % 60));
+      setExRestMinDraft(String(Math.floor(o.rest / 60)));
+      setExRestSecDraft(String(o.rest % 60));
     } else {
-      _n('');
-      Pn('');
+      setExRestMinDraft('');
+      setExRestSecDraft('');
     }
-  }, [ze]);
+  }, [exerciseSheet]);
   let Ow = (o, u, c, p) => {
     o.width = u;
     o.height = u;
@@ -4014,20 +4015,20 @@ export function App() {
   let Wn = (o, u) => {
     let c = Vw(o, u);
     if (activeSession) {
-      vu(c);
+      setSessionConflict(c);
     } else {
       pf.current = true;
       br.current = 0;
       setActiveSession(c);
-      hr(false);
+      setSessionMinimized(false);
       setSpace('carnet');
       setTab('workout');
     }
   };
   let ax = () => {
-    let o = (Xc || '').trim();
+    let o = (newSoloSessionName || '').trim();
     if (!o) {
-      Yo(null);
+      setNewSoloSessionName(null);
       return;
     }
     let u = uid();
@@ -4047,9 +4048,9 @@ export function App() {
         ],
       },
     ]);
-    Yo(null);
+    setNewSoloSessionName(null);
     Za('programs');
-    at({
+    setProgramNav({
       programId: u,
       routineId: c,
     });
@@ -4084,12 +4085,12 @@ export function App() {
       muscles: m,
     });
     if (x) {
-      dw(o.name);
-      Qc(x);
+      setShareCodeProgramName(o.name);
+      setShareCode(x);
     }
   };
   let Ww = () => {
-    let o = decodeShareCode(Yc);
+    let o = decodeShareCode(importCode);
     if (!o || o.t !== 'program' || !o.program) {
       ba({
         ok: false,
@@ -4193,8 +4194,8 @@ export function App() {
     setPrograms((P) => [...P, _]);
     let v = _.routines.length;
     let k = m.length;
-    pu('');
-    Zo(false);
+    setImportCode('');
+    setImportSheetOpen(false);
     ba({
       ok: true,
       text: `\xAB ${w} \xBB import\xE9${v > 1 ? ` \xB7 ${v} s\xE9ances` : ''}${k > 0 ? ` \xB7 ${k} nouvel${k > 1 ? 's' : ''} exercice${k > 1 ? 's' : ''}` : ''}.`,
@@ -4203,15 +4204,15 @@ export function App() {
   let Gw = async () => {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(Jc);
-        el('Copié !');
+        await navigator.clipboard.writeText(shareCode);
+        setCopyFeedback('Copié !');
       } else {
         throw new Error();
       }
     } catch {
-      el('Sélectionne le code puis copie-le.');
+      setCopyFeedback('Sélectionne le code puis copie-le.');
     }
-    setTimeout(() => el(null), 2000);
+    setTimeout(() => setCopyFeedback(null), 2000);
   };
   let Kw = () => {
     zzFreeze(exercises.filter(isStarterExercise).map((u) => u.id));
@@ -4409,7 +4410,7 @@ export function App() {
       u.exercises.splice(o, 1);
       return u;
     });
-    ya(null);
+    setExerciseSheet(null);
   };
   let ox = (o, u, c, p) => {
     if (c) {
@@ -4451,7 +4452,7 @@ export function App() {
         });
         return _;
       });
-      va(false);
+      setAddExerciseOpen(false);
       return;
     }
     Mt((x) => {
@@ -4476,7 +4477,7 @@ export function App() {
       });
       return x;
     });
-    va(false);
+    setAddExerciseOpen(false);
   };
   let ak = (o, u, c, p) => {
     if (c) {
@@ -4490,12 +4491,12 @@ export function App() {
             rpe: p.rpe || '',
           }
         : null;
-    if (cr) {
-      if (cr.type === 'workout') {
+    if (swapTarget) {
+      if (swapTarget.type === 'workout') {
         Mt((x) => {
-          let w = x.exercises[cr.index];
+          let w = x.exercises[swapTarget.index];
           if (w) {
-            x.exercises[cr.index] = {
+            x.exercises[swapTarget.index] = {
               id: uid(),
               exId: o.id,
               name: o.name,
@@ -4517,11 +4518,11 @@ export function App() {
           }
           return x;
         });
-      } else if (cr.type === 'routine' && Q && ve) {
+      } else if (swapTarget.type === 'routine' && Q && ve) {
         Dt(Q.id, ve.id, (x) => ({
           ...x,
           exercises: x.exercises.map((w, N) =>
-            N === cr.index
+            N === swapTarget.index
               ? {
                   name: o.name,
                   exId: o.id,
@@ -4542,21 +4543,21 @@ export function App() {
           ),
         }));
       }
-      fu(null);
+      setSwapTarget(null);
     }
   };
   let jf = (o) => {
-    if (Tn === 'workout') {
+    if (reorderMode === 'workout') {
       Mt((u) => {
         u.exercises = o.map((c) => u.exercises[c]);
         return u;
       });
-    } else if (Tn === 'routine' && Q && ve) {
+    } else if (reorderMode === 'routine' && Q && ve) {
       Dt(Q.id, ve.id, (u) => ({
         ...u,
         exercises: o.map((c) => u.exercises[c]),
       }));
-    } else if (Tn === 'routines' && Q) {
+    } else if (reorderMode === 'routines' && Q) {
       Ar(Q.id, (u) => ({
         ...u,
         routines: o.map((c) => u.routines[c]),
@@ -4662,7 +4663,7 @@ export function App() {
       ]),
     );
   let Ms =
-    tg && activeSession
+    finishSheetOpen && activeSession
       ? (() => {
           let o = sk();
           if (!o) {
@@ -4754,7 +4755,7 @@ export function App() {
     return w;
   };
   let ok = () => {
-    if (sg && Ms) {
+    if (saveToProgram && Ms) {
       Dt(Ms.src.program.id, Ms.src.routine.id, (x) => ({
         ...x,
         exercises: Ms.shape,
@@ -4775,7 +4776,7 @@ export function App() {
           equip: (w && w.equip) || x.equip || null,
           sessionNote: x.sessionNote || null,
           sets: x.sets
-            .filter((_) => _.done || (tf && Of(_, N.kind)))
+            .filter((_) => _.done || (keepUnvalidatedSets && Of(_, N.kind)))
             .map((_) =>
               N.kind === 'cardio'
                 ? {
@@ -4868,7 +4869,7 @@ export function App() {
         }
       }
     });
-    Zh({
+    setFinishedSession({
       name: activeSession.name,
       duration: Date.now() - activeSession.startTime,
       sets: u,
@@ -4883,7 +4884,7 @@ export function App() {
         routineId: activeSession.routineId || null,
         date: activeSession.startTime,
         duration: Date.now() - activeSession.startTime,
-        review: ag.trim() || null,
+        review: sessionReviewDraft.trim() || null,
         exercises: o,
       },
       ...x,
@@ -4902,9 +4903,9 @@ export function App() {
       );
     }
     setActiveSession(null);
-    pr(false);
-    sf('');
-    hr(false);
+    setFinishSheetOpen(false);
+    setSessionReviewDraft('');
+    setSessionMinimized(false);
   };
   let lk = 10800000;
   let ik = 1800000;
@@ -4963,12 +4964,12 @@ export function App() {
       })
       .filter((c) => c.sets.length);
     if (!o.length) {
-      hu({
+      setAutoClosedSession({
         name: activeSession.name,
         saved: false,
       });
       setActiveSession(null);
-      hr(false);
+      setSessionMinimized(false);
       return;
     }
     let u = activeSession.lastSetAt ? activeSession.lastSetAt + 300000 : Date.now();
@@ -4986,14 +4987,14 @@ export function App() {
       },
       ...c,
     ]);
-    hu({
+    setAutoClosedSession({
       name: activeSession.name,
       saved: true,
       sets: o.reduce((c, p) => c + p.sets.length, 0),
     });
     setActiveSession(null);
-    hr(false);
-    pr(false);
+    setSessionMinimized(false);
+    setFinishSheetOpen(false);
   };
   let uk = () => {
     Mt((o) => {
@@ -5003,9 +5004,9 @@ export function App() {
   };
   let cx = () => {
     setActiveSession(null);
-    pr(false);
-    sf('');
-    hr(false);
+    setFinishSheetOpen(false);
+    setSessionReviewDraft('');
+    setSessionMinimized(false);
   };
   let zzUnitTo = (o) => {
     let q0 = settings.unit || 'kg';
@@ -5247,31 +5248,31 @@ export function App() {
   }, [reviews]);
   let qf = (o) => {
     let u = reviews.find((c) => c.weekStart === o);
-    yu(
+    setWeekReviewDraft(
       u
         ? {
             ...u.fields,
           }
         : {},
     );
-    An(o);
+    setEditingWeekReview(o);
   };
   let ck = () => {
     let o = {};
     WEEK_REVIEW_FIELDS.forEach((u) => {
-      let c = (fg[u.id] || '').trim();
+      let c = (weekReviewDraft[u.id] || '').trim();
       if (c) {
         o[u.id] = c;
       }
     });
     setReviews((u) => {
-      let c = u.filter((p) => p.weekStart !== of);
+      let c = u.filter((p) => p.weekStart !== editingWeekReview);
       if (Object.keys(o).length) {
         return [
           ...c,
           {
             id: uid(),
-            weekStart: of,
+            weekStart: editingWeekReview,
             fields: o,
           },
         ];
@@ -5279,8 +5280,8 @@ export function App() {
         return c;
       }
     });
-    An(null);
-    yu({});
+    setEditingWeekReview(null);
+    setWeekReviewDraft({});
   };
   useEffect(() => {
     if (tab === 'body' && !!settings.bodyTracking) {
@@ -5305,7 +5306,7 @@ export function App() {
   }, [tab, body.entries, settings.bodyTracking]);
   useEffect(() => {
     ff.current = false;
-  }, [ze?.index, ze?.type, ze == null]);
+  }, [exerciseSheet?.index, exerciseSheet?.type, exerciseSheet == null]);
   let mx = useRef({});
   useEffect(() => {
     if (!user || !Ku.length) {
@@ -5362,16 +5363,20 @@ export function App() {
     }
   }, [tab]);
   let Uu = () => {
-    fr(null);
+    setOnboardingStep(null);
     window.storage.set('gymlog-onboarded', JSON.stringify(true)).catch(() => {});
   };
   useEffect(() => {
-    if (na === 1 && user) {
-      fr(2);
+    if (onboardingStep === 1 && user) {
+      setOnboardingStep(2);
     }
   }, [user]);
   useEffect(() => {
-    if (na != null && na >= 2 && (history.length > 0 || programs.length > 0)) {
+    if (
+      onboardingStep != null &&
+      onboardingStep >= 2 &&
+      (history.length > 0 || programs.length > 0)
+    ) {
       Uu();
     }
   }, [history, programs]);
@@ -6956,7 +6961,7 @@ export function App() {
       let p = u + c;
       let m = p.includes('type=recovery');
       if (m) {
-        fr((v) => (v != null ? 1 : v));
+        setOnboardingStep((v) => (v != null ? 1 : v));
       }
       let x = p.includes('error=') || p.includes('error_code=');
       let w = p.includes('access_token') || p.includes('code=');
@@ -8477,9 +8482,9 @@ export function App() {
     setMuscles([]);
     window.storage.delete('gymlog-seeded').catch(() => {});
     dl({});
-    at({});
-    gr(null);
-    An(null);
+    setProgramNav({});
+    setOpenedHistoryId(null);
+    setEditingWeekReview(null);
     vr(null);
   };
   if (!isLoaded) {
@@ -8503,8 +8508,8 @@ export function App() {
       </div>
     );
   }
-  let Q = programs.find((o) => o.id === Ls.programId);
-  let ve = Q?.routines.find((o) => o.id === Ls.routineId);
+  let Q = programs.find((o) => o.id === programNav.programId);
+  let ve = Q?.routines.find((o) => o.id === programNav.routineId);
   let Vk = space === 'coaching' ? (tab === 'mycoach' ? 'coach' : 'athletes') : If;
   let os = xe?.manages || {};
   let Wk = programs.filter(
@@ -8603,15 +8608,15 @@ export function App() {
         lastNote={Zg(o)}
         prBest={p.kind === 'strength' ? xx(o) : 0}
         prInfo={p.kind === 'strength' ? vk(o) : null}
-        lpProps={activeSession.exercises.length > 1 ? Yg(() => Cs('workout')) : {}}
+        lpProps={activeSession.exercises.length > 1 ? Yg(() => setReorderMode('workout')) : {}}
         onOpenMenu={() =>
-          ya({
+          setExerciseSheet({
             type: 'workout',
             index: u,
           })
         }
         onOpenNote={() =>
-          ya({
+          setExerciseSheet({
             type: 'workout',
             index: u,
             focus: 'note',
@@ -8736,21 +8741,21 @@ export function App() {
     Pl = (
       <RoutineScreen
         Ar={Ar}
-        at={at}
-        Cs={Cs}
+        setProgramNav={setProgramNav}
+        setReorderMode={setReorderMode}
         Dt={Dt}
         Nl={Nl}
         Q={Q}
         qa={qa}
-        Qh={Qh}
+        addExerciseOpen={addExerciseOpen}
         setExercises={setExercises}
         settings={settings}
         sx={sx}
         tx={tx}
-        va={va}
+        setAddExerciseOpen={setAddExerciseOpen}
         ve={ve}
         Wn={Wn}
-        ya={ya}
+        setExerciseSheet={setExerciseSheet}
         Yg={Yg}
         zzAddEqFor={zzAddEqFor}
         zzAddExFor={zzAddExFor}
@@ -8769,17 +8774,17 @@ export function App() {
   } else if (Q) {
     Pl = (
       <ProgramScreen
-        al={al}
+        setNewRoutineDay={setNewRoutineDay}
         Ar={Ar}
-        at={at}
-        Cn={Cn}
-        Cs={Cs}
-        ef={ef}
-        eg={eg}
+        setProgramNav={setProgramNav}
+        newRoutineName={newRoutineName}
+        setReorderMode={setReorderMode}
+        programsView={programsView}
+        setProgramsView={setProgramsView}
         Hg={Hg}
-        In={In}
+        newRoutineDay={newRoutineDay}
         Je={Je}
-        mu={mu}
+        setProgramNameDraft={setProgramNameDraft}
         Nl={Nl}
         Pk={Pk}
         Q={Q}
@@ -8788,12 +8793,12 @@ export function App() {
         setSpace={setSpace}
         setTab={setTab}
         settings={settings}
-        Sn={Sn}
+        setNewRoutineName={setNewRoutineName}
         sx={sx}
         tx={tx}
         Yg={Yg}
         Za={Za}
-        Zc={Zc}
+        programNameDraft={programNameDraft}
       />
     );
   } else {
@@ -8877,7 +8882,7 @@ export function App() {
     };
     Pl = (
       <ProgramsListScreen
-        at={at}
+        setProgramNav={setProgramNav}
         ax={ax}
         ba={ba}
         c={c}
@@ -8888,14 +8893,14 @@ export function App() {
         ka={ka}
         kg={kg}
         Kk={Kk}
-        Ln={Ln}
+        newProgramName={newProgramName}
         Lw={Lw}
         mf={mf}
         Nl={Nl}
         oa={oa}
         p={p}
-        pu={pu}
-        Qo={Qo}
+        setImportCode={setImportCode}
+        setNewProgramName={setNewProgramName}
         Rr={Rr}
         rs={rs}
         Se={Se}
@@ -8907,11 +8912,11 @@ export function App() {
         ul={ul}
         user={user}
         ww={ww}
-        Xc={Xc}
+        newSoloSessionName={newSoloSessionName}
         xg={xg}
-        Yo={Yo}
+        setNewSoloSessionName={setNewSoloSessionName}
         Za={Za}
-        Zo={Zo}
+        setImportSheetOpen={setImportSheetOpen}
         zzAddEq={zzAddEq}
         zzEqAll={zzEqAll}
         zzExoMus={zzExoMus}
@@ -9474,7 +9479,7 @@ export function App() {
         return (
           <div key={o.id} className="hl-b">
             <button
-              onClick={() => gr(o.id)}
+              onClick={() => setOpenedHistoryId(o.id)}
               className="w-full flex items-center gap-2 py-3.5 text-left active-dim"
             >
               <div className="flex-1 min-w-0">
@@ -9513,20 +9518,20 @@ export function App() {
       })}
     </div>
   );
-  let Vx = ug ? history.find((o) => o.id === ug) : null;
+  let Vx = openedHistoryId ? history.find((o) => o.id === openedHistoryId) : null;
   let Wx =
     Vx &&
     (() => {
       let o = Vx;
       let u = o.exercises.reduce((m, x) => m + x.sets.length, 0);
       let c = sessionVolume(o);
-      let p = fw === o.id;
+      let p = editingHistoryReviewId === o.id;
       return (
         <div className="px-5 pt-5 pb-32">
           <button
             onClick={() => {
-              gr(null);
-              rl(null);
+              setOpenedHistoryId(null);
+              setEditingHistoryReviewId(null);
             }}
             className="flex items-center gap-1 text-[13px] sub mb-4"
           >
@@ -9590,14 +9595,17 @@ export function App() {
                 <div className="card p-4">
                   <div className="lbl mb-1.5">Bilan de séance</div>
                   <textarea
-                    value={dg}
-                    onChange={(m) => nf(m.target.value)}
+                    value={historyReviewDraft}
+                    onChange={(m) => setHistoryReviewDraft(m.target.value)}
                     rows={4}
                     className="tinput w-full resize-none"
                     placeholder="Ressenti, points à retravailler…"
                   />
                   <div className="flex justify-end gap-2 mt-2">
-                    <button onClick={() => rl(null)} className="text-[13px] sub px-3 py-2">
+                    <button
+                      onClick={() => setEditingHistoryReviewId(null)}
+                      className="text-[13px] sub px-3 py-2"
+                    >
                       Annuler
                     </button>
                     <button
@@ -9607,12 +9615,12 @@ export function App() {
                             x.id === o.id
                               ? {
                                   ...x,
-                                  review: dg.trim() || null,
+                                  review: historyReviewDraft.trim() || null,
                                 }
                               : x,
                           ),
                         );
-                        rl(null);
+                        setEditingHistoryReviewId(null);
                       }}
                       className="btn-ac px-4 py-2"
                     >
@@ -9626,8 +9634,8 @@ export function App() {
                     <div className="lbl">Bilan de séance</div>
                     <button
                       onClick={() => {
-                        rl(o.id);
-                        nf(o.review);
+                        setEditingHistoryReviewId(o.id);
+                        setHistoryReviewDraft(o.review);
                       }}
                       className="text-[12px] acc font-medium"
                     >
@@ -9641,8 +9649,8 @@ export function App() {
               ) : (
                 <button
                   onClick={() => {
-                    rl(o.id);
-                    nf('');
+                    setEditingHistoryReviewId(o.id);
+                    setHistoryReviewDraft('');
                   }}
                   className="card w-full py-3.5 text-[14px] font-medium acc active-dim"
                 >
@@ -9655,7 +9663,7 @@ export function App() {
             <ConfirmButton
               onConfirm={() => {
                 setHistory((m) => m.filter((x) => x.id !== o.id));
-                gr(null);
+                setOpenedHistoryId(null);
               }}
               className="text-[13px] py-2 px-4"
               label="Supprimer cette séance ?"
@@ -9675,7 +9683,7 @@ export function App() {
   let sL = () => {
     let o = {};
     MONTH_REVIEW_FIELDS.forEach((u) => {
-      let c = (ae[u.id] || '').trim();
+      let c = (monthReviewDraft[u.id] || '').trim();
       if (c) {
         o[u.id] = c;
       }
@@ -9696,11 +9704,11 @@ export function App() {
       }
     });
     z(null);
-    ue({});
+    setMonthReviewDraft({});
   };
   let rL = (o) => {
     let u = monthReviews.find((c) => c.monthStart === o);
-    ue(
+    setMonthReviewDraft(
       u
         ? {
             ...u.fields,
@@ -9749,9 +9757,9 @@ export function App() {
                   <div key={v.id}>
                     <div className="lbl mb-1">{v.l}</div>
                     <textarea
-                      value={ae[v.id] || ''}
+                      value={monthReviewDraft[v.id] || ''}
                       onChange={(k) =>
-                        ue((P) => ({
+                        setMonthReviewDraft((P) => ({
                           ...P,
                           [v.id]: k.target.value,
                         }))
@@ -9769,7 +9777,7 @@ export function App() {
                   <button
                     onClick={() => {
                       z(null);
-                      ue({});
+                      setMonthReviewDraft({});
                     }}
                     className="flex-1 py-2.5 rounded-xl text-[14px] font-medium"
                     style={{
@@ -9807,7 +9815,7 @@ export function App() {
       {Hx.map((o) => {
         let u = reviews.find((x) => x.weekStart === o);
         let c = Hw(o);
-        let p = of === o;
+        let p = editingWeekReview === o;
         let m = o === startOfWeek(Date.now());
         return (
           <div key={o} className="card p-4">
@@ -9847,9 +9855,9 @@ export function App() {
                   <div key={x.id}>
                     <div className="lbl mb-1.5">{x.l}</div>
                     <textarea
-                      value={fg[x.id] || ''}
+                      value={weekReviewDraft[x.id] || ''}
                       onChange={(w) =>
-                        yu((N) => ({
+                        setWeekReviewDraft((N) => ({
                           ...N,
                           [x.id]: w.target.value,
                         }))
@@ -9865,7 +9873,7 @@ export function App() {
                     <ConfirmButton
                       onConfirm={() => {
                         setReviews((x) => x.filter((w) => w.weekStart !== o));
-                        An(null);
+                        setEditingWeekReview(null);
                       }}
                       className="text-[12px] faint px-2 py-2 mr-auto"
                       label="Supprimer ce bilan ?"
@@ -9875,8 +9883,8 @@ export function App() {
                   )}
                   <button
                     onClick={() => {
-                      An(null);
-                      yu({});
+                      setEditingWeekReview(null);
+                      setWeekReviewDraft({});
                     }}
                     className="text-[13px] sub px-3 py-2"
                   >
@@ -9914,12 +9922,12 @@ export function App() {
           <>
             <button
               onClick={() => {
-                if (!bu) {
+                if (!historyFilterOpen) {
                   nl(null);
                 }
-                pg(!bu);
+                setHistoryFilterOpen(!historyFilterOpen);
               }}
-              className={`p-2 active-dim ${bu || Oa || En != null ? 'acc' : 'sub'}`}
+              className={`p-2 active-dim ${historyFilterOpen || Oa || En != null ? 'acc' : 'sub'}`}
               aria-label="Calendrier"
             >
               <CalendarDaysIcon size={19} />
@@ -9928,10 +9936,10 @@ export function App() {
         }
       />
       <div className="px-5">
-        {bu && (
+        {historyFilterOpen && (
           <MonthCalendar
-            month={mw}
-            onMonth={hw}
+            month={calendarMonth}
+            onMonth={setCalendarMonth}
             selected={Oa}
             onSelect={(o) => {
               wu(o);
@@ -10230,20 +10238,20 @@ export function App() {
   let Qu = history[0];
 
   let Xx = null;
-  if (ze) {
-    let o = ze.type === 'workout';
-    let u = o ? activeSession?.exercises[ze.index] : ve?.exercises[ze.index];
+  if (exerciseSheet) {
+    let o = exerciseSheet.type === 'workout';
+    let u = o ? activeSession?.exercises[exerciseSheet.index] : ve?.exercises[exerciseSheet.index];
     if (u) {
       let c = qa(u.name).kind === 'cardio';
       let p = qa(u.name).kind === 'timed';
       let m = (N) => {
         if (o) {
-          Jw(ze.index, N);
+          Jw(exerciseSheet.index, N);
         } else {
           Dt(Q.id, ve.id, (_) => ({
             ..._,
             exercises: _.exercises.map((v, k) =>
-              k === ze.index
+              k === exerciseSheet.index
                 ? {
                     ...v,
                     ...N,
@@ -10255,13 +10263,13 @@ export function App() {
       };
       let x = () => {
         if (o) {
-          tk(ze.index);
+          tk(exerciseSheet.index);
         } else {
           Dt(Q.id, ve.id, (N) => ({
             ...N,
-            exercises: N.exercises.filter((_, v) => v !== ze.index),
+            exercises: N.exercises.filter((_, v) => v !== exerciseSheet.index),
           }));
-          ya(null);
+          setExerciseSheet(null);
         }
       };
       let w = o ? activeSession.exercises.length : ve.exercises.length;
@@ -10271,7 +10279,7 @@ export function App() {
           style={{
             background: 'var(--overlay)',
           }}
-          onClick={() => ya(null)}
+          onClick={() => setExerciseSheet(null)}
         >
           <div
             className="w-full max-w-md p-5 pb-8 overflow-y-auto"
@@ -10290,7 +10298,7 @@ export function App() {
             >
               <h2 className="text-lg font-semibold tracking-tight truncate pr-3">{u.name}</h2>
               <button
-                onClick={() => ya(null)}
+                onClick={() => setExerciseSheet(null)}
                 className="sub p-2 shrink-0 active-dim"
                 aria-label="Fermer"
               >
@@ -10464,8 +10472,8 @@ export function App() {
             {w > 1 && (
               <button
                 onClick={() => {
-                  ya(null);
-                  Cs(o ? 'workout' : 'routine');
+                  setExerciseSheet(null);
+                  setReorderMode(o ? 'workout' : 'routine');
                 }}
                 className="w-full flex items-center gap-2 py-3 hl-b text-[14px] text-left active-dim"
               >
@@ -10473,7 +10481,7 @@ export function App() {
                 {' Réorganiser les exercices'}
               </button>
             )}
-            {ze.index > 0 && (
+            {exerciseSheet.index > 0 && (
               <div className="flex items-center justify-between py-3 hl-b">
                 <div className="flex items-center gap-2 text-[14px]">
                   <Link2Icon size={15} className={u.linked ? 'acc' : 'faint'} />
@@ -10512,8 +10520,8 @@ export function App() {
                           m({
                             rest: undefined,
                           });
-                          _n('');
-                          Pn('');
+                          setExRestMinDraft('');
+                          setExRestSecDraft('');
                         }}
                         className="pill"
                         style={
@@ -10532,8 +10540,8 @@ export function App() {
                           m({
                             rest: 0,
                           });
-                          _n('');
-                          Pn('');
+                          setExRestMinDraft('');
+                          setExRestSecDraft('');
                         }}
                         className="pill"
                         style={
@@ -10550,11 +10558,11 @@ export function App() {
                       <input
                         type="number"
                         inputMode="numeric"
-                        value={og}
+                        value={exRestMinDraft}
                         placeholder="0"
                         onChange={(v) => {
-                          _n(v.target.value);
-                          N(v.target.value, lg);
+                          setExRestMinDraft(v.target.value);
+                          N(v.target.value, exRestSecDraft);
                         }}
                         className="ninput data w-12"
                         style={{
@@ -10567,11 +10575,11 @@ export function App() {
                       <input
                         type="number"
                         inputMode="numeric"
-                        value={lg}
+                        value={exRestSecDraft}
                         placeholder="0"
                         onChange={(v) => {
-                          Pn(v.target.value);
-                          N(og, v.target.value);
+                          setExRestSecDraft(v.target.value);
+                          N(exRestMinDraft, v.target.value);
                         }}
                         className="ninput data w-12"
                         style={{
@@ -10708,7 +10716,7 @@ export function App() {
               <div className="py-3 hl-b">
                 <div
                   ref={(N) => {
-                    if (!!N && ze?.focus === 'note' && !ff.current) {
+                    if (!!N && exerciseSheet?.focus === 'note' && !ff.current) {
                       ff.current = true;
                       setTimeout(
                         () =>
@@ -10780,7 +10788,7 @@ export function App() {
                 />
               </div>
             )}
-            <button onClick={() => ya(null)} className="btn-ac w-full py-3.5 mt-5">
+            <button onClick={() => setExerciseSheet(null)} className="btn-ac w-full py-3.5 mt-5">
               Confirmer
             </button>
             <div className="pt-3 flex items-center justify-center gap-2">
@@ -10788,10 +10796,10 @@ export function App() {
                 onClick={() => {
                   let N = {
                     type: o ? 'workout' : 'routine',
-                    index: ze.index,
+                    index: exerciseSheet.index,
                   };
-                  ya(null);
-                  fu(N);
+                  setExerciseSheet(null);
+                  setSwapTarget(N);
                 }}
                 className="text-[13px] py-2 px-4 font-medium acc active-dim flex items-center gap-1.5"
               >
@@ -10883,16 +10891,16 @@ export function App() {
       Bf={Bf}
       equipments={equipments}
       Ft={Ft}
-      gu={gu}
-      it={it}
-      je={je}
+      setRestMinutesDraft={setRestMinutesDraft}
+      muscleInputOpen={muscleInputOpen}
+      newMuscleName={newMuscleName}
       ka={ka}
       Kw={Kw}
       muscles={muscles}
-      ng={ng}
+      restSecondsDraft={restSecondsDraft}
       oe={oe}
       os={os}
-      rg={rg}
+      restMinutesDraft={restMinutesDraft}
       rs={rs}
       rx={rx}
       Se={Se}
@@ -10901,12 +10909,12 @@ export function App() {
       setMuscles={setMuscles}
       setSettings={setSettings}
       settings={settings}
-      tt={tt}
+      setNewMuscleName={setNewMuscleName}
       user={user}
       vt={vt}
       xe={xe}
-      xu={xu}
-      Y={Y}
+      setRestSecondsDraft={setRestSecondsDraft}
+      setMuscleInputOpen={setMuscleInputOpen}
       yt={yt}
       zzAddEq={zzAddEq}
       zzAlimOn={zzAlimOn}
@@ -10998,37 +11006,37 @@ export function App() {
     <WorkoutScreen
       $n={$n}
       activeSession={activeSession}
-      af={af}
-      at={at}
+      setKeepUnvalidatedSets={setKeepUnvalidatedSets}
+      setProgramNav={setProgramNav}
       Bx={Bx}
       cx={cx}
       dk={dk}
       dt={dt}
       exercises={exercises}
       Ft={Ft}
-      gr={gr}
+      setOpenedHistoryId={setOpenedHistoryId}
       He={He}
       history={history}
       Hn={Hn}
-      hr={hr}
+      setSessionMinimized={setSessionMinimized}
       Hw={Hw}
       hx={hx}
       ka={ka}
       ku={ku}
-      lw={lw}
+      setExpandedProgramId={setExpandedProgramId}
       Me={Me}
       nl={nl}
       nx={nx}
       oa={oa}
-      ow={ow}
+      expandedProgramId={expandedProgramId}
       ox={ox}
-      pg={pg}
-      pr={pr}
+      setHistoryFilterOpen={setHistoryFilterOpen}
+      setFinishSheetOpen={setFinishSheetOpen}
       qf={qf}
-      Qh={Qh}
+      addExerciseOpen={addExerciseOpen}
       restLeft={restLeft}
       reviews={reviews}
-      rf={rf}
+      setSaveToProgram={setSaveToProgram}
       Rr={Rr}
       rs={rs}
       Rs={Rs}
@@ -11037,11 +11045,11 @@ export function App() {
       setSpace={setSpace}
       setTab={setTab}
       settings={settings}
-      sl={sl}
+      sessionMinimized={sessionMinimized}
       te={te}
       Un={Un}
       user={user}
-      va={va}
+      setAddExerciseOpen={setAddExerciseOpen}
       vt={vt}
       Wn={Wn}
       wu={wu}
@@ -11181,7 +11189,7 @@ export function App() {
       <div
         className="max-w-md mx-auto app-scroll main-col"
         style={
-          activeSession && (sl || tab !== 'workout')
+          activeSession && (sessionMinimized || tab !== 'workout')
             ? {
                 paddingBottom: 56,
               }
@@ -11213,7 +11221,7 @@ export function App() {
             _k={_k}
             $g={$g}
             $k={$k}
-            at={at}
+            setProgramNav={setProgramNav}
             bl={bl}
             Bu={Bu}
             Cf={Cf}
@@ -11232,7 +11240,7 @@ export function App() {
             Hg={Hg}
             Hu={Hu}
             If={If}
-            J={J}
+            coachReviewView={coachReviewView}
             Je={Je}
             Jg={Jg}
             ju={ju}
@@ -11247,9 +11255,9 @@ export function App() {
             Ll={Ll}
             Mf={Mf}
             monthReviews={monthReviews}
-            ne={ne}
+            setCoachReviewView={setCoachReviewView}
             Nf={Nf}
-            Nn={Nn}
+            newAthleteProgramName={newAthleteProgramName}
             os={os}
             Pk={Pk}
             Pr={Pr}
@@ -11270,7 +11278,7 @@ export function App() {
             space={space}
             ss={ss}
             tab={tab}
-            tl={tl}
+            setNewAthleteProgramName={setNewAthleteProgramName}
             toast={toast}
             Tr={Tr}
             Ug={Ug}
@@ -11323,7 +11331,7 @@ export function App() {
               <button
                 onClick={() => {
                   He(null);
-                  gr(null);
+                  setOpenedHistoryId(null);
                 }}
                 className="flex items-center gap-1 text-[13px] sub"
               >
@@ -11381,7 +11389,7 @@ export function App() {
               <button
                 onClick={() => {
                   He(null);
-                  An(null);
+                  setEditingWeekReview(null);
                 }}
                 className="flex items-center gap-1 text-[13px] sub"
               >
@@ -11413,13 +11421,13 @@ export function App() {
           </div>
         </div>
       )}
-      {mr && (
+      {autoClosedSession && (
         <div
           className="fixed inset-0 z-[64] flex items-end justify-center"
           style={{
             background: 'var(--overlay)',
           }}
-          onClick={() => hu(null)}
+          onClick={() => setAutoClosedSession(null)}
         >
           <div
             className="w-full max-w-md rounded-t-3xl p-5 pb-8"
@@ -11430,11 +11438,11 @@ export function App() {
           >
             <div className="text-[17px] font-semibold tracking-tight mb-1">Séance clôturée</div>
             <p className="text-[12.5px] sub mb-4 leading-relaxed">
-              {mr.saved
-                ? `\xAB ${mr.name} \xBB \xE9tait rest\xE9e ouverte trop longtemps. Elle a \xE9t\xE9 enregistr\xE9e avec ses ${mr.sets} s\xE9rie${mr.sets > 1 ? 's' : ''} valid\xE9e${mr.sets > 1 ? 's' : ''}, sans modifier ton programme.`
-                : `\xAB ${mr.name} \xBB \xE9tait rest\xE9e ouverte trop longtemps sans aucune s\xE9rie valid\xE9e. Elle a \xE9t\xE9 abandonn\xE9e.`}
+              {autoClosedSession.saved
+                ? `\xAB ${autoClosedSession.name} \xBB \xE9tait rest\xE9e ouverte trop longtemps. Elle a \xE9t\xE9 enregistr\xE9e avec ses ${autoClosedSession.sets} s\xE9rie${autoClosedSession.sets > 1 ? 's' : ''} valid\xE9e${autoClosedSession.sets > 1 ? 's' : ''}, sans modifier ton programme.`
+                : `\xAB ${autoClosedSession.name} \xBB \xE9tait rest\xE9e ouverte trop longtemps sans aucune s\xE9rie valid\xE9e. Elle a \xE9t\xE9 abandonn\xE9e.`}
             </p>
-            <button onClick={() => hu(null)} className="btn-ac w-full py-3.5">
+            <button onClick={() => setAutoClosedSession(null)} className="btn-ac w-full py-3.5">
               Compris
             </button>
           </div>
@@ -11487,12 +11495,12 @@ export function App() {
                         o.snoozeUntil = Date.now() + ix;
                         return o;
                       });
-                      hr(false);
+                      setSessionMinimized(false);
                       setSpace('carnet');
                       setTab('workout');
-                      pr(true);
-                      rf(false);
-                      af(true);
+                      setFinishSheetOpen(true);
+                      setSaveToProgram(false);
+                      setKeepUnvalidatedSets(true);
                     }}
                     className="w-full py-3 rounded-xl text-[14px] font-medium mb-2"
                     style={{
@@ -11807,8 +11815,15 @@ export function App() {
           uf={uf}
         />
       )}
-      {Gt && (
-        <SessionDoneScreen $n={$n} dt={dt} Gt={Gt} settings={settings} Zh={Zh} zzPrF={zzPrF} />
+      {finishedSession && (
+        <SessionDoneScreen
+          $n={$n}
+          dt={dt}
+          finishedSession={finishedSession}
+          settings={settings}
+          setFinishedSession={setFinishedSession}
+          zzPrF={zzPrF}
+        />
       )}
       {zzCopy &&
         (() => {
@@ -11890,23 +11905,23 @@ export function App() {
             </div>
           );
         })()}
-      {na != null && (
+      {onboardingStep != null && (
         <OnboardingFlow
           _u={_u}
           _x={_x}
-          at={at}
+          setProgramNav={setProgramNav}
           Ax={Ax}
           ba={ba}
           bf={bf}
           de={de}
-          fr={fr}
+          setOnboardingStep={setOnboardingStep}
           gl={gl}
           hl={hl}
           kr={kr}
           ml={ml}
-          na={na}
+          onboardingStep={onboardingStep}
           Ns={Ns}
-          pu={pu}
+          setImportCode={setImportCode}
           Pu={Pu}
           Px={Px}
           Rt={Rt}
@@ -11919,7 +11934,7 @@ export function App() {
           vf={vf}
           yf={yf}
           Za={Za}
-          Zo={Zo}
+          setImportSheetOpen={setImportSheetOpen}
           zzCtySelect={zzCtySelect}
           zzSetCountry={zzSetCountry}
         />
@@ -11937,15 +11952,15 @@ export function App() {
           zzSetRep={zzSetRep}
         />
       )}
-      {Jc && (
+      {shareCode && (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center"
           style={{
             background: 'var(--overlay)',
           }}
           onClick={() => {
-            Qc(null);
-            el(null);
+            setShareCode(null);
+            setCopyFeedback(null);
           }}
         >
           <div
@@ -11964,8 +11979,8 @@ export function App() {
               </h2>
               <button
                 onClick={() => {
-                  Qc(null);
-                  el(null);
+                  setShareCode(null);
+                  setCopyFeedback(null);
                 }}
                 className="sub p-1.5"
               >
@@ -11974,14 +11989,14 @@ export function App() {
             </div>
             <p className="text-[12.5px] sub mb-3 leading-relaxed">
               {'Voici le code de « '}
-              <span className="text-[var(--text)] font-medium">{uw}</span>
+              <span className="text-[var(--text)] font-medium">{shareCodeProgramName}</span>
               {
                 ' ». Envoie-le à ton pote (SMS, WhatsApp…). Il le colle dans son app via Programmes → Importer, et il récupère le programme avec tous les exercices.'
               }
             </p>
             <textarea
               readOnly
-              value={Jc}
+              value={shareCode}
               onClick={(o) => o.target.select()}
               rows={5}
               className="tinput w-full resize-none text-[11px] leading-snug"
@@ -11994,18 +12009,18 @@ export function App() {
               onClick={Gw}
               className="btn-ac w-full py-3 mt-3 flex items-center justify-center gap-2"
             >
-              <ClipboardListIcon size={15} /> {cw || 'Copier le code'}
+              <ClipboardListIcon size={15} /> {copyFeedback || 'Copier le code'}
             </button>
           </div>
         </div>
       )}
-      {Yh && (
+      {importSheetOpen && (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center"
           style={{
             background: 'var(--overlay)',
           }}
-          onClick={() => Zo(false)}
+          onClick={() => setImportSheetOpen(false)}
         >
           <div
             className="w-full max-w-md rounded-t-3xl p-5 pb-8"
@@ -12021,7 +12036,7 @@ export function App() {
                 <DownloadIcon size={17} className="acc" />
                 {' Importer un programme'}
               </h2>
-              <button onClick={() => Zo(false)} className="sub p-1.5">
+              <button onClick={() => setImportSheetOpen(false)} className="sub p-1.5">
                 <XIcon size={18} />
               </button>
             </div>
@@ -12031,9 +12046,9 @@ export function App() {
             </p>
             <textarea
               autoFocus
-              value={Yc}
+              value={importCode}
               onChange={(o) => {
-                pu(o.target.value);
+                setImportCode(o.target.value);
                 ba(null);
               }}
               rows={5}
@@ -12056,7 +12071,7 @@ export function App() {
             )}
             <button
               onClick={Ww}
-              disabled={!Yc.trim()}
+              disabled={!importCode.trim()}
               className="btn-ac w-full py-3 mt-3 disabled:opacity-40"
             >
               Importer
@@ -12064,7 +12079,7 @@ export function App() {
           </div>
         </div>
       )}
-      {!Yh && On && (On.ok || On.warn) && (
+      {!importSheetOpen && On && (On.ok || On.warn) && (
         <div
           className="fixed left-0 right-0 z-[70] flex justify-center px-5"
           style={{
@@ -12090,7 +12105,7 @@ export function App() {
           </div>
         </div>
       )}
-      {cr && (
+      {swapTarget && (
         <div
           className="fixed inset-0 z-40 flex flex-col"
           style={{
@@ -12100,7 +12115,7 @@ export function App() {
           <div className="app-scroll flex-1 overflow-y-auto">
             <div className="max-w-md mx-auto px-5 pt-5 pb-32">
               <button
-                onClick={() => fu(null)}
+                onClick={() => setSwapTarget(null)}
                 className="flex items-center gap-1 text-[13px] sub mb-4"
               >
                 <ChevronLeftIcon size={15} />
@@ -12124,13 +12139,13 @@ export function App() {
                 showRpe={settings.showRpe}
                 recent={zzRecOf(exercises)}
                 onPick={(o, u, c, p) => ak(o, u, c, p)}
-                onCancel={() => fu(null)}
+                onCancel={() => setSwapTarget(null)}
               />
             </div>
           </div>
         </div>
       )}
-      {Tn === 'workout' && activeSession && (
+      {reorderMode === 'workout' && activeSession && (
         <ReorderList
           title="Réorganiser"
           initial={activeSession.exercises.map((o) => ({
@@ -12144,10 +12159,10 @@ export function App() {
                   : null,
           }))}
           onApply={jf}
-          onClose={() => Cs(null)}
+          onClose={() => setReorderMode(null)}
         />
       )}
-      {Tn === 'routine' && ve && Q && (
+      {reorderMode === 'routine' && ve && Q && (
         <ReorderList
           title="Réorganiser"
           initial={ve.exercises.map((o, u) => ({
@@ -12161,10 +12176,10 @@ export function App() {
                   : null,
           }))}
           onApply={jf}
-          onClose={() => Cs(null)}
+          onClose={() => setReorderMode(null)}
         />
       )}
-      {Tn === 'routines' && Q && (
+      {reorderMode === 'routines' && Q && (
         <ReorderList
           title="Ordre des séances"
           initial={Q.routines.map((o, u) => ({
@@ -12173,7 +12188,7 @@ export function App() {
             sub: `${o.exercises.length} exo${o.exercises.length > 1 ? 's' : ''}`,
           }))}
           onApply={jf}
-          onClose={() => Cs(null)}
+          onClose={() => setReorderMode(null)}
         />
       )}
       {Fn && (
@@ -12266,28 +12281,28 @@ export function App() {
           </div>
         </div>
       )}
-      {tg && activeSession && (
+      {finishSheetOpen && activeSession && (
         <FinishSessionSheet
           activeSession={activeSession}
-          af={af}
-          ag={ag}
+          setKeepUnvalidatedSets={setKeepUnvalidatedSets}
+          sessionReviewDraft={sessionReviewDraft}
           cx={cx}
-          Fa={Fa}
+          renderNow={renderNow}
           Gn={Gn}
           Me={Me}
           Ms={Ms}
           nk={nk}
           Of={Of}
           ok={ok}
-          pr={pr}
-          rf={rf}
+          setFinishSheetOpen={setFinishSheetOpen}
+          setSaveToProgram={setSaveToProgram}
           settings={settings}
-          sf={sf}
-          sg={sg}
-          tf={tf}
+          setSessionReviewDraft={setSessionReviewDraft}
+          saveToProgram={saveToProgram}
+          keepUnvalidatedSets={keepUnvalidatedSets}
         />
       )}
-      {ig && (
+      {sessionConflict && (
         <div
           className="fixed inset-0 z-40 flex items-center justify-center px-6"
           style={{
@@ -12305,15 +12320,15 @@ export function App() {
               {'« '}
               {activeSession?.name}
               {' » est en cours depuis '}
-              {formatDuration(Fa - (activeSession?.startTime || Fa))}. La remplacer effacera sa
-              saisie.
+              {formatDuration(renderNow - (activeSession?.startTime || renderNow))}. La remplacer
+              effacera sa saisie.
             </p>
             <button
               onClick={() => {
-                hr(false);
+                setSessionMinimized(false);
                 setSpace('carnet');
                 setTab('workout');
-                vu(null);
+                setSessionConflict(null);
               }}
               className="btn-ac w-full py-3 text-[14px] mb-2"
             >
@@ -12321,9 +12336,9 @@ export function App() {
             </button>
             <button
               onClick={() => {
-                setActiveSession(ig);
-                vu(null);
-                hr(false);
+                setActiveSession(sessionConflict);
+                setSessionConflict(null);
+                setSessionMinimized(false);
                 setSpace('carnet');
                 setTab('workout');
               }}
@@ -12334,13 +12349,16 @@ export function App() {
             >
               Remplacer par la nouvelle
             </button>
-            <button onClick={() => vu(null)} className="w-full py-2.5 text-[13px] sub">
+            <button
+              onClick={() => setSessionConflict(null)}
+              className="w-full py-2.5 text-[13px] sub"
+            >
               Annuler
             </button>
           </div>
         </div>
       )}
-      {activeSession && (sl || tab !== 'workout') && (
+      {activeSession && (sessionMinimized || tab !== 'workout') && (
         <button
           onClick={() => {
             zzRet.current =
@@ -12351,7 +12369,7 @@ export function App() {
                   }
                 : null;
             setSpace('carnet');
-            hr(false);
+            setSessionMinimized(false);
             setTab('workout');
           }}
           className="fixed left-0 right-0 z-30 px-4 active-dim session-bar"
@@ -12395,10 +12413,10 @@ export function App() {
                   key={o.id}
                   onClick={() => {
                     setTab(o.id);
-                    va(false);
-                    ya(null);
-                    cg(null);
-                    gr(null);
+                    setAddExerciseOpen(false);
+                    setExerciseSheet(null);
+                    setOpenSwipeRow(null);
+                    setOpenedHistoryId(null);
                     vr(null);
                   }}
                   className="relative flex-1 flex flex-col items-center gap-[3px] pt-2 pb-2 nav-item"

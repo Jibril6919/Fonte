@@ -12,16 +12,16 @@ export function SettingsScreen({
   Bf,
   equipments,
   Ft,
-  gu,
-  it,
-  je,
+  setRestMinutesDraft,
+  muscleInputOpen,
+  newMuscleName,
   ka,
   Kw,
   muscles,
-  ng,
+  restSecondsDraft,
   oe,
   os,
-  rg,
+  restMinutesDraft,
   rs,
   rx,
   Se,
@@ -30,12 +30,12 @@ export function SettingsScreen({
   setMuscles,
   setSettings,
   settings,
-  tt,
+  setNewMuscleName,
   user,
   vt,
   xe,
-  xu,
-  Y,
+  setRestSecondsDraft,
+  setMuscleInputOpen,
   yt,
   zzAddEq,
   zzAlimOn,
@@ -242,21 +242,21 @@ export function SettingsScreen({
               </div>
             </>
           )}
-          {it ? (
+          {muscleInputOpen ? (
             <div className="flex gap-2">
               <input
                 autoFocus
-                value={je}
-                onChange={(o) => tt(o.target.value)}
+                value={newMuscleName}
+                onChange={(o) => setNewMuscleName(o.target.value)}
                 onKeyDown={(o) => {
-                  if (o.key === 'Enter' && je.trim()) {
-                    rs(je);
-                    tt('');
-                    Y(false);
+                  if (o.key === 'Enter' && newMuscleName.trim()) {
+                    rs(newMuscleName);
+                    setNewMuscleName('');
+                    setMuscleInputOpen(false);
                   }
                   if (o.key === 'Escape') {
-                    Y(false);
-                    tt('');
+                    setMuscleInputOpen(false);
+                    setNewMuscleName('');
                   }
                 }}
                 placeholder="Nom du muscle"
@@ -264,11 +264,11 @@ export function SettingsScreen({
               />
               <button
                 onClick={() => {
-                  if (je.trim()) {
-                    rs(je);
+                  if (newMuscleName.trim()) {
+                    rs(newMuscleName);
                   }
-                  tt('');
-                  Y(false);
+                  setNewMuscleName('');
+                  setMuscleInputOpen(false);
                 }}
                 className="btn-ac px-4"
               >
@@ -277,7 +277,7 @@ export function SettingsScreen({
             </div>
           ) : (
             <button
-              onClick={() => Y(true)}
+              onClick={() => setMuscleInputOpen(true)}
               className="text-[14px] font-medium acc py-1 flex items-center gap-1.5"
             >
               <PlusIcon size={15} />
@@ -628,10 +628,11 @@ export function SettingsScreen({
                 <input
                   type="number"
                   inputMode="numeric"
-                  value={rg}
+                  value={restMinutesDraft}
                   onChange={(o) => {
-                    gu(o.target.value);
-                    let u = (parseInt(o.target.value) || 0) * 60 + (parseInt(ng) || 0);
+                    setRestMinutesDraft(o.target.value);
+                    let u =
+                      (parseInt(o.target.value) || 0) * 60 + (parseInt(restSecondsDraft) || 0);
                     if (u > 0) {
                       setSettings((c) => ({
                         ...c,
@@ -641,8 +642,8 @@ export function SettingsScreen({
                   }}
                   onBlur={() => {
                     let o = settings.restTarget || 90;
-                    gu(String(Math.floor(o / 60)));
-                    xu(String(o % 60));
+                    setRestMinutesDraft(String(Math.floor(o / 60)));
+                    setRestSecondsDraft(String(o % 60));
                   }}
                   className="ninput data w-12"
                   style={{
@@ -654,10 +655,11 @@ export function SettingsScreen({
                 <input
                   type="number"
                   inputMode="numeric"
-                  value={ng}
+                  value={restSecondsDraft}
                   onChange={(o) => {
-                    xu(o.target.value);
-                    let u = (parseInt(rg) || 0) * 60 + (parseInt(o.target.value) || 0);
+                    setRestSecondsDraft(o.target.value);
+                    let u =
+                      (parseInt(restMinutesDraft) || 0) * 60 + (parseInt(o.target.value) || 0);
                     if (u > 0) {
                       setSettings((c) => ({
                         ...c,
@@ -667,8 +669,8 @@ export function SettingsScreen({
                   }}
                   onBlur={() => {
                     let o = settings.restTarget || 90;
-                    gu(String(Math.floor(o / 60)));
-                    xu(String(o % 60));
+                    setRestMinutesDraft(String(Math.floor(o / 60)));
+                    setRestSecondsDraft(String(o % 60));
                   }}
                   className="ninput data w-12"
                   style={{
