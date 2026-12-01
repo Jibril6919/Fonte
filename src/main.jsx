@@ -10,3 +10,8 @@ createRoot(document.getElementById('root')).render(
     <App />
   </ErrorBoundary>,
 );
+
+// service worker seulement sur la version en ligne (pas pendant npm run dev)
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+}
