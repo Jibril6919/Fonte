@@ -46,7 +46,14 @@ tests/                robot de test (Playwright) + tests/unit (Vitest)
 - **Service worker** : plus besoin de changer `fonte-vXXX` à la main. Chaque build crée une nouvelle version, le téléphone la récupère tout seul.
 - **Données** : elles restent dans le téléphone (IndexedDB `fonte-db`) + Supabase. Changer le code ne les efface pas.
 - **Sentry** (suivi des plantages) : crée un projet sur sentry.io, colle le DSN dans `.env` (`VITE_SENTRY_DSN=…`). Vide = désactivé.
-- **Traductions** : les textes sont écrits en français dans le code ; `src/i18n/locales/*.json` contient leur traduction.
+- **Traductions** : deux langues, français (les textes du code) et anglais (`src/i18n/locales/en.json`).
+  Tout pays non francophone passe en anglais. Le test `tests/unit/i18n.test.js` bloque la mise en ligne
+  si une phrase française n'a pas sa traduction anglaise.
+- **Adresses propres** : chaque onglet a son adresse (`/Fonte/programmes`, `/Fonte/profil`…), voir `src/lib/routes.js`.
+  Le build crée `404.html` (copie de `index.html`) pour que GitHub Pages ouvre ces adresses directement.
+- **Grand écran** : à partir de 1000 px de large, la barre du bas devient un menu à gauche et l'accueil passe
+  sur 2 colonnes ; entre 640 et 1000 px (tablette), la colonne s'élargit. Le téléphone ne change pas.
+- **Images** : réduites à l'ajout (photos du corps 900 px, photos des messages coach 1600 px en JPEG).
 - **Version** : le numéro est dans `package.json` (`"version"`).
 
 ## Mise en ligne (GitHub Pages)

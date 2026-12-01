@@ -139,7 +139,7 @@ import {
   todayLabel,
   weekLabel,
 } from './lib/format';
-import { cropSquareImage, resizeImage } from './lib/images';
+import { compressForUpload, cropSquareImage, resizeImage } from './lib/images';
 import { gapAmount, gapOf, scenarioSettings } from './lib/nutrition';
 import { loadStored, usePersist } from './lib/persist';
 import {
@@ -160,10 +160,11 @@ import {
   sessionVolume,
 } from './lib/utils';
 import { ACCENTS, DEFAULT_SETTINGS, THEMES, accentColor, accentTextColor } from './theme';
+import { APP_ROOT, START_ROUTE, pathForTab, routeFromPath } from './lib/routes';
 
 export function App() {
   let [isLoaded, setIsLoaded] = useState(false);
-  let [tab, setTab] = useState('workout');
+  let [tab, setTab] = useState(START_ROUTE ? START_ROUTE.tab : 'workout');
   let [programs, setPrograms] = useState([]);
   let [history, setHistory] = useState([]);
   let [blockedUsers, setBlockedUsers] = useState([]);
@@ -176,6 +177,7 @@ export function App() {
     settings && settings.langPick && settings.langPick !== 'auto'
       ? settings.langPick
       : settings && settings.lang,
+    // (une ancienne valeur « es » retombe sur l'anglais : seul en.json existe)
     settings && settings.country,
   );
   let zzLS = 0;
@@ -606,7 +608,7 @@ export function App() {
   let Nr = useRef(null);
   let [Tw, wl] = useState(false);
   let [Aw, ka] = useState(false);
-  let [space, setSpace] = useState('carnet');
+  let [space, setSpace] = useState(START_ROUTE ? START_ROUTE.space : 'carnet');
   let [seen, setSeen] = useState({});
   let [Bu, Af] = useState([]);
   let [kl, Ef] = useState('');
@@ -713,6 +715,23 @@ export function App() {
       setSpace('carnet');
     }
   }, [tab, space]);
+  // adresse propre : l'onglet ouvert s'affiche dans la barre d'adresse (/profil, /programmes…)
+  useEffect(() => {
+    let want = pathForTab(APP_ROOT, tab);
+    if (window.location.pathname !== want) {
+      window.history.pushState(null, '', want + window.location.search + window.location.hash);
+    }
+  }, [tab]);
+  // bouton « retour » du navigateur / geste retour : on revient à l'onglet précédent
+  useEffect(() => {
+    let onPop = () => {
+      let r = routeFromPath(window.location.pathname) || { tab: 'workout', space: 'carnet' };
+      setSpace(r.space);
+      setTab(r.tab);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
   useEffect(() => {
     if (!activeSession) {
       zzRet.current = null;
@@ -2810,7 +2829,7 @@ export function App() {
       return;
     }
     let pl = phoneLanguage();
-    let lg = fresh && (pl === 'fr' || i18n.has(pl)) ? pl : x[2];
+    let lg = fresh && (pl === 'fr' || i18n.has(pl)) ? pl : x[2] === 'fr' ? 'fr' : 'en';
     if (!fresh && (settings.unit || 'kg') !== x[3]) {
       zzUnitTo(x[3]);
     }
@@ -2829,16 +2848,9 @@ export function App() {
     let x = COUNTRIES.find((q) => q[0] === c) || COUNTRIES[0];
     let lp =
       settings.langPick && settings.langPick !== 'auto' ? settings.langPick : settings.lang || x[2];
-    let ok = lp === 'fr' || i18n.has(lp);
-    return (
-      (ok
-        ? 'Langue : ' + languageName(lp)
-        : 'Langue : ' +
-          languageName(lp) +
-          " (traduction à venir : l'app s'affiche en anglais en attendant)") +
-      ' · poids en ' +
-      (settings.unit || x[3])
-    );
+    // deux langues seulement : français, sinon anglais
+    lp = lp === 'fr' ? 'fr' : 'en';
+    return 'Langue : ' + languageName(lp) + ' · poids en ' + (settings.unit || x[3]);
   };
   let zzCtySelect = (val, onCh, st) => (
     <select
@@ -2857,7 +2869,7 @@ export function App() {
   );
   let zzLangSelect = () => (
     <select
-      value={settings.langPick || 'auto'}
+      value={['fr', 'en'].includes(settings.langPick) ? settings.langPick : 'auto'}
       onChange={(o) => {
         let v = o.target.value;
         setSettings((u) => ({
@@ -2873,9 +2885,7 @@ export function App() {
     >
       {[
         ['auto', 'Automatique (selon le pays)'],
-        ...['fr', 'en']
-          .concat(i18n.list().filter((l) => l !== 'en'))
-          .map((l) => [l, languageName(l)]),
+        ...['fr', 'en'].map((l) => [l, languageName(l)]),
       ].map((o) => (
         <option key={o[0]} value={o[0]}>
           {o[1]}
@@ -6254,12 +6264,16 @@ export function App() {
       zzSetUp(true);
       try {
         let p = await oe();
+        // photo réduite avant l'envoi (comme l'optimisation d'images de Next.js)
+        c = await compressForUpload(c);
         let m =
-          (c.name || 'jpg')
-            .split('.')
-            .pop()
-            .toLowerCase()
-            .replace(/[^a-z0-9]/g, '') || 'jpg';
+          c.type === 'image/jpeg'
+            ? 'jpg'
+            : (c.name || 'jpg')
+                .split('.')
+                .pop()
+                .toLowerCase()
+                .replace(/[^a-z0-9]/g, '') || 'jpg';
         let x = `${o}/${u}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${m}`;
         let { error } = await p.storage.from('coach-photos').upload(x, c, {
           contentType: c.type || 'image/jpeg',
@@ -8827,7 +8841,7 @@ export function App() {
         </div>
       </div>
     ) : (
-      <div className="pb-32">
+      <div className="pb-32 wide-cols">
         <div className="px-5 pt-5 pb-1">
           <div className="flex items-start justify-between">
             <h1
@@ -15912,6 +15926,27 @@ export function App() {
         .blur-head { background: var(--bgT); backdrop-filter: blur(20px) saturate(1.8); -webkit-backdrop-filter: blur(20px) saturate(1.8); }
         .navbar { background: var(--bgT); backdrop-filter: blur(24px) saturate(1.9); -webkit-backdrop-filter: blur(24px) saturate(1.9); border: 1px solid var(--cardline); border-radius: 27px; box-shadow: var(--shadowLg); }
         .nav-ico { width: 46px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center; transition: background .18s ease; }
+        .nav-brand { display: none; }
+        @media (min-width: 640px) and (max-width: 999.98px) { .main-col { max-width: 600px; } .fonte-nav > div, .session-bar > div { max-width: 600px; } }
+        @media (min-width: 1000px) {
+          .app { --side: 248px; }
+          .main-col { --gut: max(16px, calc((100vw - var(--side) - 1040px) / 2)); max-width: none; margin: 0; box-sizing: border-box; padding-left: calc(var(--side) + var(--gut)); padding-right: var(--gut); }
+          .main-col .max-w-md { max-width: 760px; }
+          .main-col > * { max-width: 780px; margin-left: auto; margin-right: auto; }
+          .main-col > .wide-cols { max-width: none; }
+          .wide-cols { columns: 2; column-gap: 4px; }
+          .wide-cols > * { break-inside: avoid; }
+          .wide-cols > :first-child { column-span: all; }
+          .app .fixed.left-0.right-0:not(.fonte-nav) { left: var(--side); }
+          .session-bar { bottom: 20px !important; }
+          .fonte-nav { top: 0; right: auto !important; width: var(--side); padding: 16px 0 16px 16px !important; }
+          .fonte-nav > div { max-width: none; height: 100%; padding: 0; }
+          .fonte-nav .navbar { height: 100%; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 4px; padding: 20px 12px; border-radius: 24px; }
+          .fonte-nav .nav-brand { display: block; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 30px; letter-spacing: -0.01em; color: var(--ac); padding: 0 10px 18px; }
+          .fonte-nav .nav-item { flex: 0 0 auto; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 7px 8px; border-radius: 14px; }
+          .fonte-nav .nav-item:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
+          .fonte-nav .nav-label { font-size: 14.5px; letter-spacing: 0; font-weight: 600; }
+        }
 
         .btn-ac { background: var(--ac); color: var(--onac); border-radius: 999px; font-size: 13px; font-weight: 700; letter-spacing: .01em; box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--ac) 55%, transparent), 0 1px 2px rgba(0,0,0,.1); transition: transform .13s ease, box-shadow .2s ease; }
         .btn-ac:active { transform: scale(.965); }
@@ -15955,7 +15990,7 @@ export function App() {
         @media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } .app, .chk, .tgl, .tgl-dot, .seg-opt, .seg > button, .active-dim, .btn-ac, .nav-ico { transition: none; } .active-dim:active, .btn-ac:active { transform: none; } }
       `}</style>
       <div
-        className="max-w-md mx-auto app-scroll"
+        className="max-w-md mx-auto app-scroll main-col"
         style={
           activeSession && (sl || tab !== 'workout')
             ? {
@@ -20974,7 +21009,7 @@ export function App() {
             hr(false);
             setTab('workout');
           }}
-          className="fixed left-0 right-0 z-30 px-4 active-dim"
+          className="fixed left-0 right-0 z-30 px-4 active-dim session-bar"
           style={{
             bottom: 'calc(env(safe-area-inset-bottom, 0px) + 76px)',
           }}
@@ -20997,13 +21032,16 @@ export function App() {
         </button>
       )}
       <nav
-        className="fixed bottom-0 left-0 right-0 z-30 pointer-events-none"
+        className="fixed bottom-0 left-0 right-0 z-30 pointer-events-none fonte-nav"
         style={{
           paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 10px)',
         }}
       >
         <div className="max-w-md mx-auto px-4">
           <div className="navbar pointer-events-auto flex items-stretch px-1">
+            <div className="nav-brand" aria-hidden="true">
+              FONTE
+            </div>
             {pL.map((o) => {
               let U_ = o.icon;
               let c = tab === o.id;
@@ -21018,7 +21056,7 @@ export function App() {
                     gr(null);
                     vr(null);
                   }}
-                  className="relative flex-1 flex flex-col items-center gap-[3px] pt-2 pb-2"
+                  className="relative flex-1 flex flex-col items-center gap-[3px] pt-2 pb-2 nav-item"
                   style={{
                     color: c ? 'var(--ac)' : 'var(--faint)',
                   }}
@@ -21070,7 +21108,7 @@ export function App() {
                       }
                     })()}
                   </span>
-                  <span className="text-[9px] font-semibold tracking-wide">{o.label}</span>
+                  <span className="text-[9px] font-semibold tracking-wide nav-label">{o.label}</span>
                 </button>
               );
             })}

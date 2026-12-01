@@ -1,4 +1,4 @@
 import en from './en.json';
-import es from './es.json';
 
-export default { en, es };
+// Deux langues : français (texte d'origine du code) et anglais. Tout autre pays -> anglais.
+export default { en };
