@@ -1,3 +1,4 @@
+import { adaptiveMaintenance, dateKey, estimate1RM, exerciseStats } from './lib/stats';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import {
@@ -2017,16 +2018,6 @@ export function App() {
       return m || c;
     });
   };
-  let zzDk = (q) => {
-    let d = new Date(q);
-    return (
-      d.getFullYear() +
-      '-' +
-      String(d.getMonth() + 1).padStart(2, '0') +
-      '-' +
-      String(d.getDate()).padStart(2, '0')
-    );
-  };
   let zzKBody = useMemo(() => {
     let m = {};
     (body.entries || []).forEach((x) => {
@@ -2035,7 +2026,7 @@ export function App() {
       }
       let v = parseFloat(x.nutrition.kcal);
       if (v > 0) {
-        m[zzDk(x.date)] = Math.round(v);
+        m[dateKey(x.date)] = Math.round(v);
       }
     });
     return m;
@@ -2087,7 +2078,7 @@ export function App() {
     for (let q = 0; q < 7; q++) {
       let dd = new Date(sd.getFullYear(), sd.getMonth(), sd.getDate() + q);
       let ts = dd.getTime();
-      let k = zzDk(ts);
+      let k = dateKey(ts);
       let v = zzKDay(k);
       let past = ts <= td;
       days.push({
@@ -2148,7 +2139,7 @@ export function App() {
     let lo = Math.min(ref, Math.max(Math.round(te.bmr || 0), ref - 500));
     let hi = ref + 500;
     let t = Math.round(Math.min(hi, Math.max(lo, raw)));
-    let act = zzKAct(zzDk(td));
+    let act = zzKAct(dateKey(td));
     return {
       ref,
       act,
@@ -2536,7 +2527,9 @@ export function App() {
                 return null;
               }
               let pd = new Date(selD.t);
-              let pk = zzDk(new Date(pd.getFullYear(), pd.getMonth(), pd.getDate() - 1).getTime());
+              let pk = dateKey(
+                new Date(pd.getFullYear(), pd.getMonth(), pd.getDate() - 1).getTime(),
+              );
               let pv = zzKDay(pk);
               if (!pv || !(pv.kcal > 0)) {
                 return null;
@@ -2620,108 +2613,16 @@ export function App() {
       </div>
     );
   };
-  let zzAdapt = () => {
-    let td = startOfDay(Date.now());
-    let D = 28;
-    let bd = new Date(td);
-    let t0 = new Date(bd.getFullYear(), bd.getMonth(), bd.getDate() - D).getTime();
-    let kc = [];
-    let act = 0;
-    let scA = (settings.tdee || {}).scAt || 0;
-    let scE = scA ? startOfDay(scA) + 604800000 : 0;
-    let cut = scE > t0;
-    if (cut) {
-      t0 = Math.min(td, scE);
-    }
-    for (let q = D; q >= 1; q--) {
-      let dt = new Date(bd.getFullYear(), bd.getMonth(), bd.getDate() - q).getTime();
-      if (dt < t0) {
-        continue;
-      }
-      let k = zzDk(dt);
-      let v = zzKDay(k);
-      if (v && v.kcal > 0) {
-        kc.push(v.kcal);
-        act += zzKAct(k);
-      }
-    }
-    let lb = settings.unit === 'lb';
-    let pw = (v) => {
-      let x = parseFloat(String(v ?? '').replace(',', '.'));
-      if (x > 0) {
-        if (lb) {
-          return x * 0.45359237;
-        } else {
-          return x;
-        }
-      } else {
-        return null;
-      }
-    };
-    let pts = [];
-    (body.entries || []).forEach((e) => {
-      if (!e) {
-        return;
-      }
-      if (Array.isArray(e.weighins) && e.weighins.length) {
-        e.weighins.forEach((w) => {
-          let y = pw(w && w.weight);
-          let t =
-            w && w.date != null && w.date !== ''
-              ? typeof w.date == 'number'
-                ? w.date
-                : parseISODate(w.date)
-              : null;
-          if (y && t) {
-            pts.push([t, y]);
-          }
-        });
-      } else {
-        let y = pw(e.weight);
-        if (y && e.date) {
-          pts.push([+e.date, y]);
-        }
-      }
+  let zzAdapt = () =>
+    adaptiveMaintenance({
+      now: Date.now(),
+      scAt: (settings.tdee || {}).scAt || 0,
+      unit: settings.unit,
+      entries: body.entries || [],
+      getDay: zzKDay,
+      getActivity: zzKAct,
+      formula: te ? te.tdeeF : null,
     });
-    pts = pts.filter((p) => p[0] >= t0 && p[0] < td + 86400000);
-    let nK = kc.length;
-    let nW = pts.length;
-    let sp =
-      nW > 1
-        ? (Math.max(...pts.map((p) => p[0])) - Math.min(...pts.map((p) => p[0]))) / 86400000
-        : 0;
-    let r = {
-      nK,
-      nW,
-      span: Math.round(sp),
-      ok: false,
-      cut,
-      wait: scE > td ? Math.ceil((scE - td) / 86400000) : 0,
-    };
-    if (nK < 14 || nW < 4 || sp < 14) {
-      return r;
-    }
-    let mx = pts.reduce((a, p) => a + p[0], 0) / nW;
-    let my = pts.reduce((a, p) => a + p[1], 0) / nW;
-    let sxx = 0;
-    let sxy = 0;
-    pts.forEach((p) => {
-      sxx += (p[0] - mx) * (p[0] - mx);
-      sxy += (p[0] - mx) * (p[1] - my);
-    });
-    let sl = sxx > 0 ? (sxy / sxx) * 86400000 : 0;
-    let avg = kc.reduce((a, v) => a + v, 0) / nK;
-    let est = Math.round((avg - sl * 7700 - act / nK) / 10) * 10;
-    let f = te ? te.tdeeF : null;
-    r.ok = true;
-    r.est = est;
-    r.avg = Math.round(avg);
-    r.chg4 = sl * 28;
-    r.good = nK >= 21 && nW >= 8 && sp >= 21;
-    r.formula = f;
-    r.weird = est < 1200 || est > 6000 || (!!f && !!(Math.abs(est - f) > 1000));
-    return r;
-  };
   let zzAdaptCard = () => {
     if (!te || !(settings.adaptMod ?? true) || !zzKOn()) {
       return null;
@@ -4897,7 +4798,7 @@ export function App() {
           if (v.weight > zW) {
             zW = v.weight;
           }
-          let k = $u(v.weight, v.reps);
+          let k = estimate1RM(v.weight, v.reps);
           if (k > _) {
             _ = k;
             N = v;
@@ -5730,7 +5631,6 @@ export function App() {
     }));
     Su(null);
   };
-  let $u = (o, u) => (o > 0 && u > 0 ? o * (1 + u / 30) : 0);
   let xx = (o) => {
     let u = zzM(o);
     let c = 0;
@@ -5739,7 +5639,7 @@ export function App() {
       if (m) {
         m.sets.forEach((x) => {
           if (x.reps > 0 && x.weight > 0) {
-            let w = $u(x.weight, x.reps);
+            let w = estimate1RM(x.weight, x.reps);
             if (w > c) {
               c = w;
             }
@@ -5935,143 +5835,7 @@ export function App() {
       noFloor: q === 0,
     };
   };
-  let yk = (o) => {
-    let u = zzM(o);
-    let c = new Map();
-    let p = 0;
-    let m = null;
-    let x = null;
-    let w = null;
-    let N = null;
-    let _ = null;
-    let v = 0;
-    let k = 0;
-    let P = [];
-    let A = [];
-    let R = [];
-    let q = [];
-    let F = [];
-    let re = [...history].reverse();
-    for (let we of re) {
-      let fe = we.exercises.find((se) => u(se));
-      if (!fe) {
-        continue;
-      }
-      let Z = 0;
-      let $ = null;
-      let ee = null;
-      let H = null;
-      fe.sets.forEach((se) => {
-        if (se.durSec != null) {
-          if (H == null || se.durSec > H) {
-            H = se.durSec;
-          }
-        } else if (se.min != null || se.sec != null) {
-          let Ce = (parseFloat(se.min) || 0) * 60 + (parseFloat(se.sec) || 0);
-          let Ne = parseFloat(se.speed) || 0;
-          if ($ == null || Ne > $) {
-            $ = Ne;
-          }
-          if (ee == null || Ce > ee) {
-            ee = Ce;
-          }
-        } else if (se.reps > 0) {
-          let Ce = $u(se.weight, se.reps);
-          if (Ce > Z) {
-            Z = Ce;
-          }
-        }
-      });
-      if (Z > 0) {
-        A.push({
-          x: we.date,
-          y: Math.round(Z * 10) / 10,
-        });
-      }
-      if ($ != null) {
-        R.push({
-          x: we.date,
-          y: $,
-        });
-      }
-      if (ee != null) {
-        q.push({
-          x: we.date,
-          y: ee,
-        });
-      }
-      if (H != null) {
-        F.push({
-          x: we.date,
-          y: H,
-        });
-      }
-    }
-    for (let we of history) {
-      let fe = we.exercises.find((Z) => u(Z));
-      if (fe) {
-        p++;
-        m ||= we.date;
-        if (P.length < 5) {
-          P.push({
-            date: we.date,
-            sets: fe.sets,
-          });
-        }
-        fe.sets.forEach((Z) => {
-          if (Z.durSec != null) {
-            if (_ == null || Z.durSec > _) {
-              _ = Z.durSec;
-            }
-            v += Z.durSec;
-          } else if (Z.min != null || Z.sec != null) {
-            let $ = (parseFloat(Z.min) || 0) * 60 + (parseFloat(Z.sec) || 0);
-            if (w == null || Z.speed > w) {
-              w = Z.speed;
-            }
-            if (N == null || $ > N) {
-              N = $;
-            }
-          } else if (Z.reps > 0) {
-            let $ = c.get(Z.reps);
-            if (!$ || Z.weight > $.weight) {
-              c.set(Z.reps, {
-                weight: Z.weight,
-                date: we.date,
-              });
-            }
-            if (!x || Z.weight > x.weight || (Z.weight === x.weight && Z.reps > x.reps)) {
-              x = {
-                weight: Z.weight,
-                reps: Z.reps,
-                date: we.date,
-              };
-            }
-            let ee = $u(Z.weight, Z.reps);
-            if (ee > k) {
-              k = ee;
-            }
-          }
-        });
-      }
-    }
-    return {
-      table: [...c.entries()].sort((we, fe) => we[0] - fe[0]),
-      sessions: p,
-      lastDate: m,
-      bestSet: x,
-      maxSpeed: w,
-      maxDurSec: N,
-      maxTimedSec: _,
-      totalTimedSec: v,
-      bestE1RM: k,
-      recent: P,
-      e1rmSeries: A,
-      speedSeries: R,
-      cardioDurSeries: q,
-      timedSeries: F,
-    };
-  };
+  let yk = (o) => exerciseStats(history, zzM(o));
   let oe = async () => {
     Tu.current ||= createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: {
@@ -19958,7 +19722,7 @@ export function App() {
                           o.types || [
                             {
                               k: 'e',
-                              v: $u(o.weight, o.reps),
+                              v: estimate1RM(o.weight, o.reps),
                               d: 0,
                             },
                           ]

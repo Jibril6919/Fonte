@@ -23,4 +23,8 @@ export default defineConfig({
   ],
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   build: { target: 'es2020', sourcemap: true },
+  test: {
+    include: ['tests/unit/**/*.test.js'],
+    setupFiles: ['tests/unit/setup.js'],
+  },
 });

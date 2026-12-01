@@ -1,6 +1,8 @@
-# Mise en ligne automatique sur GitHub Pages à chaque push sur main :
-# GitHub installe les dépendances, construit l'app (npm run build) et publie le dossier dist/.
-# À activer une seule fois : Settings -> Pages -> Source : "GitHub Actions".
+# À chaque push sur main : vérifications, puis mise en ligne sur GitHub Pages.
+# 1. TypeScript + tests des calculs (Vitest)
+# 2. Robot : la nouvelle version doit se comporter exactement comme la version précédente.
+#    Si tu as changé l'interface exprès, mets [ui] dans le message du commit pour sauter cette étape.
+# 3. Si tout est vert : build et mise en ligne.
 name: Déploiement
 
 on:
@@ -18,7 +20,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test:unit
+
+      - name: Robot (version précédente vs nouvelle)
+        if: ${{ !contains(github.event.head_commit.message, '[ui]') }}
+        env:
+          VITE_SENTRY_DSN: ''
+        run: |
+          npx playwright install --with-deps chromium
+          npx vite build --mode test --outDir dist-new
+          git worktree add ../prev HEAD~1
+          if [ -f ../prev/vite.config.js ]; then
+            (cd ../prev && npm ci && npx vite build --mode test --outDir "$GITHUB_WORKSPACE/dist-prev")
+            node tests/robot.cjs --compare dist-prev dist-new --seeds 15
+          else
+            echo "Version précédente sans Vite : comparaison ignorée."
+          fi
+
   build:
+    needs: tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +60,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

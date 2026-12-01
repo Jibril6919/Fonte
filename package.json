@@ -8,8 +8,10 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vite build && node tests/robot.cjs",
-    "test:update": "vite build && node tests/robot.cjs --update"
+    "test": "vite build --mode test && node tests/robot.cjs",
+    "test:update": "vite build --mode test && node tests/robot.cjs --update",
+    "test:unit": "vitest run",
+    "test:unit:watch": "vitest"
   },
   "dependencies": {
     "@sentry/react": "^11.21.0",
@@ -30,6 +32,7 @@
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
     "workbox-core": "^7.4.1",
     "workbox-precaching": "^7.4.1",
     "workbox-routing": "^7.4.1"
