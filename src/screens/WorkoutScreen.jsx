@@ -41,7 +41,7 @@ export function WorkoutScreen({
   setOpenedHistoryId,
   setProfilePage,
   history,
-  Hn,
+  exerciseRanking,
   setSessionMinimized,
   statsForWeek,
   openNewBodyEntry,
@@ -583,25 +583,25 @@ export function WorkoutScreen({
           );
         }
       })()}
-      {Hn && (
+      {exerciseRanking && (
         <div className="px-5 mt-4">
           <div className="card px-4 py-3.5 flex items-center gap-3">
             <HistoryIcon size={20} className="acc shrink-0" />
             <div className="min-w-0">
               <div className="lbl mb-0.5">Il y a un an</div>
               <div className="text-[13px]">
-                <span className="font-medium">{Hn.now.name}</span>
+                <span className="font-medium">{exerciseRanking.now.name}</span>
                 <span className="sub">
                   {' : '}
-                  {Hn.old.weight} {settings.unit || 'kg'}
+                  {exerciseRanking.old.weight} {settings.unit || 'kg'}
                   {' × '}
-                  {Hn.old.reps}
+                  {exerciseRanking.old.reps}
                   {' → '}
                 </span>
                 <span className="data acc">
-                  {Hn.now.weight} {settings.unit || 'kg'}
+                  {exerciseRanking.now.weight} {settings.unit || 'kg'}
                   {' × '}
-                  {Hn.now.reps}
+                  {exerciseRanking.now.reps}
                 </span>
               </div>
             </div>

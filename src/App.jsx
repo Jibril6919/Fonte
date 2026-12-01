@@ -3598,7 +3598,7 @@ export function App() {
     });
     return o;
   }, [history, zzIx]);
-  let Df = () => {
+  let routineHistory = () => {
     if (!activeSession || !activeSession.routineId) {
       return null;
     }
@@ -3612,7 +3612,7 @@ export function App() {
   let prevSetsOf = (o) => {
     let u = zzM(o);
     let c = [];
-    let p = Df();
+    let p = routineHistory();
     if (p) {
       c.push(p);
     }
@@ -3630,7 +3630,7 @@ export function App() {
   let lastNoteOf = (o) => {
     let u = zzM(o);
     let c = [];
-    let p = Df();
+    let p = routineHistory();
     if (p) {
       c.push(p);
     }
@@ -3655,7 +3655,7 @@ export function App() {
     return null;
   };
   let libraryExerciseOf = (o) => zzLibR(o);
-  let ex = (o, u) => {
+  let rotationItem = (o, u) => {
     if (!o || o.kind !== 'rotation' || !o.items || o.items.length === 0) {
       return null;
     }
@@ -3852,7 +3852,7 @@ export function App() {
     }
     return u;
   }, [history, settings.goal, programs]);
-  let Hn = useMemo(() => {
+  let exerciseRanking = useMemo(() => {
     let o = Date.now();
     let u = o - 36720000000;
     let c = o - 26352000000;
@@ -3938,7 +3938,7 @@ export function App() {
       ? o.exercises.map((c) => {
           let p = zzLibR(c);
           if (p && p.kind === 'rotation' && p.items && p.items.length) {
-            let _ = ex(p);
+            let _ = rotationItem(p);
             let v = _.kind === 'cardio' ? 'cardio' : _.kind === 'timed' ? 'timed' : 'strength';
             let k = zzLib(_);
             let P = v === 'cardio';
@@ -4437,7 +4437,7 @@ export function App() {
           }
         : null;
     if (o.kind === 'rotation' && o.items && o.items.length) {
-      let x = ex(o);
+      let x = rotationItem(o);
       let w = x.kind === 'cardio' ? 'cardio' : x.kind === 'timed' ? 'timed' : 'strength';
       let N = zzLib(x);
       updateActiveSession((_) => {
@@ -4602,7 +4602,7 @@ export function App() {
       timeSec: c,
     };
   }, [activeSession]);
-  let sk = () => {
+  let sessionSourceRoutine = () => {
     if (!activeSession) {
       return null;
     }
@@ -4622,7 +4622,7 @@ export function App() {
     }
     return null;
   };
-  let rk = () =>
+  let sessionExercisesSnapshot = () =>
     activeSession.exercises.map((o) => {
       let u = exerciseInfoByName(o.name);
       let zR = o.rotId ? zzIx.byId.get(o.rotId) : null;
@@ -4677,11 +4677,11 @@ export function App() {
   let sessionProgramDiff =
     finishSheetOpen && activeSession
       ? (() => {
-          let o = sk();
+          let o = sessionSourceRoutine();
           if (!o) {
             return null;
           }
-          let u = rk();
+          let u = sessionExercisesSnapshot();
           if (routineSignature(u) !== routineSignature(o.routine.exercises)) {
             return {
               src: o,
@@ -5320,7 +5320,7 @@ export function App() {
   useEffect(() => {
     noteFocusHandled.current = false;
   }, [exerciseSheet?.index, exerciseSheet?.type, exerciseSheet == null]);
-  let mx = useRef({});
+  let sentProgramsRef = useRef({});
   useEffect(() => {
     if (!user || !athletePrograms.length) {
       return;
@@ -5328,9 +5328,9 @@ export function App() {
     let o = setTimeout(() => {
       athletePrograms.forEach((u) => {
         let c = JSON.stringify([u.name, u.routines]);
-        if (mx.current[u.id] !== c) {
-          mx.current[u.id] = c;
-          Sk(u);
+        if (sentProgramsRef.current[u.id] !== c) {
+          sentProgramsRef.current[u.id] = c;
+          syncAthleteProgram(u);
         }
       });
     }, 2500);
@@ -5659,7 +5659,7 @@ export function App() {
     let x = 0;
     let w = null;
     let N = [];
-    let _ = Df();
+    let _ = routineHistory();
     if (_) {
       N.push(_);
     }
@@ -5991,9 +5991,9 @@ export function App() {
       updatedAt: new Date().toISOString(),
     };
   };
-  let wk = 6;
-  let yx = 40;
-  let kk = async () => {
+  let coachDataMonths = 6;
+  let coachDataMaxWorkouts = 40;
+  let buildCoachPayload = async () => {
     let o = async ($) => {
       try {
         let ee = await window.storage.get($);
@@ -6086,13 +6086,13 @@ export function App() {
     }));
     let F = {};
     let re = 0;
-    let we = Date.now() - wk * 30.5 * 86400000;
+    let we = Date.now() - coachDataMonths * 30.5 * 86400000;
     for (let $ of R) {
       if (($.date || 0) < we) {
         break;
       }
       for (let ee of $.photoKeys || []) {
-        if (re >= yx) {
+        if (re >= coachDataMaxWorkouts) {
           break;
         }
         let H = photoCache[ee];
@@ -6106,7 +6106,7 @@ export function App() {
           re++;
         }
       }
-      if (re >= yx) {
+      if (re >= coachDataMaxWorkouts) {
         break;
       }
     }
@@ -6171,7 +6171,7 @@ export function App() {
     if (!!o && !!myCoach) {
       try {
         let u = await connectSupabase();
-        let c = await kk();
+        let c = await buildCoachPayload();
         await u.from('coach_data').upsert(
           {
             athlete_id: o,
@@ -6459,7 +6459,7 @@ export function App() {
       setDietPlanSending(false);
     }
   };
-  let Sk = async (o) => {
+  let syncAthleteProgram = async (o) => {
     if (!!user && !!o?.forAthlete) {
       try {
         let u = await connectSupabase();
@@ -6558,7 +6558,7 @@ export function App() {
       setDietPlanSending(false);
     }
   };
-  let LI = (o, u) =>
+  let enableAthleteModule = (o, u) =>
     sendSettingsToAthlete(
       o,
       {
@@ -8225,7 +8225,7 @@ export function App() {
     }
     setCoachingBusy(false);
   };
-  let Uk = async (o, u, c) => {
+  let updateCoachManages = async (o, u, c) => {
     try {
       let p = await connectSupabase();
       let x = {
@@ -8257,7 +8257,7 @@ export function App() {
       await loadCoaching(user.id);
     } catch {}
   };
-  let $k = async (o, u) => {
+  let updateCoachingCadence = async (o, u) => {
     try {
       await (
         await connectSupabase()
@@ -8484,7 +8484,7 @@ export function App() {
     };
     u.readAsText(o);
   };
-  let TI = () => {
+  let clearAllData = () => {
     body.entries.forEach((o) =>
       (o.photoKeys || []).forEach((u) => window.storage.delete(u).catch(() => {})),
     );
@@ -8588,7 +8588,7 @@ export function App() {
       prog: o,
       routine: o.routines[0],
     }));
-  let AI = false;
+  let unusedFlag = false;
   let restLabelOf = (o) => {
     if (!settings.restOn || o.rest === 0) {
       return null;
@@ -11084,7 +11084,7 @@ export function App() {
       setOpenedHistoryId={setOpenedHistoryId}
       setProfilePage={setProfilePage}
       history={history}
-      Hn={Hn}
+      exerciseRanking={exerciseRanking}
       setSessionMinimized={setSessionMinimized}
       statsForWeek={statsForWeek}
       openNewBodyEntry={openNewBodyEntry}
@@ -11287,7 +11287,7 @@ export function App() {
           <CoachingSpace
             sendDietPlan={sendDietPlan}
             athleteSearchResults={athleteSearchResults}
-            $k={$k}
+            updateCoachingCadence={updateCoachingCadence}
             setProgramNav={setProgramNav}
             setCoachOfferSheet={setCoachOfferSheet}
             chatMessages={chatMessages}
@@ -11349,7 +11349,7 @@ export function App() {
             toast={toast}
             setAthleteData={setAthleteData}
             athleteSearch={athleteSearch}
-            Uk={Uk}
+            updateCoachManages={updateCoachManages}
             user={user}
             chatSending={chatSending}
             coachingView={coachingView}

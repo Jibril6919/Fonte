@@ -32,7 +32,7 @@ import { AthleteLibrary } from '../components/AthleteLibrary';
 export function CoachingSpace({
   sendDietPlan,
   athleteSearchResults,
-  $k,
+  updateCoachingCadence,
   setProgramNav,
   setCoachOfferSheet,
   chatMessages,
@@ -94,7 +94,7 @@ export function CoachingSpace({
   toast,
   setAthleteData,
   athleteSearch,
-  Uk,
+  updateCoachManages,
   user,
   chatSending,
   coachingView,
@@ -1727,7 +1727,10 @@ export function CoachingSpace({
                                     <div className="text-[13.5px] font-medium">{R}</div>
                                     <div className="text-[10.5px] sub mt-0.5">{q}</div>
                                   </div>
-                                  <Toggle value={!!k[A]} onChange={(F) => Uk(v.linkId, A, F)} />
+                                  <Toggle
+                                    value={!!k[A]}
+                                    onChange={(F) => updateCoachManages(v.linkId, A, F)}
+                                  />
                                 </div>
                               ))}
                             </div>
@@ -1766,7 +1769,7 @@ export function CoachingSpace({
                                       ].map(([A, R]) => (
                                         <button
                                           key={A}
-                                          onClick={() => $k(v.linkId, A)}
+                                          onClick={() => updateCoachingCadence(v.linkId, A)}
                                           className="pill flex-1"
                                           style={
                                             (v.cadence || 'week') === A
