@@ -35,7 +35,7 @@ export function WorkoutScreen({
   Bx,
   cx,
   dk,
-  dt,
+  weekProgress,
   exercises,
   Ft,
   setOpenedHistoryId,
@@ -45,13 +45,13 @@ export function WorkoutScreen({
   setSessionMinimized,
   Hw,
   hx,
-  ka,
+  setSpaceSwitcherOpen,
   ku,
   setExpandedProgramId,
-  Me,
+  weightUnit,
   setHistoryWeekFilter,
   nx,
-  oa,
+  muscleOptions,
   expandedProgramId,
   ox,
   setHistoryFilterOpen,
@@ -62,8 +62,8 @@ export function WorkoutScreen({
   reviews,
   setSaveToProgram,
   Rr,
-  rs,
-  Rs,
+  addMuscle,
+  lastWorkout,
   Se,
   setExercises,
   setSpace,
@@ -71,10 +71,10 @@ export function WorkoutScreen({
   settings,
   sessionMinimized,
   calorieTarget,
-  Un,
+  goalProgram,
   user,
   setAddExerciseOpen,
-  vt,
+  weeklyGoal,
   Wn,
   setHistoryDayFilter,
   Xk,
@@ -238,8 +238,8 @@ export function WorkoutScreen({
         {addExerciseOpen ? (
           <AddExerciseSheet
             exercises={exercises}
-            muscles={oa}
-            onAddMuscle={rs}
+            muscles={muscleOptions}
+            onAddMuscle={addMuscle}
             equips={zzEqAll}
             onAddEquip={zzAddEq}
             showRpe={settings.showRpe}
@@ -294,7 +294,7 @@ export function WorkoutScreen({
           </h1>
           {user && (
             <button
-              onClick={() => ka(true)}
+              onClick={() => setSpaceSwitcherOpen(true)}
               className="relative p-2 -mr-2 mt-1 sub active-dim shrink-0"
               aria-label="Coaching"
             >
@@ -374,11 +374,11 @@ export function WorkoutScreen({
             </div>
           </button>
         </div>
-      ) : Rs ? (
+      ) : lastWorkout ? (
         <div className="px-5 mt-5">
           <button
             onClick={() => {
-              setHistoryWeekFilter(startOfWeek(Rs.date));
+              setHistoryWeekFilter(startOfWeek(lastWorkout.date));
               setHistoryDayFilter(null);
               setHistoryFilterOpen(false);
               setTab('profile');
@@ -415,7 +415,7 @@ export function WorkoutScreen({
           </div>
         </div>
       )}
-      {dt && (
+      {weekProgress && (
         <div className="px-5 mt-4">
           <div className="flex items-center justify-between mb-2">
             <span className="lbl flex items-center gap-1.5">
@@ -436,14 +436,14 @@ export function WorkoutScreen({
           </div>
           <div className="card w-full px-4 py-3.5 text-left block">
             <div className="flex items-baseline gap-2 mb-2">
-              <span className="data text-[28px] leading-none">{dt.done}</span>
+              <span className="data text-[28px] leading-none">{weekProgress.done}</span>
               <span className="text-[14px] sub">
                 {'/ '}
-                {dt.target}
+                {weekProgress.target}
                 {' séance'}
-                {dt.target > 1 ? 's' : ''}
+                {weekProgress.target > 1 ? 's' : ''}
               </span>
-              {dt.met && (
+              {weekProgress.met && (
                 <span className="text-[11px] font-semibold acc ml-auto flex items-center gap-1">
                   <CheckIcon size={13} strokeWidth={3} />
                   {' Atteint'}
@@ -459,15 +459,15 @@ export function WorkoutScreen({
               <div
                 className="h-full rounded-full"
                 style={{
-                  width: `${Math.min(100, (dt.done / dt.target) * 100)}%`,
+                  width: `${Math.min(100, (weekProgress.done / weekProgress.target) * 100)}%`,
                   background: 'var(--ac)',
                   transition: 'width .3s ease',
                 }}
               />
             </div>
-            {!dt.met &&
+            {!weekProgress.met &&
               (() => {
-                let o = dt.target - dt.done;
+                let o = weekProgress.target - weekProgress.done;
                 let u = history[0]?.date;
                 let c = u ? Math.floor((Date.now() - u) / 86400000) : null;
                 let p = $n > 0;
@@ -523,10 +523,10 @@ export function WorkoutScreen({
                   </div>
                 );
               })()}
-            {vt.type === 'program' && Un && (
+            {weeklyGoal.type === 'program' && goalProgram && (
               <p className="text-[10.5px] faint mt-2">
                 {'Programme « '}
-                {Un.name}
+                {goalProgram.name}
                 {' »'}
               </p>
             )}
@@ -1078,12 +1078,12 @@ export function WorkoutScreen({
           </div>
         </div>
       )}
-      {Rs && (
+      {lastWorkout && (
         <div className="px-5 mt-8">
           <div className="lbl mb-2">Dernière séance</div>
           <button
             onClick={() => {
-              setOpenedHistoryId(Rs.id);
+              setOpenedHistoryId(lastWorkout.id);
               setHistoryWeekFilter(null);
               setHistoryDayFilter(null);
               setTab('profile');
@@ -1093,27 +1093,31 @@ export function WorkoutScreen({
           >
             <div className="px-4 py-3.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[15px] font-semibold tracking-tight truncate">{Rs.name}</span>
-                <span className="text-[11px] faint shrink-0">{formatShortDate(Rs.date)}</span>
+                <span className="text-[15px] font-semibold tracking-tight truncate">
+                  {lastWorkout.name}
+                </span>
+                <span className="text-[11px] faint shrink-0">
+                  {formatShortDate(lastWorkout.date)}
+                </span>
               </div>
               <div className="flex items-center gap-4 mt-2">
                 <span className="text-[12px] sub">
                   <span className="data text-[17px] text-[var(--text)]">
-                    {formatDuration(Rs.duration)}
+                    {formatDuration(lastWorkout.duration)}
                   </span>
                 </span>
                 <span className="text-[12px] sub">
                   <span className="data text-[17px] text-[var(--text)]">
-                    {Rs.exercises.reduce((o, u) => o + u.sets.length, 0)}
+                    {lastWorkout.exercises.reduce((o, u) => o + u.sets.length, 0)}
                   </span>
                   {' séries'}
                 </span>
-                {sessionVolume(Rs) > 0 && (
+                {sessionVolume(lastWorkout) > 0 && (
                   <span className="text-[12px] sub">
                     <span className="data text-[17px] text-[var(--text)]">
-                      {Math.round(sessionVolume(Rs)).toLocaleString(locale())}
+                      {Math.round(sessionVolume(lastWorkout)).toLocaleString(locale())}
                     </span>{' '}
-                    {Me}
+                    {weightUnit}
                   </span>
                 )}
               </div>

@@ -4,14 +4,23 @@ import { Avatar } from '../components/ui';
 import { CheckIcon, DumbbellIcon, XIcon } from 'lucide-react';
 import { IconProgram } from '../components/icons';
 
-export function SpaceSwitcherSheet({ Je, ka, myProfile, Se, setSpace, setTab, space, xe }) {
+export function SpaceSwitcherSheet({
+  athletes,
+  setSpaceSwitcherOpen,
+  myProfile,
+  Se,
+  setSpace,
+  setTab,
+  space,
+  myCoach,
+}) {
   return (
     <div
       className="fixed inset-0 z-[58] flex items-end justify-center"
       style={{
         background: 'var(--overlay)',
       }}
-      onClick={() => ka(false)}
+      onClick={() => setSpaceSwitcherOpen(false)}
     >
       <div
         className="w-full max-w-md rounded-t-3xl p-5 pb-8"
@@ -30,7 +39,11 @@ export function SpaceSwitcherSheet({ Je, ka, myProfile, Se, setSpace, setTab, sp
               <div className="text-[11px] sub">Changer d'espace</div>
             </div>
           </div>
-          <button onClick={() => ka(false)} className="p-1.5 sub shrink-0" aria-label="Fermer">
+          <button
+            onClick={() => setSpaceSwitcherOpen(false)}
+            className="p-1.5 sub shrink-0"
+            aria-label="Fermer"
+          >
             <XIcon size={20} />
           </button>
         </div>
@@ -38,7 +51,7 @@ export function SpaceSwitcherSheet({ Je, ka, myProfile, Se, setSpace, setTab, sp
           onClick={() => {
             setSpace('carnet');
             setTab('workout');
-            ka(false);
+            setSpaceSwitcherOpen(false);
           }}
           className="w-full flex items-center gap-3.5 rounded-2xl p-4 mb-2.5 text-left active-dim"
           style={
@@ -80,8 +93,8 @@ export function SpaceSwitcherSheet({ Je, ka, myProfile, Se, setSpace, setTab, sp
         <button
           onClick={() => {
             setSpace('coaching');
-            setTab(Je.length > 0 ? 'athletes' : 'mycoach');
-            ka(false);
+            setTab(athletes.length > 0 ? 'athletes' : 'mycoach');
+            setSpaceSwitcherOpen(false);
           }}
           className="w-full flex items-center gap-3.5 rounded-2xl p-4 text-left active-dim"
           style={
@@ -128,12 +141,12 @@ export function SpaceSwitcherSheet({ Je, ka, myProfile, Se, setSpace, setTab, sp
               )}
             </div>
             <div className="text-[11.5px] sub">
-              {Je.length > 0 && xe
-                ? `${Je.length} coach\xE9${Je.length > 1 ? 's' : ''} \xB7 coach\xE9 par @${xe.username}`
-                : Je.length > 0
-                  ? `${Je.length} athl\xE8te${Je.length > 1 ? 's' : ''} suivi${Je.length > 1 ? 's' : ''}`
-                  : xe
-                    ? `Coach\xE9 par @${xe.username}`
+              {athletes.length > 0 && myCoach
+                ? `${athletes.length} coach\xE9${athletes.length > 1 ? 's' : ''} \xB7 coach\xE9 par @${myCoach.username}`
+                : athletes.length > 0
+                  ? `${athletes.length} athl\xE8te${athletes.length > 1 ? 's' : ''} suivi${athletes.length > 1 ? 's' : ''}`
+                  : myCoach
+                    ? `Coach\xE9 par @${myCoach.username}`
                     : "Coacher quelqu'un ou être coaché"}
             </div>
           </div>

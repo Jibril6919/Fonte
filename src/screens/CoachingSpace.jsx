@@ -31,54 +31,54 @@ import { AthleteLibrary } from '../components/AthleteLibrary';
 
 export function CoachingSpace({
   _k,
-  $g,
+  athleteSearchResults,
   $k,
   setProgramNav,
-  bl,
-  Bu,
-  Cf,
+  setCoachOfferSheet,
+  chatMessages,
+  sentCoachingOffers,
   Ck,
-  Cl,
+  dietPlanSending,
   Cx,
-  Dw,
+  athleteDataLoading,
   Dx,
-  Ef,
-  Ew,
+  setChatDraft,
+  unreadCoachMessages,
   Ft,
-  Fw,
+  expandedAthleteWorkoutId,
   Gg,
   Gu,
   setProfilePage,
-  Hg,
+  setCoachingTab,
   Hu,
-  If,
+  coachingTab,
   coachReviewView,
-  Je,
-  Jg,
-  ju,
-  ka,
-  Kg,
-  kl,
+  athletes,
+  setAthletePeriod,
+  setUnreadAthleteMessages,
+  setSpaceSwitcherOpen,
+  athleteDataUpdatedAt,
+  chatDraft,
   Kn,
   Ku,
-  La,
-  Le,
+  athleteTab,
+  selectedAthlete,
   Lk,
-  Ll,
-  Mf,
+  setUnreadCoachMessages,
+  athletePeriod,
   monthReviews,
   setCoachReviewView,
-  Nf,
+  coachingBusy,
   newAthleteProgramName,
   os,
   Pk,
-  Pr,
-  Pw,
-  Qg,
+  setSelectedAthlete,
+  setAthleteSearch,
+  setExpandedAthleteWorkoutId,
   qk,
-  qn,
+  coachOfferSheet,
   reviews,
-  Rf,
+  setAthleteTab,
   myProfile,
   Rw,
   Se,
@@ -86,25 +86,25 @@ export function CoachingSpace({
   setSpace,
   setTab,
   setToast,
-  Sf,
+  coachingMessage,
   space,
-  ss,
+  unreadAthleteMessages,
   tab,
   setNewAthleteProgramName,
   toast,
-  Tr,
-  Ug,
+  setAthleteData,
+  athleteSearch,
   Uk,
   user,
-  Vg,
+  chatSending,
   Vk,
   W,
-  We,
+  athleteData,
   wx,
-  xe,
+  myCoach,
   setLibraryTab,
   zk,
-  zn,
+  coachingOffers,
   zzBk,
   zzChat,
   zzCoachKcal,
@@ -126,18 +126,18 @@ export function CoachingSpace({
   return (
     <div className="pb-32">
       <ScreenHeader
-        onMenu={() => ka(true)}
+        onMenu={() => setSpaceSwitcherOpen(true)}
         badge={Se.coaching}
         title={tab === 'mycoach' ? 'Mon coach' : 'Mes coachés'}
         sub={
           tab === 'mycoach'
-            ? xe
-              ? '@' + xe.username
-              : zn.length
+            ? myCoach
+              ? '@' + myCoach.username
+              : coachingOffers.length
                 ? 'Proposition en attente'
                 : 'Aucun coach'
-            : Je.length
-              ? `${Je.length} athl\xE8te${Je.length > 1 ? 's' : ''} suivi${Je.length > 1 ? 's' : ''}`
+            : athletes.length
+              ? `${athletes.length} athl\xE8te${athletes.length > 1 ? 's' : ''} suivi${athletes.length > 1 ? 's' : ''}`
               : "Aucun athlète pour l'instant"
         }
       />
@@ -146,22 +146,28 @@ export function CoachingSpace({
           <>
             {space !== 'coaching' && (
               <div className="seg mb-4">
-                <button onClick={() => Hg('athletes')} className={If === 'athletes' ? 'on' : ''}>
+                <button
+                  onClick={() => setCoachingTab('athletes')}
+                  className={coachingTab === 'athletes' ? 'on' : ''}
+                >
                   Mes coachés
                 </button>
-                <button onClick={() => Hg('coach')} className={If === 'coach' ? 'on' : ''}>
+                <button
+                  onClick={() => setCoachingTab('coach')}
+                  className={coachingTab === 'coach' ? 'on' : ''}
+                >
                   Mon coach
                 </button>
               </div>
             )}
-            {Sf && (
+            {coachingMessage && (
               <p
                 className="text-[12px] mb-3"
                 style={{
-                  color: Sf.ok ? 'var(--ac)' : '#E5484D',
+                  color: coachingMessage.ok ? 'var(--ac)' : '#E5484D',
                 }}
               >
-                {Sf.text}
+                {coachingMessage.text}
               </p>
             )}
             {Vk === 'athletes' ? (
@@ -169,8 +175,8 @@ export function CoachingSpace({
                 <div className="lbl mb-1.5">Proposer un coaching</div>
                 <div className="flex gap-2 mb-4">
                   <input
-                    value={Ug}
-                    onChange={(o) => Pw(o.target.value)}
+                    value={athleteSearch}
+                    onChange={(o) => setAthleteSearch(o.target.value)}
                     onKeyDown={(o) => {
                       if (o.key === 'Enter') {
                         Dx();
@@ -181,13 +187,17 @@ export function CoachingSpace({
                     autoCorrect="off"
                     className="tinput flex-1 min-w-0"
                   />
-                  <button onClick={Dx} disabled={Nf} className="btn-ac px-4 disabled:opacity-50">
+                  <button
+                    onClick={Dx}
+                    disabled={coachingBusy}
+                    className="btn-ac px-4 disabled:opacity-50"
+                  >
                     Chercher
                   </button>
                 </div>
-                {$g.length > 0 && (
+                {athleteSearchResults.length > 0 && (
                   <div className="card mb-4">
-                    {$g.map((o) => (
+                    {athleteSearchResults.map((o) => (
                       <div key={o.id} className="flex items-center gap-3 px-4 py-3 hl-b">
                         <Avatar src={o.avatar} name={o.username} size={34} />
                         <span className="text-[14px] flex-1 truncate">@{o.username}</span>
@@ -196,7 +206,7 @@ export function CoachingSpace({
                         ) : (
                           <button
                             onClick={() => zk(o.id)}
-                            disabled={Nf}
+                            disabled={coachingBusy}
                             className="btn-ac px-3 py-1.5 text-[12.5px] shrink-0 disabled:opacity-50"
                           >
                             Proposer
@@ -206,11 +216,11 @@ export function CoachingSpace({
                     ))}
                   </div>
                 )}
-                {Cf.length > 0 && (
+                {sentCoachingOffers.length > 0 && (
                   <>
                     <div className="lbl mb-1.5">En attente de réponse</div>
                     <div className="card mb-4">
-                      {Cf.map((o) => (
+                      {sentCoachingOffers.map((o) => (
                         <div key={o.linkId} className="flex items-center gap-3 px-4 py-3 hl-b">
                           <Avatar src={o.avatar} name={o.username} size={34} />
                           <span className="text-[14px] flex-1 truncate">@{o.username}</span>
@@ -229,14 +239,14 @@ export function CoachingSpace({
                   </>
                 )}
                 <div className="lbl mb-1.5">Mes coachés</div>
-                {Je.length === 0 ? (
+                {athletes.length === 0 ? (
                   <p className="text-[13px] faint py-3">
                     Aucun athlète pour l'instant. Cherche un pseudo ci-dessus pour proposer un
                     coaching.
                   </p>
                 ) : (
                   <div className="space-y-2">
-                    {Je.map((o) => {
+                    {athletes.map((o) => {
                       let u = o.manages || {};
                       let c = [u.reviews && 'bilans', u.body && 'suivi', u.rpe && 'RPE'].filter(
                         Boolean,
@@ -251,14 +261,14 @@ export function CoachingSpace({
                           <div className="min-w-0 flex-1">
                             <div className="text-[15px] font-semibold truncate">@{o.username}</div>
                             <div className="text-[11px] sub mt-0.5 truncate">
-                              {(ss[o.id] || 0) > 0
-                                ? `${ss[o.id]} message${ss[o.id] > 1 ? 's' : ''} non lu${ss[o.id] > 1 ? 's' : ''}`
+                              {(unreadAthleteMessages[o.id] || 0) > 0
+                                ? `${unreadAthleteMessages[o.id]} message${unreadAthleteMessages[o.id] > 1 ? 's' : ''} non lu${unreadAthleteMessages[o.id] > 1 ? 's' : ''}`
                                 : c.length
                                   ? `Tu g\xE8res : ${c.join(' · ')}`
                                   : 'Suivi seul — tu ne gères aucun réglage'}
                             </div>
                           </div>
-                          {(ss[o.id] || 0) > 0 && (
+                          {(unreadAthleteMessages[o.id] || 0) > 0 && (
                             <span
                               className="min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0"
                               style={{
@@ -266,7 +276,7 @@ export function CoachingSpace({
                                 color: 'var(--onac)',
                               }}
                             >
-                              {ss[o.id]}
+                              {unreadAthleteMessages[o.id]}
                             </span>
                           )}
                           <ChevronRightIcon size={16} className="faint shrink-0" />
@@ -281,15 +291,15 @@ export function CoachingSpace({
               </>
             ) : (
               <>
-                {zn.length > 0 && (
+                {coachingOffers.length > 0 && (
                   <>
                     <div className="lbl mb-1.5">
-                      Proposition{zn.length > 1 ? 's' : ''}
+                      Proposition{coachingOffers.length > 1 ? 's' : ''}
                       {' reçue'}
-                      {zn.length > 1 ? 's' : ''}
+                      {coachingOffers.length > 1 ? 's' : ''}
                     </div>
                     <div className="card mb-4">
-                      {zn.map((o) => (
+                      {coachingOffers.map((o) => (
                         <div key={o.linkId} className="flex items-center gap-3 px-4 py-3 hl-b">
                           <Avatar src={o.avatar} name={o.username} size={34} />
                           <div className="min-w-0 flex-1">
@@ -297,7 +307,7 @@ export function CoachingSpace({
                             <div className="text-[10.5px] faint">veut devenir ton coach</div>
                           </div>
                           <button
-                            onClick={() => bl(o)}
+                            onClick={() => setCoachOfferSheet(o)}
                             className="btn-ac px-3 py-1.5 text-[12.5px] shrink-0"
                           >
                             Voir
@@ -308,13 +318,15 @@ export function CoachingSpace({
                   </>
                 )}
                 <div className="lbl mb-1.5">Mon coach</div>
-                {xe ? (
+                {myCoach ? (
                   <div className="card p-4">
                     <div className="flex items-center gap-3">
-                      <Avatar src={xe.avatar} name={xe.username} size={44} />
+                      <Avatar src={myCoach.avatar} name={myCoach.username} size={44} />
                       <div className="min-w-0 flex-1">
-                        <div className="text-[15px] font-semibold truncate">@{xe.username}</div>
-                        <div className="text-[11px] sub">{reviewCadenceLabel(xe.cadence)}</div>
+                        <div className="text-[15px] font-semibold truncate">
+                          @{myCoach.username}
+                        </div>
+                        <div className="text-[11px] sub">{reviewCadenceLabel(myCoach.cadence)}</div>
                       </div>
                     </div>
                     <div
@@ -360,7 +372,7 @@ export function CoachingSpace({
                       </div>
                     )}
                     <ConfirmButton
-                      onConfirm={() => Gu(xe.linkId)}
+                      onConfirm={() => Gu(myCoach.linkId)}
                       className="w-full mt-3 py-2.5 rounded-xl text-[13px] font-medium"
                       label="Mettre fin au coaching ?"
                       style={{
@@ -382,9 +394,9 @@ export function CoachingSpace({
                     apparaîtra ici.
                   </p>
                 )}
-                {xe &&
+                {myCoach &&
                   (() => {
-                    let o = xe.cadence || 'week';
+                    let o = myCoach.cadence || 'week';
                     let u = !!reviews.find((m) => m.weekStart === startOfWeek(Date.now()));
                     let c = !!monthReviews.find((m) => m.monthStart === startOfMonth(Date.now()));
                     let p = [];
@@ -418,7 +430,7 @@ export function CoachingSpace({
                                 : `Bilan ${p.join(' et ')} \xE0 r\xE9diger`}
                             </div>
                             <div className="text-[11px] sub mt-0.5">
-                              {reviewCadenceLabel(xe.cadence)}
+                              {reviewCadenceLabel(myCoach.cadence)}
                             </div>
                           </div>
                           <ChevronRightIcon size={15} className="faint shrink-0" />
@@ -426,34 +438,34 @@ export function CoachingSpace({
                       </div>
                     );
                   })()}
-                {xe && (
+                {myCoach && (
                   <div className="mt-4">
                     <div className="lbl mb-2">Messages</div>
                     <button
                       onClick={() => {
                         zzSetChat({
-                          coach: xe.id,
+                          coach: myCoach.id,
                           athlete: user.id,
-                          name: xe.username,
-                          avatar: xe.avatar,
+                          name: myCoach.username,
+                          avatar: myCoach.avatar,
                         });
-                        Hu(xe.id, user.id);
-                        Ll(0);
+                        Hu(myCoach.id, user.id);
+                        setUnreadCoachMessages(0);
                       }}
                       className="card w-full flex items-center gap-3 p-3.5 text-left active-dim"
                     >
-                      <Avatar src={xe.avatar} name={xe.username} size={42} />
+                      <Avatar src={myCoach.avatar} name={myCoach.username} size={42} />
                       <div className="min-w-0 flex-1">
                         <div className="text-[14.5px] font-semibold tracking-tight truncate">
-                          @{xe.username}
+                          @{myCoach.username}
                         </div>
                         <div className="text-[11.5px] sub truncate">
-                          {Ew > 0
-                            ? `${Ew} message${Ew > 1 ? 's' : ''} non lu${Ew > 1 ? 's' : ''}`
+                          {unreadCoachMessages > 0
+                            ? `${unreadCoachMessages} message${unreadCoachMessages > 1 ? 's' : ''} non lu${unreadCoachMessages > 1 ? 's' : ''}`
                             : 'Ouvrir la conversation'}
                         </div>
                       </div>
-                      {Ew > 0 ? (
+                      {unreadCoachMessages > 0 ? (
                         <span
                           className="text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0"
                           style={{
@@ -461,7 +473,7 @@ export function CoachingSpace({
                             color: 'var(--onac)',
                           }}
                         >
-                          {Ew}
+                          {unreadCoachMessages}
                         </span>
                       ) : (
                         <span className="faint text-[18px] shrink-0">›</span>
@@ -564,15 +576,15 @@ export function CoachingSpace({
           >
             <div className="max-w-md mx-auto w-full">
               {zzOlder ? <p className="text-[11px] faint text-center py-3">Chargement…</p> : null}
-              {!zzMore && Bu.length > 0 ? (
+              {!zzMore && chatMessages.length > 0 ? (
                 <p className="text-[10px] faint text-center py-3">Début de la conversation</p>
               ) : null}
-              {Bu.length === 0 ? (
+              {chatMessages.length === 0 ? (
                 <p className="text-[13px] faint text-center py-10">Aucun message pour l'instant.</p>
               ) : (
-                Bu.map((zo, zi) => {
+                chatMessages.map((zo, zi) => {
                   let zu = zo.sender === user?.id;
-                  let zp = zi > 0 ? Bu[zi - 1] : null;
+                  let zp = zi > 0 ? chatMessages[zi - 1] : null;
                   let zd =
                     !zp ||
                     new Date(zp.created_at).toDateString() !==
@@ -669,7 +681,7 @@ export function CoachingSpace({
                 />
               </label>
               <textarea
-                value={kl}
+                value={chatDraft}
                 rows={1}
                 placeholder="Message…"
                 className="tinput flex-1 min-w-0 resize-none"
@@ -678,7 +690,7 @@ export function CoachingSpace({
                   overflowY: 'auto',
                 }}
                 onChange={(zo) => {
-                  Ef(zo.target.value);
+                  setChatDraft(zo.target.value);
                   zo.target.style.height = 'auto';
                   zo.target.style.height = Math.min(zo.target.scrollHeight, 120) + 'px';
                 }}
@@ -688,7 +700,7 @@ export function CoachingSpace({
                   zzStick.current = true;
                   wx(zzChat.coach, zzChat.athlete);
                 }}
-                disabled={Vg || !kl.trim()}
+                disabled={chatSending || !chatDraft.trim()}
                 className="btn-ac shrink-0 disabled:opacity-40 rounded-xl"
                 style={{
                   width: 38,
@@ -765,7 +777,7 @@ export function CoachingSpace({
           />
         </div>
       )}
-      {Le && (
+      {selectedAthlete && (
         <div
           className="fixed inset-0 z-[58] flex flex-col"
           style={{
@@ -781,8 +793,8 @@ export function CoachingSpace({
             >
               <button
                 onClick={() => {
-                  Pr(null);
-                  Tr(null);
+                  setSelectedAthlete(null);
+                  setAthleteData(null);
                 }}
                 className="flex items-center gap-1 text-[13px] sub"
               >
@@ -791,31 +803,36 @@ export function CoachingSpace({
               </button>
             </div>
             <div className="flex items-center gap-3 mt-2 mb-4">
-              <Avatar src={Le.avatar} name={Le.username} size={52} />
+              <Avatar src={selectedAthlete.avatar} name={selectedAthlete.username} size={52} />
               <div className="min-w-0">
-                <div className="text-[20px] font-bold tracking-tight truncate">@{Le.username}</div>
+                <div className="text-[20px] font-bold tracking-tight truncate">
+                  @{selectedAthlete.username}
+                </div>
                 <div className="text-[11px] sub">
-                  {reviewCadenceLabel(Le.cadence)}
-                  {Kg ? ` \xB7 maj ${formatDayMonth(new Date(Kg).getTime())}` : ''}
+                  {reviewCadenceLabel(selectedAthlete.cadence)}
+                  {athleteDataUpdatedAt
+                    ? ` \xB7 maj ${formatDayMonth(new Date(athleteDataUpdatedAt).getTime())}`
+                    : ''}
                 </div>
               </div>
             </div>
-            {Dw ? (
+            {athleteDataLoading ? (
               <p className="text-[13px] sub py-6 text-center">Chargement du suivi…</p>
-            ) : We ? (
+            ) : athleteData ? (
               (() => {
-                let o = We.unit || 'kg';
+                let o = athleteData.unit || 'kg';
                 let u = Date.now();
                 let c = {
                   '1m': 30,
                   '3m': 90,
                   '6m': 182,
                 };
-                let p = (v) => (Mf === 'all' ? true : u - v <= c[Mf] * 86400000);
-                let m = (We.workouts || [])
+                let p = (v) =>
+                  athletePeriod === 'all' ? true : u - v <= c[athletePeriod] * 86400000;
+                let m = (athleteData.workouts || [])
                   .filter((v) => p(v.date))
                   .sort((v, k) => k.date - v.date);
-                let x = (We.body || []).filter((v) => p(v.date));
+                let x = (athleteData.body || []).filter((v) => p(v.date));
                 let w = x
                   .filter((v) => v.weight != null)
                   .map((v) => ({
@@ -823,7 +840,7 @@ export function CoachingSpace({
                     weight: v.weight,
                   }))
                   .sort((v, k) => v.date - k.date);
-                let N = We.adherence?.goal || {
+                let N = athleteData.adherence?.goal || {
                   type: 'none',
                 };
                 let _ = N.type === 'count' ? N.target : null;
@@ -843,18 +860,18 @@ export function CoachingSpace({
                         <button
                           key={v}
                           onClick={() => {
-                            Rf(v);
+                            setAthleteTab(v);
                             if (v === 'msg') {
-                              Hu(user.id, Le.id);
-                              ju((P) => ({
+                              Hu(user.id, selectedAthlete.id);
+                              setUnreadAthleteMessages((P) => ({
                                 ...P,
-                                [Le.id]: 0,
+                                [selectedAthlete.id]: 0,
                               }));
                             }
                           }}
                           className="relative py-2 rounded-xl text-[12px] font-medium"
                           style={
-                            La === v
+                            athleteTab === v
                               ? {
                                   background: 'var(--ac)',
                                   color: 'var(--onac)',
@@ -866,7 +883,7 @@ export function CoachingSpace({
                           }
                         >
                           {k}
-                          {v === 'msg' && (ss[Le.id] || 0) > 0 && (
+                          {v === 'msg' && (unreadAthleteMessages[selectedAthlete.id] || 0) > 0 && (
                             <span
                               className="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full flex items-center justify-center text-[9px] font-bold"
                               style={{
@@ -874,19 +891,19 @@ export function CoachingSpace({
                                 color: 'var(--onac)',
                               }}
                             >
-                              {ss[Le.id]}
+                              {unreadAthleteMessages[selectedAthlete.id]}
                             </span>
                           )}
                         </button>
                       ))}
                     </div>
-                    {!(We.workouts || []).length && !(We.body || []).length && (
+                    {!(athleteData.workouts || []).length && !(athleteData.body || []).length && (
                       <p className="text-[11.5px] faint mb-3 leading-relaxed">
                         Il n'a encore rien publié. Tu peux déjà régler son suivi, lui envoyer un
                         programme, un plan alimentaire ou un message.
                       </p>
                     )}
-                    {(La === 'workouts' || La === 'body') && (
+                    {(athleteTab === 'workouts' || athleteTab === 'body') && (
                       <div className="flex gap-1.5 mb-3 flex-wrap">
                         {[
                           ['all', 'Tout'],
@@ -896,10 +913,10 @@ export function CoachingSpace({
                         ].map(([v, k]) => (
                           <button
                             key={v}
-                            onClick={() => Jg(v)}
+                            onClick={() => setAthletePeriod(v)}
                             className="px-3 py-1 rounded-full text-[12px]"
                             style={
-                              Mf === v
+                              athletePeriod === v
                                 ? {
                                     background: 'var(--hl-b)',
                                     color: 'var(--ac)',
@@ -915,17 +932,17 @@ export function CoachingSpace({
                         ))}
                       </div>
                     )}
-                    {La === 'workouts' &&
+                    {athleteTab === 'workouts' &&
                       (m.length === 0 ? (
                         <p className="text-[13px] faint py-4">Aucune séance sur cette période.</p>
                       ) : (
                         <div className="space-y-2">
                           {m.map((v) => {
-                            let k = Fw === v.id;
+                            let k = expandedAthleteWorkoutId === v.id;
                             return (
                               <div key={v.id} className="card overflow-hidden">
                                 <button
-                                  onClick={() => Qg(k ? null : v.id)}
+                                  onClick={() => setExpandedAthleteWorkoutId(k ? null : v.id)}
                                   className="w-full p-3.5 text-left"
                                 >
                                   <div className="flex items-baseline justify-between gap-2">
@@ -1014,9 +1031,9 @@ export function CoachingSpace({
                           })}
                         </div>
                       ))}
-                    {La === 'body' &&
+                    {athleteTab === 'body' &&
                       (() => {
-                        let v = We.modules || {};
+                        let v = athleteData.modules || {};
                         let k = v.bodyTracking !== false;
                         let P = v.bodyMode || 'day';
                         return (
@@ -1120,7 +1137,7 @@ export function CoachingSpace({
                                           {' »'}
                                         </div>
                                       )}
-                                      {(A.photoKeys || []).some((R) => We.photos?.[R]) && (
+                                      {(A.photoKeys || []).some((R) => athleteData.photos?.[R]) && (
                                         <div
                                           className="flex gap-1.5 mt-2 overflow-x-auto"
                                           style={{
@@ -1128,11 +1145,11 @@ export function CoachingSpace({
                                           }}
                                         >
                                           {(A.photoKeys || [])
-                                            .filter((R) => We.photos?.[R])
+                                            .filter((R) => athleteData.photos?.[R])
                                             .map((R) => (
                                               <img
                                                 key={R}
-                                                src={We.photos[R]}
+                                                src={athleteData.photos[R]}
                                                 alt=""
                                                 className="w-20 h-24 rounded-lg object-cover shrink-0"
                                               />
@@ -1147,7 +1164,7 @@ export function CoachingSpace({
                           </>
                         );
                       })()}
-                    {La === 'adherence' && (
+                    {athleteTab === 'adherence' && (
                       <div className="card p-4">
                         <div className="lbl mb-1">Objectif</div>
                         <div className="text-[13px] mb-3">
@@ -1159,7 +1176,7 @@ export function CoachingSpace({
                         </div>
                         <div className="lbl mb-2">12 dernières semaines</div>
                         <div className="space-y-1.5">
-                          {(We.adherence?.weeks || []).map((v, k) => {
+                          {(athleteData.adherence?.weeks || []).map((v, k) => {
                             let P = _ ? v.done >= _ : v.done > 0;
                             let A = _ ? Math.min(100, (v.done / _) * 100) : v.done > 0 ? 100 : 0;
                             return (
@@ -1196,20 +1213,22 @@ export function CoachingSpace({
                         </div>
                       </div>
                     )}
-                    {La === 'diet' && zzCoachKcal(We)}
-                    {La === 'diet' &&
+                    {athleteTab === 'diet' && zzCoachKcal(athleteData)}
+                    {athleteTab === 'diet' &&
                       (() => {
-                        let v = !!(Je.find((H) => H.id === Le.id) || Le).manages?.diet;
+                        let v = !!(
+                          athletes.find((H) => H.id === selectedAthlete.id) || selectedAthlete
+                        ).manages?.diet;
                         let k = Rw || {
                           tdee: {
-                            ...(We.tdee || {
+                            ...(athleteData.tdee || {
                               gender: 'm',
                               activity: 1,
                               scenario: 'maintain',
                               diet: 'moderate',
                             }),
                           },
-                          meals: (We.dietPlan?.meals || []).map((H) => ({
+                          meals: (athleteData.dietPlan?.meals || []).map((H) => ({
                             ...H,
                           })),
                         };
@@ -1424,7 +1443,7 @@ export function CoachingSpace({
                                         ...x,
                                       },
                                     }),
-                                  We.unit,
+                                  athleteData.unit,
                                 )}
                                 <div className="lbl mb-1.5">Répartition des macros</div>
                                 <div className="grid grid-cols-3 gap-2 mb-2">
@@ -1631,7 +1650,7 @@ export function CoachingSpace({
                               </div>
                               <button
                                 onClick={() =>
-                                  _k(Le.id, {
+                                  _k(selectedAthlete.id, {
                                     tdee: k.tdee,
                                     plan: {
                                       meals: k.meals.filter(
@@ -1641,10 +1660,10 @@ export function CoachingSpace({
                                     },
                                   })
                                 }
-                                disabled={Cl}
+                                disabled={dietPlanSending}
                                 className="btn-ac w-full py-3.5 disabled:opacity-50"
                               >
-                                {Cl ? '…' : 'Envoyer le plan alimentaire'}
+                                {dietPlanSending ? '…' : 'Envoyer le plan alimentaire'}
                               </button>
                               <p className="text-[10.5px] faint mt-2 leading-relaxed">
                                 Il recevra un onglet Nutrition dans son carnet, avec ses besoins,
@@ -1663,7 +1682,7 @@ export function CoachingSpace({
                                 besoins caloriques et son plan de repas.
                               </p>
                               <button
-                                onClick={() => Rf('settings')}
+                                onClick={() => setAthleteTab('settings')}
                                 className="btn-ac w-full py-2.5 text-[12.5px]"
                               >
                                 Ouvrir les réglages
@@ -1672,11 +1691,12 @@ export function CoachingSpace({
                           );
                         }
                       })()}
-                    {La === 'settings' &&
+                    {athleteTab === 'settings' &&
                       (() => {
-                        let v = Je.find((A) => A.id === Le.id) || Le;
+                        let v =
+                          athletes.find((A) => A.id === selectedAthlete.id) || selectedAthlete;
                         let k = v.manages || {};
-                        let P = We.modules || {};
+                        let P = athleteData.modules || {};
                         return (
                           <>
                             <div className="card p-4 mb-3">
@@ -1726,7 +1746,7 @@ export function CoachingSpace({
                                     value={P.reviewsOn !== false}
                                     onChange={(A) =>
                                       Kn(
-                                        Le.id,
+                                        selectedAthlete.id,
                                         {
                                           reviewsOn: A,
                                         },
@@ -1783,7 +1803,7 @@ export function CoachingSpace({
                                     value={P.bodyTracking !== false}
                                     onChange={(A) =>
                                       Kn(
-                                        Le.id,
+                                        selectedAthlete.id,
                                         {
                                           bodyTracking: A,
                                         },
@@ -1799,14 +1819,14 @@ export function CoachingSpace({
                                       <button
                                         onClick={() =>
                                           Kn(
-                                            Le.id,
+                                            selectedAthlete.id,
                                             {
                                               bodyMode: 'day',
                                             },
                                             'Relevés au jour',
                                           )
                                         }
-                                        disabled={Cl}
+                                        disabled={dietPlanSending}
                                         className="pill flex-1"
                                         style={
                                           (P.bodyMode || 'day') === 'day'
@@ -1823,14 +1843,14 @@ export function CoachingSpace({
                                       <button
                                         onClick={() =>
                                           Kn(
-                                            Le.id,
+                                            selectedAthlete.id,
                                             {
                                               bodyMode: 'week',
                                             },
                                             'Relevés en moyenne hebdo',
                                           )
                                         }
-                                        disabled={Cl}
+                                        disabled={dietPlanSending}
                                         className="pill flex-1"
                                         style={
                                           P.bodyMode === 'week'
@@ -1866,7 +1886,7 @@ export function CoachingSpace({
                                     value={!!P.showRpe}
                                     onChange={(A) =>
                                       Kn(
-                                        Le.id,
+                                        selectedAthlete.id,
                                         {
                                           showRpe: A,
                                         },
@@ -1896,7 +1916,7 @@ export function CoachingSpace({
                                     value={P.kcalOn === true}
                                     onChange={(A) =>
                                       Kn(
-                                        Le.id,
+                                        selectedAthlete.id,
                                         A
                                           ? {
                                               alimOn: true,
@@ -1917,7 +1937,7 @@ export function CoachingSpace({
                             <ConfirmButton
                               onConfirm={() => {
                                 Gu(v.linkId);
-                                Pr(null);
+                                setSelectedAthlete(null);
                               }}
                               className="w-full py-3 rounded-2xl text-[13.5px] font-medium"
                               label="Mettre fin au coaching ?"
@@ -1936,14 +1956,14 @@ export function CoachingSpace({
                           </>
                         );
                       })()}
-                    {La === 'progs' && (
+                    {athleteTab === 'progs' && (
                       <>
                         <div className="lbl mb-2">Ses programmes</div>
-                        {(We.programs || []).filter((v) => !v.solo).length === 0 ? (
+                        {(athleteData.programs || []).filter((v) => !v.solo).length === 0 ? (
                           <p className="text-[13px] faint py-2 mb-3">Aucun programme.</p>
                         ) : (
                           <div className="space-y-2 mb-4">
-                            {(We.programs || [])
+                            {(athleteData.programs || [])
                               .filter((v) => !v.solo)
                               .map((v, k) => (
                                 <div key={k} className="card p-3">
@@ -1959,7 +1979,7 @@ export function CoachingSpace({
                                       </div>
                                     </div>
                                     <ConfirmButton
-                                      onConfirm={() => Cx(Le.id, v.id, v.name)}
+                                      onConfirm={() => Cx(selectedAthlete.id, v.id, v.name)}
                                       className="text-[12px] py-1 px-2 shrink-0"
                                       label="Retirer ce programme ?"
                                     >
@@ -1980,19 +2000,19 @@ export function CoachingSpace({
                           </div>
                         )}
                         <div className="lbl mb-2">Programmes que je lui construis</div>
-                        {Ku.filter((v) => v.forAthlete === Le.id).length === 0 ? (
+                        {Ku.filter((v) => v.forAthlete === selectedAthlete.id).length === 0 ? (
                           <p className="text-[12.5px] faint py-1 mb-2">
                             Aucun. Crée-lui un programme ci-dessous : tu l'édites comme les tiens,
                             et chaque modification lui est envoyée automatiquement.
                           </p>
                         ) : (
                           <div className="space-y-2 mb-2">
-                            {Ku.filter((v) => v.forAthlete === Le.id).map((v) => (
+                            {Ku.filter((v) => v.forAthlete === selectedAthlete.id).map((v) => (
                               <div key={v.id} className="card flex items-center gap-2 p-3">
                                 <button
                                   onClick={() => {
                                     setProfilePage(null);
-                                    Pr(null);
+                                    setSelectedAthlete(null);
                                     setProgramNav({
                                       programId: v.id,
                                     });
@@ -2012,7 +2032,7 @@ export function CoachingSpace({
                                 </button>
                                 <ConfirmButton
                                   onConfirm={() => {
-                                    Cx(Le.id, v.id, v.name);
+                                    Cx(selectedAthlete.id, v.id, v.name);
                                     setPrograms((k) => k.filter((P) => P.id !== v.id));
                                   }}
                                   className="text-[12px] py-1 px-2 shrink-0"
@@ -2042,12 +2062,12 @@ export function CoachingSpace({
                                     id: uid(),
                                     name: newAthleteProgramName.trim(),
                                     routines: [],
-                                    forAthlete: Le.id,
+                                    forAthlete: selectedAthlete.id,
                                   };
                                   setPrograms((P) => [...P, k]);
                                   setNewAthleteProgramName(null);
                                   setProfilePage(null);
-                                  Pr(null);
+                                  setSelectedAthlete(null);
                                   setProgramNav({
                                     programId: k.id,
                                   });
@@ -2068,12 +2088,12 @@ export function CoachingSpace({
                                   id: uid(),
                                   name: newAthleteProgramName.trim(),
                                   routines: [],
-                                  forAthlete: Le.id,
+                                  forAthlete: selectedAthlete.id,
                                 };
                                 setPrograms((k) => [...k, v]);
                                 setNewAthleteProgramName(null);
                                 setProfilePage(null);
-                                Pr(null);
+                                setSelectedAthlete(null);
                                 setProgramNav({
                                   programId: v.id,
                                 });
@@ -2094,7 +2114,10 @@ export function CoachingSpace({
                             + Créer un programme pour lui
                           </button>
                         )}
-                        <AthleteLibrary lib={zzBk(Le.id)} onDel={(v, k) => zzDelLib(Le.id, v, k)} />
+                        <AthleteLibrary
+                          lib={zzBk(selectedAthlete.id)}
+                          onDel={(v, k) => zzDelLib(selectedAthlete.id, v, k)}
+                        />
                         <div className="lbl mb-2">Ou lui envoyer un de mes programmes</div>
                         {Ft.length === 0 ? (
                           <p className="text-[13px] faint py-2">
@@ -2113,8 +2136,8 @@ export function CoachingSpace({
                                   </div>
                                 </div>
                                 <button
-                                  onClick={() => Ck(Le.id, v)}
-                                  disabled={Cl}
+                                  onClick={() => Ck(selectedAthlete.id, v)}
+                                  disabled={dietPlanSending}
                                   className="btn-ac px-3 py-1.5 text-[12.5px] shrink-0 disabled:opacity-50"
                                 >
                                   Envoyer
@@ -2129,28 +2152,32 @@ export function CoachingSpace({
                         </p>
                       </>
                     )}
-                    {La === 'msg' && (
+                    {athleteTab === 'msg' && (
                       <>
                         <button
                           onClick={() => {
                             zzSetChat({
                               coach: user.id,
-                              athlete: Le.id,
-                              name: Le.username,
-                              avatar: Le.avatar,
+                              athlete: selectedAthlete.id,
+                              name: selectedAthlete.username,
+                              avatar: selectedAthlete.avatar,
                             });
-                            Hu(user.id, Le.id);
-                            ju((zo) => ({
+                            Hu(user.id, selectedAthlete.id);
+                            setUnreadAthleteMessages((zo) => ({
                               ...zo,
-                              [Le.id]: 0,
+                              [selectedAthlete.id]: 0,
                             }));
                           }}
                           className="card w-full flex items-center gap-3 p-3.5 text-left active-dim"
                         >
-                          <Avatar src={Le.avatar} name={Le.username} size={42} />
+                          <Avatar
+                            src={selectedAthlete.avatar}
+                            name={selectedAthlete.username}
+                            size={42}
+                          />
                           <div className="min-w-0 flex-1">
                             <div className="text-[14.5px] font-semibold tracking-tight truncate">
-                              @{Le.username}
+                              @{selectedAthlete.username}
                             </div>
                             <div className="text-[11.5px] sub truncate">Ouvrir la conversation</div>
                           </div>
@@ -2162,14 +2189,14 @@ export function CoachingSpace({
                         </p>
                       </>
                     )}
-                    {La === 'reviews' &&
+                    {athleteTab === 'reviews' &&
                       (() => {
-                        let v = We.modules ? We.modules.reviewsOn : true;
-                        let k = (We.workouts || []).filter((F) => F.review).slice(0, 20);
-                        let P = (We.reviews || [])
+                        let v = athleteData.modules ? athleteData.modules.reviewsOn : true;
+                        let k = (athleteData.workouts || []).filter((F) => F.review).slice(0, 20);
+                        let P = (athleteData.reviews || [])
                           .slice()
                           .sort((F, re) => re.weekStart - F.weekStart);
-                        let A = (We.monthReviews || [])
+                        let A = (athleteData.monthReviews || [])
                           .slice()
                           .sort((F, re) => re.monthStart - F.monthStart);
                         let R = A.length > 0;
@@ -2265,13 +2292,13 @@ export function CoachingSpace({
           </div>
         </div>
       )}
-      {qn && (
+      {coachOfferSheet && (
         <div
           className="fixed inset-0 z-[60] flex items-end justify-center"
           style={{
             background: 'var(--overlay)',
           }}
-          onClick={() => bl(null)}
+          onClick={() => setCoachOfferSheet(null)}
         >
           <div
             className="w-full max-w-md rounded-t-3xl p-5 pb-8"
@@ -2283,9 +2310,11 @@ export function CoachingSpace({
             onClick={(o) => o.stopPropagation()}
           >
             <div className="flex items-center gap-3 mb-3">
-              <Avatar src={qn.avatar} name={qn.username} size={44} />
+              <Avatar src={coachOfferSheet.avatar} name={coachOfferSheet.username} size={44} />
               <div className="min-w-0">
-                <div className="text-[16px] font-semibold truncate">@{qn.username}</div>
+                <div className="text-[16px] font-semibold truncate">
+                  @{coachOfferSheet.username}
+                </div>
                 <div className="text-[12px] sub">veut devenir ton coach</div>
               </div>
             </div>
@@ -2327,14 +2356,14 @@ export function CoachingSpace({
               aussitôt le contrôle de tous tes réglages.
             </p>
             <button
-              onClick={() => qk(qn.linkId)}
-              disabled={Nf}
+              onClick={() => qk(coachOfferSheet.linkId)}
+              disabled={coachingBusy}
               className="btn-ac w-full py-3.5 mb-2 disabled:opacity-50"
             >
               J'accepte
             </button>
             <button
-              onClick={() => Gu(qn.linkId)}
+              onClick={() => Gu(coachOfferSheet.linkId)}
               className="w-full py-3 rounded-xl text-[14px] font-medium"
               style={{
                 background: 'var(--surface2)',
@@ -2343,7 +2372,10 @@ export function CoachingSpace({
             >
               Refuser
             </button>
-            <button onClick={() => bl(null)} className="w-full py-2.5 text-[13px] sub mt-1">
+            <button
+              onClick={() => setCoachOfferSheet(null)}
+              className="w-full py-2.5 text-[13px] sub mt-1"
+            >
               Plus tard
             </button>
           </div>

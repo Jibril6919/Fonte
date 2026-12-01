@@ -17,19 +17,19 @@ export function ProgramsListScreen({
   exercises,
   Ft,
   jx,
-  ka,
+  setSpaceSwitcherOpen,
   newExerciseFormOpen,
   Kk,
   newProgramName,
   rotationEditorOpen,
   setRotationEditorOpen,
   Nl,
-  oa,
+  muscleOptions,
   p,
   setImportCode,
   setNewProgramName,
   Rr,
-  rs,
+  addMuscle,
   Se,
   seen,
   setExercises,
@@ -73,7 +73,7 @@ export function ProgramsListScreen({
             }}
           />
         }
-        onMenu={user ? () => ka(true) : null}
+        onMenu={user ? () => setSpaceSwitcherOpen(true) : null}
         badge={Se.coaching}
       />
       <div className="px-5">
@@ -347,7 +347,7 @@ export function ProgramsListScreen({
               >
                 Tous
               </button>
-              {oa.map((zq) => (
+              {muscleOptions.map((zq) => (
                 <button
                   key={zq.id}
                   onClick={() => zzSetExoMus(zzExoMus === zq.id ? null : zq.id)}
@@ -383,8 +383,8 @@ export function ProgramsListScreen({
               <div className="mb-4">
                 <CreateExerciseForm
                   exercises={exercises}
-                  muscles={oa}
-                  onAddMuscle={rs}
+                  muscles={muscleOptions}
+                  onAddMuscle={addMuscle}
                   equips={zzEqAll}
                   onAddEquip={zzAddEq}
                   onCreate={(m) => {
@@ -404,7 +404,7 @@ export function ProgramsListScreen({
                   equips={zzEqAll}
                   onAddEquip={zzAddEq}
                   exercises={exercises}
-                  muscles={oa}
+                  muscles={muscleOptions}
                   onCreateExo={(m) => setExercises((x) => [...x, m])}
                   onCreate={(m) => {
                     setExercises((x) => [...x, m]);

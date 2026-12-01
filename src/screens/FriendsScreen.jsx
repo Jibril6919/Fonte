@@ -9,20 +9,20 @@ import { equipDisplay } from '../data/catalog';
 import { Sparkline } from '../components/charts';
 
 export function FriendsScreen({
-  _s,
-  _w,
+  friendDataTab,
+  expandedFriendWorkoutId,
   friendSearch,
   friendsMessage,
   blockedUsers,
   setFriendsView,
-  Dg,
+  setFriendPeriod,
   Dk,
   selectedFriend,
   friendSearchResults,
   incomingRequests,
   Fg,
   Fk,
-  Fu,
+  setFriendDataTab,
   Fx,
   setFriendsMessage,
   Hk,
@@ -30,13 +30,13 @@ export function FriendsScreen({
   profileDraft,
   friendDataLoading,
   setProfileDraft,
-  ka,
+  setSpaceSwitcherOpen,
   kf,
   socialBusy,
   friendsView,
   Mx,
   setFriendSearch,
-  Og,
+  setExpandedFriendWorkoutId,
   Ok,
   setSelectedFriend,
   myProfile,
@@ -45,7 +45,7 @@ export function FriendsScreen({
   friendsList,
   user,
   Vf,
-  vl,
+  friendPeriod,
   outgoingRequests,
   setFriendData,
   friendData,
@@ -54,7 +54,11 @@ export function FriendsScreen({
 }) {
   return (
     <div className="pb-32">
-      <ScreenHeader title="Amis" onMenu={user ? () => ka(true) : null} badge={Se.coaching} />
+      <ScreenHeader
+        title="Amis"
+        onMenu={user ? () => setSpaceSwitcherOpen(true) : null}
+        badge={Se.coaching}
+      />
       <div className="px-5">
         {friendsView === 'friend' && selectedFriend ? (
           <>
@@ -117,10 +121,10 @@ export function FriendsScreen({
                   '6m': 182,
                 };
                 let c = (v) => {
-                  if (vl === 'all') {
+                  if (friendPeriod === 'all') {
                     return true;
                   }
-                  if (vl === 'day') {
+                  if (friendPeriod === 'day') {
                     if (!kf) {
                       return true;
                     }
@@ -132,7 +136,7 @@ export function FriendsScreen({
                       k.getDate() === P.getDate()
                     );
                   }
-                  return o - v <= u[vl] * 24 * 60 * 60 * 1000;
+                  return o - v <= u[friendPeriod] * 24 * 60 * 60 * 1000;
                 };
                 let p = friendData.recentWorkouts || [];
                 let m = friendData.weights || [];
@@ -144,10 +148,10 @@ export function FriendsScreen({
                   <>
                     <div className="flex gap-1.5 mb-4">
                       <button
-                        onClick={() => Fu('workouts')}
+                        onClick={() => setFriendDataTab('workouts')}
                         className="flex-1 py-2 rounded-xl text-[13px] font-medium"
                         style={
-                          _s === 'workouts'
+                          friendDataTab === 'workouts'
                             ? {
                                 background: 'var(--ac)',
                                 color: 'var(--onac)',
@@ -162,10 +166,10 @@ export function FriendsScreen({
                       </button>
                       {N && (
                         <button
-                          onClick={() => Fu('weight')}
+                          onClick={() => setFriendDataTab('weight')}
                           className="flex-1 py-2 rounded-xl text-[13px] font-medium"
                           style={
-                            _s === 'weight'
+                            friendDataTab === 'weight'
                               ? {
                                   background: 'var(--ac)',
                                   color: 'var(--onac)',
@@ -181,10 +185,10 @@ export function FriendsScreen({
                       )}
                       {_ && (
                         <button
-                          onClick={() => Fu('programs')}
+                          onClick={() => setFriendDataTab('programs')}
                           className="flex-1 py-2 rounded-xl text-[13px] font-medium"
                           style={
-                            _s === 'programs'
+                            friendDataTab === 'programs'
                               ? {
                                   background: 'var(--ac)',
                                   color: 'var(--onac)',
@@ -199,7 +203,7 @@ export function FriendsScreen({
                         </button>
                       )}
                     </div>
-                    {(_s === 'workouts' || _s === 'weight') && (
+                    {(friendDataTab === 'workouts' || friendDataTab === 'weight') && (
                       <>
                         <div className="flex gap-1.5 mb-2 flex-wrap">
                           {[
@@ -211,10 +215,10 @@ export function FriendsScreen({
                           ].map(([v, k]) => (
                             <button
                               key={v}
-                              onClick={() => Dg(v)}
+                              onClick={() => setFriendPeriod(v)}
                               className="px-3 py-1 rounded-full text-[12px]"
                               style={
-                                vl === v
+                                friendPeriod === v
                                   ? {
                                       background: 'var(--hl-b)',
                                       color: 'var(--ac)',
@@ -229,7 +233,7 @@ export function FriendsScreen({
                             </button>
                           ))}
                         </div>
-                        {vl === 'day' && (
+                        {friendPeriod === 'day' && (
                           <input
                             type="date"
                             value={kf}
@@ -239,7 +243,7 @@ export function FriendsScreen({
                         )}
                       </>
                     )}
-                    {_s === 'workouts' &&
+                    {friendDataTab === 'workouts' &&
                       (x.length === 0 ? (
                         <p className="text-[13px] faint py-4">Aucune séance sur cette période.</p>
                       ) : (
@@ -250,11 +254,11 @@ export function FriendsScreen({
                             {x.length > 1 ? 's' : ''}
                           </div>
                           {x.map((v) => {
-                            let k = _w === v.id;
+                            let k = expandedFriendWorkoutId === v.id;
                             return (
                               <div key={v.id} className="card overflow-hidden">
                                 <button
-                                  onClick={() => Og(k ? null : v.id)}
+                                  onClick={() => setExpandedFriendWorkoutId(k ? null : v.id)}
                                   className="w-full p-3.5 text-left"
                                 >
                                   <div className="flex items-baseline justify-between mb-0.5">
@@ -344,7 +348,7 @@ export function FriendsScreen({
                           })}
                         </div>
                       ))}
-                    {_s === 'weight' &&
+                    {friendDataTab === 'weight' &&
                       N &&
                       (w.length === 0 ? (
                         <p className="text-[13px] faint py-4">
@@ -392,7 +396,7 @@ export function FriendsScreen({
                           </div>
                         </div>
                       ))}
-                    {_s === 'programs' && _ && (
+                    {friendDataTab === 'programs' && _ && (
                       <>
                         {friendsMessage && (
                           <p

@@ -14,10 +14,10 @@ export function ProfileScreen({
   history,
   setProfileDraft,
   Ju,
-  ka,
+  setSpaceSwitcherOpen,
   ku,
   Kx,
-  Me,
+  weightUnit,
   qf,
   Qu,
   myProfile,
@@ -27,7 +27,7 @@ export function ProfileScreen({
   calorieTarget,
   friendsList,
   user,
-  yl,
+  friendActivity,
 }) {
   return (
     <div className="pb-32 safe-top">
@@ -44,7 +44,7 @@ export function ProfileScreen({
             </button>
             {user && (
               <button
-                onClick={() => ka(true)}
+                onClick={() => setSpaceSwitcherOpen(true)}
                 className="relative p-2 -mr-2 sub active-dim"
                 aria-label="Changer d'espace"
               >
@@ -159,7 +159,7 @@ export function ProfileScreen({
                 </span>
                 <span className="block text-[11.5px] sub truncate mt-0.5">
                   {body.entries.length > 0
-                    ? `${body.entries[0].weight != null && body.entries[0].weight !== '' ? body.entries[0].weight + ' ' + Me : 'Relevé'} \xB7 ${formatDayMonth(body.entries[0].date)}${body.entries[0].weighins ? ' · moyenne' : ''}`
+                    ? `${body.entries[0].weight != null && body.entries[0].weight !== '' ? body.entries[0].weight + ' ' + weightUnit : 'Relevé'} \xB7 ${formatDayMonth(body.entries[0].date)}${body.entries[0].weighins ? ' · moyenne' : ''}`
                     : 'Poids, mensurations, photos'}
                 </span>
               </span>
@@ -234,7 +234,7 @@ export function ProfileScreen({
             <ChevronRightIcon size={16} className="faint shrink-0" />
           </button>
         </div>
-        {user && yl.length > 0 && (
+        {user && friendActivity.length > 0 && (
           <>
             <div className="lbl mb-2">Amis</div>
             <div className="card overflow-hidden mb-4">
@@ -256,11 +256,11 @@ export function ProfileScreen({
                     Activité des amis
                   </span>
                   <span className="block text-[11.5px] sub truncate mt-0.5">
-                    @{yl[0].username}
+                    @{friendActivity[0].username}
                     {' · '}
-                    {yl[0].workout.name || 'séance'}
+                    {friendActivity[0].workout.name || 'séance'}
                     {' · '}
-                    {formatDayMonth(yl[0].workout.date)}
+                    {formatDayMonth(friendActivity[0].workout.date)}
                   </span>
                 </span>
                 <ChevronRightIcon size={16} className="faint shrink-0" />

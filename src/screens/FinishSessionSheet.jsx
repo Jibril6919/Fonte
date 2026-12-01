@@ -12,7 +12,7 @@ export function FinishSessionSheet({
   cx,
   renderNow,
   Gn,
-  Me,
+  weightUnit,
   Ms,
   nk,
   Of,
@@ -55,7 +55,7 @@ export function FinishSessionSheet({
             Gn.volume > 0 || Gn.timeSec === 0
               ? {
                   v: Math.round(Gn.volume).toLocaleString(locale()),
-                  l: `Volume ${Me}`,
+                  l: `Volume ${weightUnit}`,
                 }
               : {
                   v: formatMinSec(Gn.timeSec),

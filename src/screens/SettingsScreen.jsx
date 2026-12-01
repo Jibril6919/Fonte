@@ -15,14 +15,14 @@ export function SettingsScreen({
   setRestMinutesDraft,
   muscleInputOpen,
   newMuscleName,
-  ka,
+  setSpaceSwitcherOpen,
   Kw,
   muscles,
   restSecondsDraft,
   oe,
   os,
   restMinutesDraft,
-  rs,
+  addMuscle,
   rx,
   Se,
   setEquipments,
@@ -32,8 +32,8 @@ export function SettingsScreen({
   settings,
   setNewMuscleName,
   user,
-  vt,
-  xe,
+  weeklyGoal,
+  myCoach,
   setRestSecondsDraft,
   setMuscleInputOpen,
   yt,
@@ -53,7 +53,11 @@ export function SettingsScreen({
 }) {
   return (
     <div className="pb-32">
-      <ScreenHeader title="Réglages" onMenu={user ? () => ka(true) : null} badge={Se.coaching} />
+      <ScreenHeader
+        title="Réglages"
+        onMenu={user ? () => setSpaceSwitcherOpen(true) : null}
+        badge={Se.coaching}
+      />
       <div className="px-5">
         <div className="mb-7">
           <button
@@ -250,7 +254,7 @@ export function SettingsScreen({
                 onChange={(o) => setNewMuscleName(o.target.value)}
                 onKeyDown={(o) => {
                   if (o.key === 'Enter' && newMuscleName.trim()) {
-                    rs(newMuscleName);
+                    addMuscle(newMuscleName);
                     setNewMuscleName('');
                     setMuscleInputOpen(false);
                   }
@@ -265,7 +269,7 @@ export function SettingsScreen({
               <button
                 onClick={() => {
                   if (newMuscleName.trim()) {
-                    rs(newMuscleName);
+                    addMuscle(newMuscleName);
                   }
                   setNewMuscleName('');
                   setMuscleInputOpen(false);
@@ -405,7 +409,7 @@ export function SettingsScreen({
                 l: 'Programme',
               },
             ]}
-            value={vt.type}
+            value={weeklyGoal.type}
             onChange={(o) =>
               setSettings((u) => ({
                 ...u,
@@ -421,7 +425,7 @@ export function SettingsScreen({
               }))
             }
           />
-          {vt.type === 'count' && (
+          {weeklyGoal.type === 'count' && (
             <div className="flex items-center gap-2 mt-3 flex-wrap">
               <span className="text-xs sub">Cible</span>
               <div className="flex items-center gap-1">
@@ -440,7 +444,7 @@ export function SettingsScreen({
                     }
                     className="w-9 h-9 rounded-xl data text-[16px] flex items-center justify-center"
                     style={
-                      (vt.target || 4) === o
+                      (weeklyGoal.target || 4) === o
                         ? {
                             background: 'var(--ac)',
                             color: 'var(--onac)',
@@ -458,7 +462,7 @@ export function SettingsScreen({
               <span className="text-xs sub">séances / semaine</span>
             </div>
           )}
-          {vt.type === 'program' && (
+          {weeklyGoal.type === 'program' && (
             <div className="mt-3">
               {Ft.length === 0 ? (
                 <p className="text-[12px] faint">Crée d'abord un programme pour le suivre.</p>
@@ -500,7 +504,7 @@ export function SettingsScreen({
                         }
                         className="pill"
                         style={
-                          vt.programId === o.id
+                          weeklyGoal.programId === o.id
                             ? {
                                 background: 'var(--ac)',
                                 color: 'var(--onac)',
@@ -589,7 +593,7 @@ export function SettingsScreen({
             {os.rpe ? (
               <span className="text-[10px] acc font-semibold shrink-0 text-right leading-tight">
                 Géré par
-                <br />@{xe.username}
+                <br />@{myCoach.username}
               </span>
             ) : (
               <Toggle
@@ -702,7 +706,7 @@ export function SettingsScreen({
             {os.body ? (
               <span className="text-[10px] acc font-semibold shrink-0 text-right leading-tight">
                 Géré par
-                <br />@{xe.username}
+                <br />@{myCoach.username}
               </span>
             ) : (
               <Toggle
@@ -727,7 +731,7 @@ export function SettingsScreen({
                 <p className="text-[12px] acc font-medium">
                   {(settings.bodyMode || 'day') === 'week' ? 'Moyenne hebdomadaire' : 'Par jour'}
                   {' — choisi par @'}
-                  {xe.username}
+                  {myCoach.username}
                 </p>
               ) : (
                 <div className="seg">
@@ -768,7 +772,7 @@ export function SettingsScreen({
             {os.kcal ? (
               <span className="text-[10px] acc font-semibold shrink-0 text-right leading-tight">
                 Géré par
-                <br />@{xe && xe.username}
+                <br />@{myCoach && myCoach.username}
               </span>
             ) : (
               <Toggle
@@ -794,7 +798,7 @@ export function SettingsScreen({
               {os.kcal ? (
                 <span className="text-[10px] acc font-semibold shrink-0 text-right leading-tight">
                   Géré par
-                  <br />@{xe && xe.username}
+                  <br />@{myCoach && myCoach.username}
                 </span>
               ) : (
                 <Toggle
@@ -840,7 +844,7 @@ export function SettingsScreen({
             {os.reviews ? (
               <span className="text-[10px] acc font-semibold shrink-0 text-right leading-tight">
                 Géré par
-                <br />@{xe.username}
+                <br />@{myCoach.username}
               </span>
             ) : (
               <Toggle

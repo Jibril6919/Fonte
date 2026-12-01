@@ -5,13 +5,13 @@ import { locale } from '../i18n/index';
 import { formatDayMonth } from '../lib/format';
 
 export function NutritionScreen({
-  ka,
+  setSpaceSwitcherOpen,
   ku,
   Se,
   settings,
   calorieTarget,
   user,
-  xe,
+  myCoach,
   zzAllMeals,
   zzSetAllMeals,
   zzSetMeal,
@@ -19,13 +19,13 @@ export function NutritionScreen({
   let o = settings.dietPlan || {};
   let u = o.meals || [];
   let c = u.reduce((m, x) => m + (parseFloat(x.kcal) || 0), 0);
-  let p = o.byCoach && xe ? xe.username : null;
+  let p = o.byCoach && myCoach ? myCoach.username : null;
   return (
     <div className="pb-32">
       <ScreenHeader
         title="Nutrition"
         sub={p ? `Plan de @${p}` : 'Ton plan alimentaire'}
-        onMenu={user ? () => ka(true) : null}
+        onMenu={user ? () => setSpaceSwitcherOpen(true) : null}
         badge={Se.coaching}
       />
       <div className="px-5">

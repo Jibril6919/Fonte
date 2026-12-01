@@ -29,17 +29,17 @@ export function RoutineScreen({
   Dt,
   Nl,
   Q,
-  qa,
+  exerciseInfoByName,
   addExerciseOpen,
   setExercises,
   settings,
   sx,
-  tx,
+  muscleBreakdownOf,
   setAddExerciseOpen,
   ve,
   Wn,
   setExerciseSheet,
-  Yg,
+  longPressProps,
   zzAddEqFor,
   zzAddExFor,
   zzAddMuFor,
@@ -258,7 +258,7 @@ export function RoutineScreen({
           </p>
         </div>
       )}
-      {ve.exercises.length > 0 && <MuscleBreakdown breakdown={tx(ve.exercises)} />}
+      {ve.exercises.length > 0 && <MuscleBreakdown breakdown={muscleBreakdownOf(ve.exercises)} />}
       <div className={ve.exercises.length > 0 ? 'card overflow-hidden mb-4' : 'mb-4'}>
         {ve.exercises.map((o, u) => {
           let c = zzLibR(o);
@@ -268,7 +268,7 @@ export function RoutineScreen({
                 kind: 'rotation',
                 cardioType: null,
               }
-            : qa(o.name);
+            : exerciseInfoByName(o.name);
           let x = m.kind === 'cardio';
           let w = m.kind === 'timed';
           let N = c;
@@ -324,7 +324,7 @@ export function RoutineScreen({
                 <div className="flex items-center gap-2 px-3.5 py-3 hl-b">
                   <div
                     className="flex-1 min-w-0 select-none"
-                    {...Yg(() => {
+                    {...longPressProps(() => {
                       if (ve.exercises.length > 1) {
                         setReorderMode('routine');
                       }

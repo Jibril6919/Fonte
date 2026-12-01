@@ -20,13 +20,13 @@ export function ExerciseDetailScreen({
   ll,
   ls,
   setExerciseHistoryFilter,
-  Me,
+  weightUnit,
   setExerciseDirty,
   nt,
   o,
-  oa,
+  muscleOptions,
   setExerciseDraft,
-  rs,
+  addMuscle,
   setExercises,
   exerciseHistoryFilter,
   u,
@@ -169,14 +169,14 @@ export function ExerciseDetailScreen({
           <div>
             <div className="lbl mb-1.5">Muscle (optionnel)</div>
             <MusclePicker
-              muscles={oa}
+              muscles={muscleOptions}
               value={nt.muscle}
               onChange={(p) =>
                 ls({
                   muscle: p,
                 })
               }
-              onAddMuscle={rs}
+              onAddMuscle={addMuscle}
             />
             <p className="text-[11px] faint mt-2">
               Exercice chronométré, saisi en minutes et secondes.
@@ -192,14 +192,14 @@ export function ExerciseDetailScreen({
             >
               <div className="lbl mb-1.5">Groupe musculaire</div>
               <MusclePicker
-                muscles={oa}
+                muscles={muscleOptions}
                 value={nt.muscle}
                 onChange={(p) =>
                   ls({
                     muscle: p,
                   })
                 }
-                onAddMuscle={rs}
+                onAddMuscle={addMuscle}
               />
             </div>
             <div
@@ -364,15 +364,15 @@ export function ExerciseDetailScreen({
                     </div>
                   ) : null}
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-[11px] sub">Charge ({Me})</span>
+                    <span className="text-[11px] sub">Charge ({weightUnit})</span>
                     {zc.best > 0 ? (
                       <span className="text-[11px] faint">
                         {'max '}
-                        {zc.best} {Me}
+                        {zc.best} {weightUnit}
                       </span>
                     ) : null}
                   </div>
-                  <ProgressChart points={zc.points} unit={Me} />
+                  <ProgressChart points={zc.points} unit={weightUnit} />
                   <p className="text-[10px] faint mt-2 leading-relaxed">
                     {zc.noFloor
                       ? 'Aucune fourchette de reps définie ici : toutes les séries comptent.'
@@ -450,7 +450,7 @@ export function ExerciseDetailScreen({
             {o.bestSet && (
               <div className="mb-3 pb-3 hl-b">
                 <span className="data text-2xl acc">
-                  {o.bestSet.weight} {Me}
+                  {o.bestSet.weight} {weightUnit}
                 </span>
                 <span className="text-xs sub ml-2">
                   {'× '}
@@ -468,7 +468,7 @@ export function ExerciseDetailScreen({
                   {p > 1 ? 's' : ''}
                 </span>
                 <span className="data text-[15px]">
-                  {m.weight} {Me}{' '}
+                  {m.weight} {weightUnit}{' '}
                   <span className="text-[10.5px] faint font-normal ml-1">
                     {formatDayMonth(m.date)}
                   </span>

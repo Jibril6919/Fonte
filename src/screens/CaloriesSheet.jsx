@@ -8,7 +8,7 @@ import { gapAmount, scenarioSettings } from '../lib/nutrition';
 import { GapPicker } from '../components/GapPicker';
 
 export function CaloriesSheet({
-  Me,
+  weightUnit,
   mg,
   setSettings,
   settings,
@@ -123,11 +123,11 @@ export function CaloriesSheet({
                   />
                 </div>
                 <div>
-                  <div className="text-[10px] sub mb-1">Poids ({Me})</div>
+                  <div className="text-[10px] sub mb-1">Poids ({weightUnit})</div>
                   <NumberInput
                     value={o.weight ?? ''}
                     onChange={(F) => u('weight', F)}
-                    placeholder={Me}
+                    placeholder={weightUnit}
                     className="w-full"
                   />
                 </div>
@@ -271,7 +271,7 @@ export function CaloriesSheet({
                           ...x,
                         },
                       })),
-                    Me,
+                    weightUnit,
                   )}
                   <div className="lbl mb-1.5">Répartition des macros</div>
                   <div className="grid grid-cols-3 gap-2 mb-2">

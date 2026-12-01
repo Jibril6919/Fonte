@@ -6,7 +6,7 @@ import { estimate1RM } from '../lib/stats';
 
 export function SessionDoneScreen({
   $n,
-  dt,
+  weekProgress,
   finishedSession,
   settings,
   setFinishedSession,
@@ -98,7 +98,7 @@ export function SessionDoneScreen({
             </div>
           </div>
         )}
-        {dt && (
+        {weekProgress && (
           <div className="card p-3.5 mt-2.5 text-left flex items-center gap-3">
             <FlameIcon
               size={22}
@@ -106,13 +106,13 @@ export function SessionDoneScreen({
               style={{
                 color: '#E5A23D',
               }}
-              fill={dt.met ? '#E5A23D' : 'none'}
+              fill={weekProgress.met ? '#E5A23D' : 'none'}
             />
             <div className="flex-1 min-w-0">
               <div className="text-[13px] font-semibold">
-                {dt.met
+                {weekProgress.met
                   ? 'Objectif de la semaine atteint !'
-                  : `${dt.done}/${dt.target} s\xE9ances cette semaine`}
+                  : `${weekProgress.done}/${weekProgress.target} s\xE9ances cette semaine`}
               </div>
               <div
                 className="h-1.5 rounded-full overflow-hidden mt-1.5"
@@ -123,7 +123,7 @@ export function SessionDoneScreen({
                 <div
                   className="h-full rounded-full"
                   style={{
-                    width: `${Math.min(100, (dt.done / dt.target) * 100)}%`,
+                    width: `${Math.min(100, (weekProgress.done / weekProgress.target) * 100)}%`,
                     background: '#E5A23D',
                   }}
                 />

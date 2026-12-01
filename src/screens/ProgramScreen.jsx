@@ -26,9 +26,9 @@ export function ProgramScreen({
   setReorderMode,
   programsView,
   setProgramsView,
-  Hg,
+  setCoachingTab,
   newRoutineDay,
-  Je,
+  athletes,
   setProgramNameDraft,
   Nl,
   Pk,
@@ -40,8 +40,8 @@ export function ProgramScreen({
   settings,
   setNewRoutineName,
   sx,
-  tx,
-  Yg,
+  muscleBreakdownOf,
+  longPressProps,
   setLibraryTab,
   programNameDraft,
 }) {
@@ -50,11 +50,11 @@ export function ProgramScreen({
       <button
         onClick={() => {
           if (Q.forAthlete) {
-            let o = Je.find((u) => u.id === Q.forAthlete);
+            let o = athletes.find((u) => u.id === Q.forAthlete);
             setProgramNav({});
             setLibraryTab('programs');
             setSpace('coaching');
-            Hg('athletes');
+            setCoachingTab('athletes');
             setTab('athletes');
             if (o) {
               Pk(o);
@@ -67,7 +67,7 @@ export function ProgramScreen({
       >
         <ChevronLeftIcon size={15} />{' '}
         {Q.forAthlete
-          ? '@' + ((Je.find((o) => o.id === Q.forAthlete) || {}).username || 'Mes coachés')
+          ? '@' + ((athletes.find((o) => o.id === Q.forAthlete) || {}).username || 'Mes coachés')
           : 'Programmes'}
       </button>
       <div className="flex items-center justify-between mb-5">
@@ -191,7 +191,7 @@ export function ProgramScreen({
       )}
       {Q.routines.some((o) => o.exercises.length > 0) && (
         <MuscleBreakdown
-          breakdown={tx(Q.routines.flatMap((o) => o.exercises))}
+          breakdown={muscleBreakdownOf(Q.routines.flatMap((o) => o.exercises))}
           extra={{
             value: Q.routines.length,
             label: Q.routines.length > 1 ? 'séances' : 'séance',
@@ -203,7 +203,7 @@ export function ProgramScreen({
           <p className="text-[11.5px] leading-relaxed">
             <span className="acc font-semibold">
               Programme pour @
-              {(Je.find((o) => o.id === Q.forAthlete) || {}).username || 'ton athlète'}
+              {(athletes.find((o) => o.id === Q.forAthlete) || {}).username || 'ton athlète'}
             </span>
             <br />
             <span className="faint">Chaque modification lui est envoyée automatiquement.</span>
@@ -367,7 +367,7 @@ export function ProgramScreen({
               >
                 <button
                   {...(Q.routines.length > 1 && !Q.fromCoach
-                    ? Yg(() => {
+                    ? longPressProps(() => {
                         globalThis.zzRtLP = Date.now();
                         setReorderMode('routines');
                       })
