@@ -1,0 +1,271 @@
+// Écran sorti de App.jsx par scripts/extract-screen.cjs : même rendu qu'avant.
+// Les props sont les variables de App dont l'écran a besoin (noms d'origine, à renommer petit à petit).
+import { ChevronRightIcon, MenuIcon, PencilIcon, Settings2Icon } from 'lucide-react';
+import { Avatar } from '../components/ui';
+import { IconClock, IconFood, IconFriends, IconNote, IconScale } from '../components/icons';
+import { formatDayMonth, formatDuration } from '../lib/format';
+import { locale } from '../i18n/index';
+
+export function ProfileScreen({
+  body,
+  Cr,
+  gt,
+  He,
+  history,
+  jn,
+  Ju,
+  ka,
+  ku,
+  Kx,
+  Me,
+  qf,
+  Qu,
+  rt,
+  Se,
+  setTab,
+  settings,
+  te,
+  ts,
+  user,
+  yl,
+}) {
+  return (
+    <div className="pb-32 safe-top">
+      <div className="px-5 pt-4">
+        <div className="flex items-center justify-between mb-5">
+          <h1 className="data text-[34px] leading-none font-bold">PROFIL</h1>
+          <div className="flex items-center">
+            <button
+              onClick={() => He('account')}
+              className="p-2 sub active-dim"
+              aria-label="Compte et cloud"
+            >
+              <Settings2Icon size={20} />
+            </button>
+            {user && (
+              <button
+                onClick={() => ka(true)}
+                className="relative p-2 -mr-2 sub active-dim"
+                aria-label="Changer d'espace"
+              >
+                <MenuIcon size={20} />
+                {Se.coaching > 0 && (
+                  <span
+                    className="absolute top-0.5 right-0.5 min-w-[15px] h-[15px] px-1 rounded-full flex items-center justify-center text-[9px] font-bold"
+                    style={{
+                      background: 'var(--ac)',
+                      color: 'var(--onac)',
+                    }}
+                  >
+                    {Se.coaching}
+                  </span>
+                )}
+              </button>
+            )}
+          </div>
+        </div>
+        <div className="flex items-center gap-4 mb-5">
+          <Avatar src={rt?.avatar} name={rt?.username || '?'} size={64} />
+          <div className="flex-1 min-w-0">
+            <div className="text-[20px] font-bold tracking-tight truncate">
+              {rt ? `@${rt.username}` : 'Sans profil'}
+            </div>
+            {user ? (
+              <div className="text-[11px] sub truncate">{user.email}</div>
+            ) : (
+              <button onClick={() => He('account')} className="text-[12px] acc font-medium">
+                Se connecter
+              </button>
+            )}
+          </div>
+          {user && (
+            <button
+              onClick={() => {
+                setTab('friends');
+                Cr('profile');
+                gt(null);
+                if (rt) {
+                  jn({
+                    username: rt.username || '',
+                    avatar: rt.avatar || '',
+                  });
+                }
+              }}
+              className="p-2.5 rounded-full active-dim shrink-0"
+              style={{
+                background: 'var(--surface2)',
+              }}
+              aria-label="Modifier le profil"
+            >
+              <PencilIcon size={15} className="sub" />
+            </button>
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-2.5 mb-7">
+          <button onClick={() => setTab('friends')} className="card py-3.5 text-center active-dim">
+            <div className="data text-[26px]">{user ? ts.length : '—'}</div>
+            <div className="text-[11px] sub">ami{ts.length > 1 ? 's' : ''}</div>
+          </button>
+          <div className="card py-3.5 text-center">
+            <div className="data text-[26px]">{history.length}</div>
+            <div className="text-[11px] sub">entraînement{history.length > 1 ? 's' : ''}</div>
+          </div>
+        </div>
+        <div className="lbl mb-2 mt-1">Mon suivi</div>
+        <div className="card overflow-hidden mb-6">
+          <button
+            onClick={() => He('history')}
+            className="w-full flex items-center gap-3 px-3.5 py-3 text-left active-dim hl-b"
+          >
+            <span
+              className="tile"
+              style={{
+                background: 'color-mix(in srgb, #9B8CFF 16%, transparent)',
+                color: '#9B8CFF',
+              }}
+            >
+              <IconClock />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[14.5px] font-semibold tracking-tight">Historique</span>
+              <span className="block text-[11.5px] sub truncate mt-0.5">
+                {Qu
+                  ? `${Qu.name} \xB7 ${formatDayMonth(Qu.date)} \xB7 ${formatDuration(Qu.duration)}`
+                  : 'Aucune séance enregistrée'}
+              </span>
+            </span>
+            <ChevronRightIcon size={16} className="faint shrink-0" />
+          </button>
+          {settings.bodyTracking && (
+            <button
+              onClick={() => He('body')}
+              className="w-full flex items-center gap-3 px-3.5 py-3 text-left active-dim hl-b"
+            >
+              <span
+                className="tile"
+                style={{
+                  background: 'color-mix(in srgb, #5FC48E 16%, transparent)',
+                  color: '#5FC48E',
+                }}
+              >
+                <IconScale />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14.5px] font-semibold tracking-tight">
+                  Suivi du corps
+                </span>
+                <span className="block text-[11.5px] sub truncate mt-0.5">
+                  {body.entries.length > 0
+                    ? `${body.entries[0].weight != null && body.entries[0].weight !== '' ? body.entries[0].weight + ' ' + Me : 'Relevé'} \xB7 ${formatDayMonth(body.entries[0].date)}${body.entries[0].weighins ? ' · moyenne' : ''}`
+                    : 'Poids, mensurations, photos'}
+                </span>
+              </span>
+              <ChevronRightIcon size={16} className="faint shrink-0" />
+            </button>
+          )}
+          {settings.reviewsOn && (
+            <button
+              onClick={() => {
+                if (!Ju) {
+                  qf(Kx);
+                }
+                He('reviews');
+              }}
+              className={`w-full flex items-center gap-3 px-3.5 py-3 text-left active-dim ${Ju ? '' : 'hot'}`}
+            >
+              <span
+                className="tile"
+                style={{
+                  background: 'color-mix(in srgb, var(--ac) 16%, transparent)',
+                  color: 'var(--ac)',
+                }}
+              >
+                <IconNote />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14.5px] font-semibold tracking-tight">Bilans</span>
+                <span className="block text-[11.5px] sub truncate mt-0.5">
+                  {Ju ? 'Bilan de la semaine rédigé' : 'Bilan de la semaine à rédiger'}
+                </span>
+              </span>
+              {!Ju && (
+                <span
+                  className="w-[19px] h-[19px] rounded-full flex items-center justify-center text-[10px] font-bold shrink-0"
+                  style={{
+                    background: 'var(--ac)',
+                    color: 'var(--onac)',
+                  }}
+                >
+                  1
+                </span>
+              )}
+              <ChevronRightIcon size={16} className="faint shrink-0" />
+            </button>
+          )}
+        </div>
+        <div className="lbl mb-2">Nutrition</div>
+        <div className="card overflow-hidden mb-6">
+          <button
+            onClick={() => ku(true)}
+            className="w-full flex items-center gap-3 px-3.5 py-3 text-left active-dim"
+          >
+            <span
+              className="tile"
+              style={{
+                background: 'color-mix(in srgb, #E09A55 16%, transparent)',
+                color: '#E09A55',
+              }}
+            >
+              <IconFood />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[14.5px] font-semibold tracking-tight">
+                Besoins caloriques
+              </span>
+              <span className="block text-[11.5px] sub truncate mt-0.5">
+                {te
+                  ? `${te.target.toLocaleString(locale())} kcal / j \xB7 ${te.scenario === 'cut' ? 'Sèche' : te.scenario === 'bulk' ? 'Prise' : 'Maintien'} \xB7 ${te.diet.l}`
+                  : 'Calcule tes besoins et tes macros'}
+              </span>
+            </span>
+            <ChevronRightIcon size={16} className="faint shrink-0" />
+          </button>
+        </div>
+        {user && yl.length > 0 && (
+          <>
+            <div className="lbl mb-2">Amis</div>
+            <div className="card overflow-hidden mb-4">
+              <button
+                onClick={() => He('feed')}
+                className="w-full flex items-center gap-3 px-3.5 py-3 text-left active-dim"
+              >
+                <span
+                  className="tile"
+                  style={{
+                    background: 'color-mix(in srgb, #E0B455 16%, transparent)',
+                    color: '#E0B455',
+                  }}
+                >
+                  <IconFriends />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14.5px] font-semibold tracking-tight">
+                    Activité des amis
+                  </span>
+                  <span className="block text-[11.5px] sub truncate mt-0.5">
+                    @{yl[0].username}
+                    {' · '}
+                    {yl[0].workout.name || 'séance'}
+                    {' · '}
+                    {formatDayMonth(yl[0].workout.date)}
+                  </span>
+                </span>
+                <ChevronRightIcon size={16} className="faint shrink-0" />
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
