@@ -18,7 +18,6 @@ import {
   FlameIcon,
   HeartPulseIcon,
   HistoryIcon,
-  ImagePlusIcon,
   Link2Icon,
   MenuIcon,
   MinusIcon,
@@ -543,10 +542,8 @@ export function App() {
   let [vg, yg] = useState('');
   let [cf, Mn] = useState(false);
   let [kw, ll] = useState(false);
-  let [bg, il] = useState(null);
   let [Ss, Lu] = useState('all');
   let [Cu, wg] = useState(10);
-  let [yr, Dn] = useState({});
   let ff = useRef(false);
   let br = useRef(0);
   let pf = useRef(false);
@@ -1753,11 +1750,6 @@ export function App() {
     } else {
       fx(String((o && o.name) || ''), String(val ?? ''));
     }
-  };
-  let zzImgK = (L) => '#' + L.id + '@' + (L.imgKey || '');
-  let zzImg = (o) => {
-    let L = zzLibR(o);
-    return (L && yr[zzImgK(L)]) || null;
   };
   let zzRk = (e) => {
     if (!e) {
@@ -5338,69 +5330,13 @@ export function App() {
       Vu(user.id);
     }
   }, [xe?.id, user?.id]);
+  // Images d'exercices retirées (déc. 2026) : on efface une fois celles encore rangées sur le téléphone
   useEffect(() => {
-    exercises.forEach((o) => {
-      let u = zzImgK(o);
-      if (yr[u] === undefined) {
-        if (!o.imgKey) {
-          Dn((c) => ({
-            ...c,
-            [u]: null,
-          }));
-          return;
-        }
-        window.storage
-          .get(o.imgKey)
-          .then((c) =>
-            Dn((p) => ({
-              ...p,
-              [u]: c?.value || null,
-            })),
-          )
-          .catch(() =>
-            Dn((c) => ({
-              ...c,
-              [u]: null,
-            })),
-          );
-      }
-    });
-  }, [exercises]);
-  useEffect(() => {
-    if (activeSession) {
-      activeSession.exercises.forEach((o) => {
-        let c = zzLibR(o);
-        if (!c) {
-          return;
-        }
-        let u = zzImgK(c);
-        if (yr[u] !== undefined) {
-          return;
-        }
-        if (!c?.imgKey) {
-          Dn((p) => ({
-            ...p,
-            [u]: null,
-          }));
-          return;
-        }
-        window.storage
-          .get(c.imgKey)
-          .then((p) =>
-            Dn((m) => ({
-              ...m,
-              [u]: p?.value || null,
-            })),
-          )
-          .catch(() =>
-            Dn((p) => ({
-              ...p,
-              [u]: null,
-            })),
-          );
-      });
-    }
-  }, [activeSession?.id, activeSession?.exercises?.length, exercises]);
+    window.storage
+      .list('gymlog-photo-exo-')
+      .then((r) => (r?.keys || []).forEach((k) => window.storage.delete(k).catch(() => {})))
+      .catch(() => {});
+  }, []);
   useEffect(() => {
     if (tab === 'friends' && user && Mu === 'list') {
       Er(user.id);
@@ -8665,7 +8601,6 @@ export function App() {
             focus: 'note',
           })
         }
-        img={zzImg(o)}
         onUpdateSet={(x, w) => Xw(u, x, w)}
         onToggleSet={(x) => Qw(u, x)}
         onAddSet={() => Zw(u)}
@@ -9770,15 +9705,8 @@ export function App() {
       });
       yg(zzNoteGet(u));
       Mn(false);
-      il(null);
       Lu('all');
       wg(10);
-      if (u.imgKey) {
-        window.storage
-          .get(u.imgKey)
-          .then((c) => il(c?.value || null))
-          .catch(() => {});
-      }
       vr(o);
     }
   };
@@ -9890,103 +9818,6 @@ export function App() {
           <p className="text-[10.5px] faint mt-2 leading-relaxed">
             Renommer met à jour tes programmes, ta séance en cours et ton historique.
           </p>
-        </div>
-        <div className="lbl mb-2">Image</div>
-        <div className="card p-3 mb-5">
-          {bg ? (
-            <div>
-              <img
-                src={bg}
-                alt=""
-                className="w-full rounded-xl mb-2"
-                style={{
-                  maxHeight: 220,
-                  objectFit: 'cover',
-                }}
-              />
-              <div className="flex gap-2">
-                <label
-                  className="flex-1 text-center py-2 rounded-xl text-[12.5px] font-medium active-dim cursor-pointer"
-                  style={{
-                    background: 'var(--surface2)',
-                  }}
-                >
-                  Remplacer
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={async (p) => {
-                      let m = p.target.files?.[0];
-                      p.target.value = '';
-                      if (m) {
-                        try {
-                          let x = await resizeImage(m);
-                          let w = es.imgKey || `gymlog-photo-exo-${uid()}`;
-                          await window.storage.set(w, x);
-                          il(x);
-                          ls({
-                            imgKey: w,
-                          });
-                        } catch {}
-                      }
-                    }}
-                  />
-                </label>
-                <button
-                  onClick={() => {
-                    if (es.imgKey) {
-                      window.storage.delete(es.imgKey).catch(() => {});
-                    }
-                    il(null);
-                    ls({
-                      imgKey: null,
-                    });
-                  }}
-                  className="px-4 py-2 rounded-xl text-[12.5px] font-medium active-dim"
-                  style={{
-                    background: 'var(--surface2)',
-                    color: '#E5484D',
-                  }}
-                >
-                  Retirer
-                </button>
-              </div>
-            </div>
-          ) : (
-            <label
-              className="flex flex-col items-center justify-center py-6 rounded-xl cursor-pointer active-dim"
-              style={{
-                border: '1px dashed var(--hairline2)',
-              }}
-            >
-              <ImagePlusIcon size={22} className="acc mb-1.5" />
-              <span className="text-[13px] font-medium">Ajouter une image</span>
-              <span className="text-[11px] faint mt-0.5">
-                Photo de la machine, position de départ…
-              </span>
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={async (p) => {
-                  let m = p.target.files?.[0];
-                  p.target.value = '';
-                  if (m) {
-                    try {
-                      let x = await resizeImage(m);
-                      let w = `gymlog-photo-exo-${uid()}`;
-                      await window.storage.set(w, x);
-                      il(x);
-                      ls({
-                        imgKey: w,
-                      });
-                    } catch {}
-                  }
-                }}
-              />
-            </label>
-          )}
         </div>
         <div className="lbl mb-2">Type</div>
         <div className="card p-4 mb-5">
@@ -10925,16 +10756,6 @@ export function App() {
                   }
                 >
                   <div className="flex items-center gap-2 px-3.5 py-3 hl-b">
-                    {zzImg(o) && (
-                      <img
-                        src={zzImg(o)}
-                        alt=""
-                        className="w-9 h-9 rounded-lg object-cover shrink-0"
-                        style={{
-                          background: 'var(--surface2)',
-                        }}
-                      />
-                    )}
                     <div
                       className="flex-1 min-w-0 select-none"
                       {...Yg(() => {
@@ -11794,16 +11615,6 @@ export function App() {
             onClick={() => jx(m.id)}
             className="w-full flex items-center justify-between py-3 hl-b text-left active-dim"
           >
-            {zzImg(m) && (
-              <img
-                src={zzImg(m)}
-                alt=""
-                className="w-10 h-10 rounded-lg object-cover shrink-0 mr-3"
-                style={{
-                  background: 'var(--surface2)',
-                }}
-              />
-            )}
             <div className="min-w-0 pr-2 flex-1">
               <div className="text-[14.5px] truncate flex items-center gap-1.5">
                 {m.kind === 'cardio' && <HeartPulseIcon size={12} className="acc shrink-0" />}

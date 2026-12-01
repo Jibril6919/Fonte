@@ -15,6 +15,8 @@ Plus de SQL collé à la main dans le site Supabase.
       leurs règles d'accès, la vue `reports_a_traiter`, le temps réel et le stockage `coach-photos`).
       Exporté depuis la base en ligne et marqué comme déjà appliqué : il ne sert qu'à recréer la base ailleurs.
 - [x] **Notifications** : `20261201120000_push_notifications.sql` appliquée, fonction `send-push` déployée.
+- [x] **Sécurité amis et coaching** : `20261201160000_securite_amis_coaching.sql` appliquée (seul le destinataire
+      accepte un ami, seul l'athlète accepte un coach, messages non modifiables ; règles optimisées ; 7 index).
 - [x] **Droits push_subscriptions** : `20261201143000_push_subscriptions_droits.sql` appliquée (les nouvelles tables
       ne reçoivent plus les droits automatiquement : penser au `grant ... to authenticated` à chaque nouvelle table).
 - [x] **Rangement sécurité** : `20261201130000_securite_rangement.sql` appliquée (`pg_net` dans le schéma

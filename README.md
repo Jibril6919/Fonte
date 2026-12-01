@@ -53,7 +53,7 @@ tests/                robot de test (Playwright) + tests/unit (Vitest)
   Le build crée `404.html` (copie de `index.html`) pour que GitHub Pages ouvre ces adresses directement.
 - **Grand écran** : à partir de 1000 px de large, la barre du bas devient un menu à gauche et l'accueil passe
   sur 2 colonnes ; entre 640 et 1000 px (tablette), la colonne s'élargit. Le téléphone ne change pas.
-- **Images** : réduites à l'ajout (photos du corps 900 px, photos des messages coach 1600 px en JPEG).
+- **Images** : réduites à l'ajout (photos du corps 900 px, photos des messages coach 1600 px en JPEG). Pas d'images sur les exercices (fonction retirée en déc. 2026).
 - **Version** : le numéro est dans `package.json` (`"version"`).
 
 ## Mise en ligne (GitHub Pages)
