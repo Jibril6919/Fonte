@@ -15,11 +15,11 @@ export function ProfileScreen({
   setProfileDraft,
   thisWeekReview,
   setSpaceSwitcherOpen,
-  ku,
+  setNutritionPageOpen,
   thisWeekStart,
   weightUnit,
   openWeekReview,
-  Qu,
+  latestSession,
   myProfile,
   badges,
   setTab,
@@ -132,8 +132,8 @@ export function ProfileScreen({
             <span className="min-w-0 flex-1">
               <span className="block text-[14.5px] font-semibold tracking-tight">Historique</span>
               <span className="block text-[11.5px] sub truncate mt-0.5">
-                {Qu
-                  ? `${Qu.name} \xB7 ${formatDayMonth(Qu.date)} \xB7 ${formatDuration(Qu.duration)}`
+                {latestSession
+                  ? `${latestSession.name} \xB7 ${formatDayMonth(latestSession.date)} \xB7 ${formatDuration(latestSession.duration)}`
                   : 'Aucune séance enregistrée'}
               </span>
             </span>
@@ -209,7 +209,7 @@ export function ProfileScreen({
         <div className="lbl mb-2">Nutrition</div>
         <div className="card overflow-hidden mb-6">
           <button
-            onClick={() => ku(true)}
+            onClick={() => setNutritionPageOpen(true)}
             className="w-full flex items-center gap-3 px-3.5 py-3 text-left active-dim"
           >
             <span

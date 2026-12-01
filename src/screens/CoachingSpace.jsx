@@ -46,7 +46,7 @@ export function CoachingSpace({
   unreadCoachMessages,
   myPrograms,
   expandedAthleteWorkoutId,
-  Gg,
+  setDietPlanDraft,
   declineCoaching,
   setProfilePage,
   setCoachingTab,
@@ -63,7 +63,7 @@ export function CoachingSpace({
   athletePrograms,
   athleteTab,
   selectedAthlete,
-  Lk,
+  unsubscribeChat,
   setUnreadCoachMessages,
   athletePeriod,
   monthReviews,
@@ -80,7 +80,7 @@ export function CoachingSpace({
   reviews,
   setAthleteTab,
   myProfile,
-  Rw,
+  dietPlanDraft,
   badges,
   setPrograms,
   setSpace,
@@ -543,7 +543,7 @@ export function CoachingSpace({
             <button
               onClick={() => {
                 zzSetChat(null);
-                Lk();
+                unsubscribeChat();
               }}
               className="acc shrink-0"
               aria-label="Retour"
@@ -1219,7 +1219,7 @@ export function CoachingSpace({
                         let v = !!(
                           athletes.find((H) => H.id === selectedAthlete.id) || selectedAthlete
                         ).manages?.diet;
-                        let k = Rw || {
+                        let k = dietPlanDraft || {
                           tdee: {
                             ...(athleteData.tdee || {
                               gender: 'm',
@@ -1233,7 +1233,7 @@ export function CoachingSpace({
                           })),
                         };
                         let P = (H) =>
-                          Gg({
+                          setDietPlanDraft({
                             ...k,
                             ...H,
                           });

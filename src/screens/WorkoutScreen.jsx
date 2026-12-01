@@ -28,7 +28,7 @@ import { locale } from '../i18n/index';
 import { IconFood } from '../components/icons';
 
 export function WorkoutScreen({
-  $n,
+  goalStreak,
   activeSession,
   setKeepUnvalidatedSets,
   setProgramNav,
@@ -46,7 +46,7 @@ export function WorkoutScreen({
   statsForWeek,
   openNewBodyEntry,
   setSpaceSwitcherOpen,
-  ku,
+  setNutritionPageOpen,
   setExpandedProgramId,
   weightUnit,
   setHistoryWeekFilter,
@@ -61,7 +61,7 @@ export function WorkoutScreen({
   restLeft,
   reviews,
   setSaveToProgram,
-  Rr,
+  soloSessions,
   addMuscle,
   lastWorkout,
   badges,
@@ -78,7 +78,7 @@ export function WorkoutScreen({
   startSession,
   setHistoryDayFilter,
   homePrograms,
-  Xu,
+  nextRoutine,
   followedProgram,
   stopRest,
   setLibraryTab,
@@ -422,14 +422,14 @@ export function WorkoutScreen({
               <TargetIcon size={12} className="acc" />
               {' Objectif de la semaine'}
             </span>
-            {$n > 0 && (
+            {goalStreak > 0 && (
               <span
                 className="text-[11px] font-semibold flex items-center gap-1"
                 style={{
                   color: 'var(--ac)',
                 }}
               >
-                <FlameIcon size={12} fill="currentColor" /> {$n}
+                <FlameIcon size={12} fill="currentColor" /> {goalStreak}
                 {' sem.'}
               </span>
             )}
@@ -470,7 +470,7 @@ export function WorkoutScreen({
                 let o = weekProgress.target - weekProgress.done;
                 let u = history[0]?.date;
                 let c = u ? Math.floor((Date.now() - u) / 86400000) : null;
-                let p = $n > 0;
+                let p = goalStreak > 0;
                 return (
                   <div
                     className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5 mt-3"
@@ -514,7 +514,7 @@ export function WorkoutScreen({
                               : 'var(--faint)',
                           }}
                         >
-                          {p ? `S\xE9rie de ${$n} sem. en jeu` : ''}
+                          {p ? `S\xE9rie de ${goalStreak} sem. en jeu` : ''}
                           {p && c != null && c >= 2 ? ' · ' : ''}
                           {c != null && c >= 2 ? `derni\xE8re s\xE9ance il y a ${c} j` : ''}
                         </div>
@@ -690,7 +690,7 @@ export function WorkoutScreen({
                                 <div className="px-2.5 py-2.5 text-[12px] faint">Repos</div>
                               ) : (
                                 p.map((x) => {
-                                  let w = Xu && Xu.routine.id === x.id;
+                                  let w = nextRoutine && nextRoutine.routine.id === x.id;
                                   return (
                                     <button
                                       key={x.id}
@@ -766,7 +766,7 @@ export function WorkoutScreen({
                               <div className="px-3 pt-2.5 text-[11px] faint">Sans jour fixe</div>
                               <div className="p-1.5 space-y-1.5">
                                 {q.map((x) => {
-                                  let w = Xu && Xu.routine.id === x.id;
+                                  let w = nextRoutine && nextRoutine.routine.id === x.id;
                                   return (
                                     <button
                                       key={x.id}
@@ -847,7 +847,7 @@ export function WorkoutScreen({
                       </p>
                     )}
                     {followedProgram.routines.map((u) => {
-                      let c = Xu && Xu.routine.id === u.id;
+                      let c = nextRoutine && nextRoutine.routine.id === u.id;
                       return (
                         <button
                           key={u.id}
@@ -929,7 +929,7 @@ export function WorkoutScreen({
               </button>
             </div>
             <div className="card overflow-hidden">
-              {myPrograms.length === 0 && Rr.length === 0 ? (
+              {myPrograms.length === 0 && soloSessions.length === 0 ? (
                 <button
                   onClick={() => setTab('programs')}
                   className="w-full px-4 py-5 text-center active-dim"
@@ -1034,14 +1034,14 @@ export function WorkoutScreen({
           </>
         )}
       </div>
-      {Rr.length > 0 && (
+      {soloSessions.length > 0 && (
         <div className="px-5 mt-8">
           <div className="card overflow-hidden">
             <div className="px-4 pt-3.5 pb-1">
               <span className="lbl">Séances seules</span>
             </div>
             <div className="px-2.5 pb-2.5 space-y-1.5">
-              {Rr.map(({ prog, routine }) => (
+              {soloSessions.map(({ prog, routine }) => (
                 <button
                   key={prog.id}
                   onClick={() => startSession(routine, null)}
@@ -1155,7 +1155,7 @@ export function WorkoutScreen({
       {!zzAlimShow && settings.modules?.dietOn === true && !settings.dietPlan?.meals?.length && (
         <div className="px-5 mt-8">
           <button
-            onClick={() => ku(true)}
+            onClick={() => setNutritionPageOpen(true)}
             className="card w-full flex items-center gap-3 px-4 py-3.5 text-left active-dim"
           >
             <span

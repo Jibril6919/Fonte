@@ -13,8 +13,8 @@ export function FinishSessionSheet({
   renderNow,
   sessionStats,
   weightUnit,
-  Ms,
-  nk,
+  sessionProgramDiff,
+  programChangesList,
   setHasData,
   finishSession,
   setFinishSheetOpen,
@@ -153,9 +153,9 @@ export function FinishSessionSheet({
             );
           }
         })()}
-        {Ms &&
+        {sessionProgramDiff &&
           (() => {
-            let o = nk();
+            let o = programChangesList();
             return (
               <div
                 className="rounded-2xl p-3.5 mb-4"

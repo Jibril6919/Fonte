@@ -28,7 +28,7 @@ export function ProgramsListScreen({
   p,
   setImportCode,
   setNewProgramName,
-  Rr,
+  soloSessions,
   addMuscle,
   badges,
   seen,
@@ -79,7 +79,7 @@ export function ProgramsListScreen({
       <div className="px-5">
         {libraryTab === 'programs' ? (
           <>
-            {myPrograms.length === 0 && Rr.length === 0 && (
+            {myPrograms.length === 0 && soloSessions.length === 0 && (
               <p className="text-[13px] faint py-2 mb-2">
                 Crée ton premier programme, puis ajoute tes séances (Push, Pull, Legs…).
               </p>
@@ -245,8 +245,8 @@ export function ProgramsListScreen({
                 Une séance autonome (ex. cardio + abdo) qui s'affiche directement sur l'accueil et
                 se lance d'un tap.
               </p>
-              <div className={Rr.length > 0 ? 'card overflow-hidden mb-2' : 'mb-2'}>
-                {Rr.map(({ prog, routine }) => (
+              <div className={soloSessions.length > 0 ? 'card overflow-hidden mb-2' : 'mb-2'}>
+                {soloSessions.map(({ prog, routine }) => (
                   <SwipeToDelete
                     key={prog.id}
                     {...swipeProps('solo-' + prog.id)}
@@ -306,7 +306,7 @@ export function ProgramsListScreen({
                 </button>
               )}
             </div>
-            {(myPrograms.length > 0 || Rr.length > 0) && (
+            {(myPrograms.length > 0 || soloSessions.length > 0) && (
               <p className="text-[10.5px] faint mt-3">
                 Glisse une ligne vers la gauche pour supprimer.
               </p>

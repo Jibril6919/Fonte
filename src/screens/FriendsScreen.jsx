@@ -20,7 +20,7 @@ export function FriendsScreen({
   selectedFriend,
   friendSearchResults,
   incomingRequests,
-  Fg,
+  setFriendDateFilter,
   sendFriendRequest,
   setFriendDataTab,
   openFriend,
@@ -31,7 +31,7 @@ export function FriendsScreen({
   friendDataLoading,
   setProfileDraft,
   setSpaceSwitcherOpen,
-  kf,
+  friendDateFilter,
   socialBusy,
   friendsView,
   searchUsers,
@@ -125,11 +125,11 @@ export function FriendsScreen({
                     return true;
                   }
                   if (friendPeriod === 'day') {
-                    if (!kf) {
+                    if (!friendDateFilter) {
                       return true;
                     }
                     let k = new Date(v);
-                    let P = new Date(kf + 'T00:00:00');
+                    let P = new Date(friendDateFilter + 'T00:00:00');
                     return (
                       k.getFullYear() === P.getFullYear() &&
                       k.getMonth() === P.getMonth() &&
@@ -236,8 +236,8 @@ export function FriendsScreen({
                         {friendPeriod === 'day' && (
                           <input
                             type="date"
-                            value={kf}
-                            onChange={(v) => Fg(v.target.value)}
+                            value={friendDateFilter}
+                            onChange={(v) => setFriendDateFilter(v.target.value)}
                             className="tinput w-full mb-3"
                           />
                         )}

@@ -6,7 +6,7 @@ import { formatDayMonth } from '../lib/format';
 
 export function NutritionScreen({
   setSpaceSwitcherOpen,
-  ku,
+  setNutritionPageOpen,
   badges,
   settings,
   calorieTarget,
@@ -157,7 +157,10 @@ export function NutritionScreen({
             peut le modifier.
           </p>
         )}
-        <button onClick={() => ku(true)} className="w-full text-[12.5px] acc font-medium py-3 mt-2">
+        <button
+          onClick={() => setNutritionPageOpen(true)}
+          className="w-full text-[12.5px] acc font-medium py-3 mt-2"
+        >
           Voir le détail des macros
         </button>
       </div>

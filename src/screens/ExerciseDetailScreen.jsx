@@ -16,8 +16,8 @@ export function ExerciseDetailScreen({
   exerciseDraft,
   exercises,
   history,
-  kw,
-  ll,
+  unsavedChangesOpen,
+  setUnsavedChangesOpen,
   updateExerciseDraft,
   setExerciseHistoryFilter,
   weightUnit,
@@ -728,13 +728,13 @@ export function ExerciseDetailScreen({
           </button>
         </div>
       </div>
-      {kw && (
+      {unsavedChangesOpen && (
         <div
           className="fixed inset-0 z-[60] flex items-end justify-center"
           style={{
             background: 'var(--overlay)',
           }}
-          onClick={() => ll(false)}
+          onClick={() => setUnsavedChangesOpen(false)}
         >
           <div
             className="w-full max-w-md rounded-t-3xl p-5 pb-8"
@@ -751,7 +751,7 @@ export function ExerciseDetailScreen({
             </p>
             <button
               onClick={() => {
-                ll(false);
+                setUnsavedChangesOpen(false);
                 saveExerciseDraft();
               }}
               className="btn-ac w-full py-3 mb-2"
@@ -760,7 +760,7 @@ export function ExerciseDetailScreen({
             </button>
             <button
               onClick={() => {
-                ll(false);
+                setUnsavedChangesOpen(false);
                 setLastOpenedExerciseId(null);
                 setExerciseDraft(null);
                 setExerciseDirty(false);
@@ -773,7 +773,10 @@ export function ExerciseDetailScreen({
             >
               Abandonner les modifications
             </button>
-            <button onClick={() => ll(false)} className="w-full py-2.5 text-[13px] sub mt-1">
+            <button
+              onClick={() => setUnsavedChangesOpen(false)}
+              className="w-full py-2.5 text-[13px] sub mt-1"
+            >
               Continuer l'édition
             </button>
           </div>

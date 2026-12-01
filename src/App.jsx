@@ -271,7 +271,7 @@ export function App() {
   let [historyWeekFilter, setHistoryWeekFilter] = useState(null);
   let [bodyCalendarOpen, setBodyCalendarOpen] = useState(false);
   let [caloriesSheetOpen, setCaloriesSheetOpen] = useState(false);
-  let [vw, ku] = useState(false);
+  let [nutritionPageOpen, setNutritionPageOpen] = useState(false);
   let [profilePage, setProfilePage] = useState(null);
   let calorieTarget = useMemo(() => {
     let o = settings.tdee || {};
@@ -557,12 +557,12 @@ export function App() {
   let [exerciseDraft, setExerciseDraft] = useState(null);
   let [exerciseNoteDraft, setExerciseNoteDraft] = useState('');
   let [exerciseDirty, setExerciseDirty] = useState(false);
-  let [kw, ll] = useState(false);
+  let [unsavedChangesOpen, setUnsavedChangesOpen] = useState(false);
   let [exerciseHistoryFilter, setExerciseHistoryFilter] = useState('all');
   let [exerciseHistoryLimit, setExerciseHistoryLimit] = useState(10);
   let noteFocusHandled = useRef(false);
   let sessionScrollY = useRef(0);
-  let pf = useRef(false);
+  let scrollToFirstExerciseRef = useRef(false);
   let [newExerciseFormOpen, setNewExerciseFormOpen] = useState(false);
   let [rotationEditorOpen, setRotationEditorOpen] = useState(false);
   let [photoCache, setPhotoCache] = useState({});
@@ -606,10 +606,10 @@ export function App() {
   let [friendDataLoading, setFriendDataLoading] = useState(false);
   let [friendDataTab, setFriendDataTab] = useState('workouts');
   let [friendPeriod, setFriendPeriod] = useState('all');
-  let [kf, Fg] = useState('');
+  let [friendDateFilter, setFriendDateFilter] = useState('');
   let [expandedFriendWorkoutId, setExpandedFriendWorkoutId] = useState(null);
   let [friendActivity, setFriendActivity] = useState([]);
-  let Sr = useRef(null);
+  let friendshipsChannelRef = useRef(null);
   let [athletes, setAthletes] = useState([]);
   let [myCoach, setMyCoach] = useState(null);
   let [coachingOffers, setCoachingOffers] = useState([]);
@@ -620,8 +620,8 @@ export function App() {
   let [coachingBusy, setCoachingBusy] = useState(false);
   let [coachingTab, setCoachingTab] = useState('athletes');
   let [coachOfferSheet, setCoachOfferSheet] = useState(null);
-  let Nr = useRef(null);
-  let [Tw, wl] = useState(false);
+  let coachingChannelRef = useRef(null);
+  let [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
   let [spaceSwitcherOpen, setSpaceSwitcherOpen] = useState(false);
   let [space, setSpace] = useState(START_ROUTE ? START_ROUTE.space : 'carnet');
   let [seen, setSeen] = useState({});
@@ -631,7 +631,7 @@ export function App() {
   let [unreadCoachMessages, setUnreadCoachMessages] = useState(0);
   let [unreadAthleteMessages, setUnreadAthleteMessages] = useState({});
   let [dietPlanSending, setDietPlanSending] = useState(false);
-  let [Rw, Gg] = useState(null);
+  let [dietPlanDraft, setDietPlanDraft] = useState(null);
   let [zzExoMus, zzSetExoMus] = useState(null);
   let [zzNmDraft, zzSetNmDraft] = useState(null);
   let [zzChat, zzSetChat] = useState(null);
@@ -655,8 +655,8 @@ export function App() {
   let zzPos = useRef({});
   let zzNavT = useRef(null);
   let zzRet = useRef(null);
-  let Ir = useRef(null);
-  let _r = useRef(null);
+  let chatChannelRef = useRef(null);
+  let assignmentsChannelRef = useRef(null);
   let [selectedAthlete, setSelectedAthlete] = useState(null);
   let [athleteData, setAthleteData] = useState(null);
   let [athleteDataUpdatedAt, setAthleteDataUpdatedAt] = useState(null);
@@ -1440,8 +1440,8 @@ export function App() {
       return;
     }
     let u = setTimeout(() => {
-      if (pf.current) {
-        pf.current = false;
+      if (scrollToFirstExerciseRef.current) {
+        scrollToFirstExerciseRef.current = false;
         let c = document.getElementById('ex-0');
         if (c) {
           c.scrollIntoView({
@@ -1494,7 +1494,7 @@ export function App() {
       setExRestSecDraft('');
     }
   }, [exerciseSheet]);
-  let Ow = (o, u, c, p) => {
+  let drawIcon = (o, u, c, p) => {
     o.width = u;
     o.height = u;
     let m = o.getContext('2d');
@@ -1528,7 +1528,7 @@ export function App() {
     ].forEach(([c, p], m) => {
       setTimeout(() => {
         let x = document.createElement('canvas');
-        Ow(x, c, o, u);
+        drawIcon(x, c, o, u);
         let w = document.createElement('a');
         w.href = x.toDataURL('image/png');
         w.download = p;
@@ -1770,7 +1770,7 @@ export function App() {
     if (L) {
       zzNoteSet(L.id, val);
     } else {
-      fx(String((o && o.name) || ''), String(val ?? ''));
+      setExerciseNoteByName(String((o && o.name) || ''), String(val ?? ''));
     }
   };
   let zzRk = (e) => {
@@ -3360,7 +3360,7 @@ export function App() {
         </div>
         <h1 className="data text-[34px] leading-none font-bold mt-2 mb-4">ALIMENTATION</h1>
         <button
-          onClick={() => ku(true)}
+          onClick={() => setNutritionPageOpen(true)}
           className="card w-full p-4 mb-4 text-left active-dim flex items-center gap-3"
           aria-label="Besoin calorique"
         >
@@ -3830,7 +3830,7 @@ export function App() {
     () => (weeklyGoal.type === 'none' ? null : goalDoneForWeek(startOfWeek(Date.now()))),
     [history, settings.goal, programs],
   );
-  let $n = useMemo(() => {
+  let goalStreak = useMemo(() => {
     if (weeklyGoal.type === 'none') {
       return 0;
     }
@@ -3898,7 +3898,7 @@ export function App() {
     let _ = Math.floor(o / 604800000);
     return N[_ % N.length];
   }, [history, zzIx]);
-  let Vn = (o) =>
+  let emptySet = (o) =>
     o === 'cardio'
       ? {
           min: '',
@@ -3978,7 +3978,7 @@ export function App() {
                           sec: R.sec || '',
                           done: false,
                         }
-                      : Vn('strength'),
+                      : emptySet('strength'),
               ),
             };
           }
@@ -4018,7 +4018,7 @@ export function App() {
                         sec: N.sec || '',
                         done: false,
                       }
-                    : Vn('strength'),
+                    : emptySet('strength'),
             ),
           };
         })
@@ -4029,7 +4029,7 @@ export function App() {
     if (activeSession) {
       setSessionConflict(c);
     } else {
-      pf.current = true;
+      scrollToFirstExerciseRef.current = true;
       sessionScrollY.current = 0;
       setActiveSession(c);
       setSessionMinimized(false);
@@ -4303,7 +4303,7 @@ export function App() {
       Object.assign(p.exercises[o].sets[u], c);
       return p;
     });
-  let Jw = (o, u) =>
+  let updateSessionExercise = (o, u) =>
     updateActiveSession((c) => {
       Object.assign(c.exercises[o], u);
       return c;
@@ -4388,12 +4388,12 @@ export function App() {
       o.rest = null;
       return o;
     });
-  let Zw = (o) =>
+  let addSet = (o) =>
     updateActiveSession((u) => {
       let c = u.exercises[o];
       let p = exerciseInfoByName(c.name).kind;
       let m = c.sets[c.sets.length - 1];
-      let x = Vn(p);
+      let x = emptySet(p);
       if (m) {
         if (p === 'cardio') {
           x.min = m.min ?? '';
@@ -4410,14 +4410,14 @@ export function App() {
       c.sets.push(x);
       return u;
     });
-  let ek = (o) =>
+  let removeLastSet = (o) =>
     updateActiveSession((u) => {
       if (u.exercises[o].sets.length > 1) {
         u.exercises[o].sets.pop();
       }
       return u;
     });
-  let tk = (o) => {
+  let removeSessionExercise = (o) => {
     updateActiveSession((u) => {
       u.exercises.splice(o, 1);
       return u;
@@ -4459,7 +4459,7 @@ export function App() {
             {
               length: u || 3,
             },
-            () => Vn(w),
+            () => emptySet(w),
           ),
         });
         return _;
@@ -4484,7 +4484,7 @@ export function App() {
           {
             length: u,
           },
-          () => Vn(o.kind),
+          () => emptySet(o.kind),
         ),
       });
       return x;
@@ -4524,7 +4524,7 @@ export function App() {
                 {
                   length: Math.max(1, u || (w.sets ? w.sets.length : 1)),
                 },
-                () => Vn(o.kind),
+                () => emptySet(o.kind),
               ),
             };
           }
@@ -4558,7 +4558,7 @@ export function App() {
       setSwapTarget(null);
     }
   };
-  let jf = (o) => {
+  let applyReorder = (o) => {
     if (reorderMode === 'workout') {
       updateActiveSession((u) => {
         u.exercises = o.map((c) => u.exercises[c]);
@@ -4664,7 +4664,7 @@ export function App() {
           : {}),
       };
     });
-  let lx = (o) =>
+  let routineSignature = (o) =>
     JSON.stringify(
       o.map((u) => [
         zzRk(u),
@@ -4674,7 +4674,7 @@ export function App() {
         u.rest === undefined ? 'def' : u.rest,
       ]),
     );
-  let Ms =
+  let sessionProgramDiff =
     finishSheetOpen && activeSession
       ? (() => {
           let o = sk();
@@ -4682,7 +4682,7 @@ export function App() {
             return null;
           }
           let u = rk();
-          if (lx(u) !== lx(o.routine.exercises)) {
+          if (routineSignature(u) !== routineSignature(o.routine.exercises)) {
             return {
               src: o,
               shape: u,
@@ -4692,12 +4692,12 @@ export function App() {
           }
         })()
       : null;
-  let nk = () => {
-    if (!Ms) {
+  let programChangesList = () => {
+    if (!sessionProgramDiff) {
       return [];
     }
-    let o = Ms.src.routine.exercises || [];
-    let u = Ms.shape || [];
+    let o = sessionProgramDiff.src.routine.exercises || [];
+    let u = sessionProgramDiff.shape || [];
     let c = (v) => new Map(v.map((k) => [zzRk(k), k]));
     let p = c(o);
     let m = c(u);
@@ -4767,10 +4767,10 @@ export function App() {
     return w;
   };
   let finishSession = () => {
-    if (saveToProgram && Ms) {
-      updateRoutine(Ms.src.program.id, Ms.src.routine.id, (x) => ({
+    if (saveToProgram && sessionProgramDiff) {
+      updateRoutine(sessionProgramDiff.src.program.id, sessionProgramDiff.src.routine.id, (x) => ({
         ...x,
-        exercises: Ms.shape,
+        exercises: sessionProgramDiff.shape,
       }));
     }
     let o = activeSession.exercises
@@ -5154,7 +5154,7 @@ export function App() {
     });
     setTimeout(() => setProgramToast(null), 3500);
   };
-  let fx = (o, u) =>
+  let setExerciseNoteByName = (o, u) =>
     setExerciseNotes((c) => {
       let p = norm(o);
       let m = {
@@ -5254,7 +5254,7 @@ export function App() {
     });
     return u;
   };
-  let px = useMemo(() => {
+  let reviewWeeks = useMemo(() => {
     let o = new Set([startOfWeek(Date.now())]);
     reviews.forEach((u) => o.add(u.weekStart));
     return [...o].sort((u, c) => c - u);
@@ -5598,7 +5598,7 @@ export function App() {
       setBodyEntryDraft(null);
     }
   };
-  let _l = useMemo(() => {
+  let measureHistory = useMemo(() => {
     let o = {};
     BODY_MEASURES.forEach((u) => {
       for (let c of body.entries) {
@@ -5640,7 +5640,7 @@ export function App() {
     }
     return c;
   };
-  let vk = (o) => {
+  let prInfoOf = (o) => {
     let u = zzM(o);
     let c = 0;
     let p = 0;
@@ -5875,7 +5875,7 @@ export function App() {
       savedAt: new Date().toISOString(),
     };
   };
-  let bk = async () => {
+  let readLocalData = async () => {
     let o = async (P) => {
       try {
         let A = await window.storage.get(P);
@@ -6317,11 +6317,11 @@ export function App() {
   let subscribeChat = async (o, u) => {
     try {
       let c = await connectSupabase();
-      if (Ir.current) {
+      if (chatChannelRef.current) {
         try {
-          c.removeChannel(Ir.current);
+          c.removeChannel(chatChannelRef.current);
         } catch {}
-        Ir.current = null;
+        chatChannelRef.current = null;
       }
       let p = c
         .channel(`msg-${o}-${u}`)
@@ -6336,15 +6336,15 @@ export function App() {
           () => loadChatMessages(o, u),
         )
         .subscribe();
-      Ir.current = p;
+      chatChannelRef.current = p;
     } catch {}
   };
-  let Lk = async () => {
-    if (Ir.current) {
+  let unsubscribeChat = async () => {
+    if (chatChannelRef.current) {
       try {
-        (await connectSupabase()).removeChannel(Ir.current);
+        (await connectSupabase()).removeChannel(chatChannelRef.current);
       } catch {}
-      Ir.current = null;
+      chatChannelRef.current = null;
     }
   };
   let loadUnreadCounts = async () => {
@@ -6569,11 +6569,11 @@ export function App() {
   let subscribeAssignments = async (o) => {
     try {
       let u = await connectSupabase();
-      if (_r.current) {
+      if (assignmentsChannelRef.current) {
         try {
-          u.removeChannel(_r.current);
+          u.removeChannel(assignmentsChannelRef.current);
         } catch {}
-        _r.current = null;
+        assignmentsChannelRef.current = null;
       }
       let c = u
         .channel('assign-rt')
@@ -6593,15 +6593,15 @@ export function App() {
           },
         )
         .subscribe();
-      _r.current = c;
+      assignmentsChannelRef.current = c;
     } catch {}
   };
-  let Ik = async () => {
-    if (_r.current) {
+  let unsubscribeAssignments = async () => {
+    if (assignmentsChannelRef.current) {
       try {
-        (await connectSupabase()).removeChannel(_r.current);
+        (await connectSupabase()).removeChannel(assignmentsChannelRef.current);
       } catch {}
-      _r.current = null;
+      assignmentsChannelRef.current = null;
     }
   };
   let sendDietPlan = async (o, u) => {
@@ -6855,7 +6855,7 @@ export function App() {
     }
   };
   let openAthlete = async (o) => {
-    Gg(null);
+    setDietPlanDraft(null);
     setSelectedAthlete(o);
     setAthleteData(null);
     setAthleteDataLoading(true);
@@ -6879,7 +6879,7 @@ export function App() {
   let pushSharedData = async (o, u) => {
     try {
       let c = await connectSupabase();
-      let p = await bk();
+      let p = await readLocalData();
       let { error } = await c.from('shared_data').upsert(
         {
           user_id: o,
@@ -7305,10 +7305,10 @@ export function App() {
     setSpace('carnet');
     setTab('workout');
     setFriendActivity([]);
-    Mk();
-    jk();
-    Lk();
-    Ik();
+    unsubscribeFriendships();
+    unsubscribeCoaching();
+    unsubscribeChat();
+    unsubscribeAssignments();
   };
   let resetLocalData = async () => {
     await signOutUser();
@@ -7347,7 +7347,7 @@ export function App() {
       logoBg: o.logoBg,
       logoFg: o.logoFg,
     }));
-    wl(false);
+    setSignOutConfirmOpen(false);
   };
   let backupNow = async () => {
     if (user) {
@@ -7624,11 +7624,11 @@ export function App() {
   let subscribeFriendships = async (o) => {
     try {
       let u = await connectSupabase();
-      if (Sr.current) {
+      if (friendshipsChannelRef.current) {
         try {
-          u.removeChannel(Sr.current);
+          u.removeChannel(friendshipsChannelRef.current);
         } catch {}
-        Sr.current = null;
+        friendshipsChannelRef.current = null;
       }
       let c = u
         .channel('friendships-rt')
@@ -7663,15 +7663,15 @@ export function App() {
           },
         )
         .subscribe();
-      Sr.current = c;
+      friendshipsChannelRef.current = c;
     } catch {}
   };
-  let Mk = async () => {
-    if (Sr.current) {
+  let unsubscribeFriendships = async () => {
+    if (friendshipsChannelRef.current) {
       try {
-        (await connectSupabase()).removeChannel(Sr.current);
+        (await connectSupabase()).removeChannel(friendshipsChannelRef.current);
       } catch {}
-      Sr.current = null;
+      friendshipsChannelRef.current = null;
     }
   };
   let saveProfile = async () => {
@@ -8065,11 +8065,11 @@ export function App() {
   let subscribeCoaching = async (o) => {
     try {
       let u = await connectSupabase();
-      if (Nr.current) {
+      if (coachingChannelRef.current) {
         try {
-          u.removeChannel(Nr.current);
+          u.removeChannel(coachingChannelRef.current);
         } catch {}
-        Nr.current = null;
+        coachingChannelRef.current = null;
       }
       let c = u
         .channel('coaching-rt')
@@ -8104,15 +8104,15 @@ export function App() {
           },
         )
         .subscribe();
-      Nr.current = c;
+      coachingChannelRef.current = c;
     } catch {}
   };
-  let jk = async () => {
-    if (Nr.current) {
+  let unsubscribeCoaching = async () => {
+    if (coachingChannelRef.current) {
       try {
-        (await connectSupabase()).removeChannel(Nr.current);
+        (await connectSupabase()).removeChannel(coachingChannelRef.current);
       } catch {}
-      Nr.current = null;
+      coachingChannelRef.current = null;
     }
   };
   let searchAthletes = async () => {
@@ -8276,7 +8276,7 @@ export function App() {
     setFriendDataLoading(true);
     setFriendDataTab('workouts');
     setFriendPeriod('all');
-    Fg('');
+    setFriendDateFilter('');
     setExpandedFriendWorkoutId(null);
     setFriendsView('friend');
     try {
@@ -8557,7 +8557,7 @@ export function App() {
   let athletePrograms = programs.filter((o) => !o.solo && o.forAthlete);
   let followedProgram = myPrograms.find((o) => o.id === settings.followedProgramId) || null;
   let homePrograms = followedProgram ? [followedProgram] : myPrograms;
-  let Xu = (() => {
+  let nextRoutine = (() => {
     let o = followedProgram;
     if (!o || o.routines.length === 0) {
       return null;
@@ -8582,14 +8582,14 @@ export function App() {
       fresh: !u,
     };
   })();
-  let Rr = programs
+  let soloSessions = programs
     .filter((o) => o.solo && o.routines[0])
     .map((o) => ({
       prog: o,
       routine: o.routines[0],
     }));
   let AI = false;
-  let Jk = (o) => {
+  let restLabelOf = (o) => {
     if (!settings.restOn || o.rest === 0) {
       return null;
     }
@@ -8622,11 +8622,11 @@ export function App() {
         prevSets={prevSetsOf(o)}
         unit={weightUnit}
         showRpe={settings.showRpe}
-        restLabel={Jk(o)}
+        restLabel={restLabelOf(o)}
         permNote={zzNoteGet(o)}
         lastNote={lastNoteOf(o)}
         prBest={p.kind === 'strength' ? xx(o) : 0}
-        prInfo={p.kind === 'strength' ? vk(o) : null}
+        prInfo={p.kind === 'strength' ? prInfoOf(o) : null}
         lpProps={
           activeSession.exercises.length > 1 ? longPressProps(() => setReorderMode('workout')) : {}
         }
@@ -8645,13 +8645,13 @@ export function App() {
         }
         onUpdateSet={(x, w) => updateSet(u, x, w)}
         onToggleSet={(x) => toggleSetDone(u, x)}
-        onAddSet={() => Zw(u)}
-        onRemoveLastSet={() => ek(u)}
+        onAddSet={() => addSet(u)}
+        onRemoveLastSet={() => removeLastSet(u)}
       />
     );
   };
 
-  let Pl;
+  let programsScreen;
   let exerciseView = exerciseDraft;
   let openExercise = (o) => {
     let u = exercises.find((c) => c.id === o);
@@ -8696,7 +8696,7 @@ export function App() {
   };
   let closeExercise = () => {
     if (exerciseDirty) {
-      ll(true);
+      setUnsavedChangesOpen(true);
       return;
     }
     setLastOpenedExerciseId(null);
@@ -8720,7 +8720,7 @@ export function App() {
           !!zzClash(exerciseView)
         );
       })();
-    Pl = (
+    programsScreen = (
       <ExerciseDetailScreen
         c={c}
         exerciseDirty={exerciseDirty}
@@ -8728,8 +8728,8 @@ export function App() {
         exerciseDraft={exerciseDraft}
         exercises={exercises}
         history={history}
-        kw={kw}
-        ll={ll}
+        unsavedChangesOpen={unsavedChangesOpen}
+        setUnsavedChangesOpen={setUnsavedChangesOpen}
         updateExerciseDraft={updateExerciseDraft}
         setExerciseHistoryFilter={setExerciseHistoryFilter}
         weightUnit={weightUnit}
@@ -8761,7 +8761,7 @@ export function App() {
       />
     );
   } else if (currentRoutine && currentProgram) {
-    Pl = (
+    programsScreen = (
       <RoutineScreen
         updateProgram={updateProgram}
         setProgramNav={setProgramNav}
@@ -8795,7 +8795,7 @@ export function App() {
       />
     );
   } else if (currentProgram) {
-    Pl = (
+    programsScreen = (
       <ProgramScreen
         setNewRoutineDay={setNewRoutineDay}
         updateProgram={updateProgram}
@@ -8903,7 +8903,7 @@ export function App() {
         </SwipeToDelete>
       );
     };
-    Pl = (
+    programsScreen = (
       <ProgramsListScreen
         setProgramNav={setProgramNav}
         createSoloSession={createSoloSession}
@@ -8924,7 +8924,7 @@ export function App() {
         p={p}
         setImportCode={setImportCode}
         setNewProgramName={setNewProgramName}
-        Rr={Rr}
+        soloSessions={soloSessions}
         addMuscle={addMuscle}
         badges={badges}
         seen={seen}
@@ -9006,13 +9006,13 @@ export function App() {
               .reverse()
               .map((o) => o.weight)}
           />
-          {Object.keys(_l).length > 0 && (
+          {Object.keys(measureHistory).length > 0 && (
             <div className="grid grid-cols-3 gap-x-3 gap-y-2 mt-3 hl-t pt-3">
-              {BODY_MEASURES.filter((o) => _l[o.id] != null).map((o) => (
+              {BODY_MEASURES.filter((o) => measureHistory[o.id] != null).map((o) => (
                 <div key={o.id}>
                   <div className="text-[10px] sub">{o.l}</div>
                   <div className="data text-base">
-                    {_l[o.id]}
+                    {measureHistory[o.id]}
                     <span className="text-[10px] sub ml-0.5">cm</span>
                   </div>
                 </div>
@@ -9262,7 +9262,9 @@ export function App() {
                           },
                         }))
                       }
-                      placeholder={_l[o.id] != null ? String(_l[o.id]) : '—'}
+                      placeholder={
+                        measureHistory[o.id] != null ? String(measureHistory[o.id]) : '—'
+                      }
                       className="w-full"
                     />
                   </div>
@@ -9508,7 +9510,9 @@ export function App() {
     : historyWeekFilter != null
       ? history.filter((o) => startOfWeek(o.date) === historyWeekFilter)
       : history;
-  let Hx = historyDayFilter ? px.filter((o) => o === startOfWeek(historyDayFilter)) : px;
+  let visibleReviewWeeks = historyDayFilter
+    ? reviewWeeks.filter((o) => o === startOfWeek(historyDayFilter))
+    : reviewWeeks;
   let historyList = (
     <div>
       {filteredHistory.length === 0 && (
@@ -9751,7 +9755,7 @@ export function App() {
     z(null);
     setMonthReviewDraft({});
   };
-  let rL = (o) => {
+  let openMonthReview = (o) => {
     let u = monthReviews.find((c) => c.monthStart === o);
     setMonthReviewDraft(
       u
@@ -9762,14 +9766,14 @@ export function App() {
     );
     z(o);
   };
-  let nL = (() => {
+  let reviewMonths = (() => {
     let o = new Set([startOfMonth(Date.now())]);
     monthReviews.forEach((u) => o.add(u.monthStart));
     return [...o].sort((u, c) => c - u);
   })();
   let monthReviewPage = (
     <div className="space-y-3">
-      {nL.map((o) => {
+      {reviewMonths.map((o) => {
         let u = monthReviews.find((v) => v.monthStart === o);
         let c = E === o;
         let p = o === startOfMonth(Date.now());
@@ -9791,7 +9795,10 @@ export function App() {
                 </div>
               </div>
               {!c && (u || p) && (
-                <button onClick={() => rL(o)} className="text-[13px] font-medium acc shrink-0 py-1">
+                <button
+                  onClick={() => openMonthReview(o)}
+                  className="text-[13px] font-medium acc shrink-0 py-1"
+                >
                   {u ? 'Modifier' : 'Rédiger'}
                 </button>
               )}
@@ -9854,10 +9861,10 @@ export function App() {
   );
   let weekReviewsPage = (
     <div className="space-y-3">
-      {Hx.length === 0 && (
+      {visibleReviewWeeks.length === 0 && (
         <p className="text-[13px] faint text-center py-6">Aucun bilan pour cette période.</p>
       )}
-      {Hx.map((o) => {
+      {visibleReviewWeeks.map((o) => {
         let u = reviews.find((x) => x.weekStart === o);
         let c = statsForWeek(o);
         let p = editingWeekReview === o;
@@ -10099,7 +10106,7 @@ export function App() {
                 <div className="text-[13.5px] truncate">{user.email}</div>
               </div>
               <button
-                onClick={() => wl(true)}
+                onClick={() => setSignOutConfirmOpen(true)}
                 className="text-[12px] acc font-medium px-2 py-1 shrink-0"
               >
                 Déconnexion
@@ -10293,9 +10300,9 @@ export function App() {
   );
   let thisWeekStart = startOfWeek(Date.now());
   let thisWeekReview = reviews.find((o) => o.weekStart === thisWeekStart);
-  let Qu = history[0];
+  let latestSession = history[0];
 
-  let Xx = null;
+  let exerciseSheetView = null;
   if (exerciseSheet) {
     let o = exerciseSheet.type === 'workout';
     let u = o
@@ -10306,7 +10313,7 @@ export function App() {
       let p = exerciseInfoByName(u.name).kind === 'timed';
       let m = (N) => {
         if (o) {
-          Jw(exerciseSheet.index, N);
+          updateSessionExercise(exerciseSheet.index, N);
         } else {
           updateRoutine(currentProgram.id, currentRoutine.id, (_) => ({
             ..._,
@@ -10323,7 +10330,7 @@ export function App() {
       };
       let x = () => {
         if (o) {
-          tk(exerciseSheet.index);
+          removeSessionExercise(exerciseSheet.index);
         } else {
           updateRoutine(currentProgram.id, currentRoutine.id, (N) => ({
             ...N,
@@ -10333,7 +10340,7 @@ export function App() {
         }
       };
       let w = o ? activeSession.exercises.length : currentRoutine.exercises.length;
-      Xx = (
+      exerciseSheetView = (
         <div
           className="fixed inset-0 z-40 flex items-end justify-center"
           style={{
@@ -10946,7 +10953,7 @@ export function App() {
           },
         ];
   let bodyEntryForPhoto = photoToDelete ? bodyEntryOfPhoto(photoToDelete) : null;
-  let fL = (
+  let settingsScreen = (
     <SettingsScreen
       starterExerciseCount={starterExerciseCount}
       equipments={equipments}
@@ -10991,7 +10998,7 @@ export function App() {
       zzUnitTo={zzUnitTo}
     />
   );
-  let cL = (
+  let profileScreen = (
     <ProfileScreen
       body={body}
       setFriendsView={setFriendsView}
@@ -11001,11 +11008,11 @@ export function App() {
       setProfileDraft={setProfileDraft}
       thisWeekReview={thisWeekReview}
       setSpaceSwitcherOpen={setSpaceSwitcherOpen}
-      ku={ku}
+      setNutritionPageOpen={setNutritionPageOpen}
       thisWeekStart={thisWeekStart}
       weightUnit={weightUnit}
       openWeekReview={openWeekReview}
-      Qu={Qu}
+      latestSession={latestSession}
       myProfile={myProfile}
       badges={badges}
       setTab={setTab}
@@ -11016,7 +11023,7 @@ export function App() {
       friendActivity={friendActivity}
     />
   );
-  let uL = (
+  let friendsScreen = (
     <FriendsScreen
       friendDataTab={friendDataTab}
       expandedFriendWorkoutId={expandedFriendWorkoutId}
@@ -11029,7 +11036,7 @@ export function App() {
       selectedFriend={selectedFriend}
       friendSearchResults={friendSearchResults}
       incomingRequests={incomingRequests}
-      Fg={Fg}
+      setFriendDateFilter={setFriendDateFilter}
       sendFriendRequest={sendFriendRequest}
       setFriendDataTab={setFriendDataTab}
       openFriend={openFriend}
@@ -11040,7 +11047,7 @@ export function App() {
       friendDataLoading={friendDataLoading}
       setProfileDraft={setProfileDraft}
       setSpaceSwitcherOpen={setSpaceSwitcherOpen}
-      kf={kf}
+      friendDateFilter={friendDateFilter}
       socialBusy={socialBusy}
       friendsView={friendsView}
       searchUsers={searchUsers}
@@ -11062,9 +11069,9 @@ export function App() {
       zzUnblock={zzUnblock}
     />
   );
-  let Qk = (
+  let workoutScreen = (
     <WorkoutScreen
-      $n={$n}
+      goalStreak={goalStreak}
       activeSession={activeSession}
       setKeepUnvalidatedSets={setKeepUnvalidatedSets}
       setProgramNav={setProgramNav}
@@ -11082,7 +11089,7 @@ export function App() {
       statsForWeek={statsForWeek}
       openNewBodyEntry={openNewBodyEntry}
       setSpaceSwitcherOpen={setSpaceSwitcherOpen}
-      ku={ku}
+      setNutritionPageOpen={setNutritionPageOpen}
       setExpandedProgramId={setExpandedProgramId}
       weightUnit={weightUnit}
       setHistoryWeekFilter={setHistoryWeekFilter}
@@ -11097,7 +11104,7 @@ export function App() {
       restLeft={restLeft}
       reviews={reviews}
       setSaveToProgram={setSaveToProgram}
-      Rr={Rr}
+      soloSessions={soloSessions}
       addMuscle={addMuscle}
       lastWorkout={lastWorkout}
       badges={badges}
@@ -11114,7 +11121,7 @@ export function App() {
       startSession={startSession}
       setHistoryDayFilter={setHistoryDayFilter}
       homePrograms={homePrograms}
-      Xu={Xu}
+      nextRoutine={nextRoutine}
       followedProgram={followedProgram}
       stopRest={stopRest}
       setLibraryTab={setLibraryTab}
@@ -11257,15 +11264,15 @@ export function App() {
         }
       >
         {zzTourView()}
-        {tab === 'workout' && Qk}
-        {tab === 'programs' && Pl}
-        {tab === 'profile' && cL}
-        {tab === 'friends' && uL}
-        {tab === 'settings' && fL}
+        {tab === 'workout' && workoutScreen}
+        {tab === 'programs' && programsScreen}
+        {tab === 'profile' && profileScreen}
+        {tab === 'friends' && friendsScreen}
+        {tab === 'settings' && settingsScreen}
         {tab === 'nutrition' && (
           <NutritionScreen
             setSpaceSwitcherOpen={setSpaceSwitcherOpen}
-            ku={ku}
+            setNutritionPageOpen={setNutritionPageOpen}
             badges={badges}
             settings={settings}
             calorieTarget={calorieTarget}
@@ -11294,7 +11301,7 @@ export function App() {
             unreadCoachMessages={unreadCoachMessages}
             myPrograms={myPrograms}
             expandedAthleteWorkoutId={expandedAthleteWorkoutId}
-            Gg={Gg}
+            setDietPlanDraft={setDietPlanDraft}
             declineCoaching={declineCoaching}
             setProfilePage={setProfilePage}
             setCoachingTab={setCoachingTab}
@@ -11311,7 +11318,7 @@ export function App() {
             athletePrograms={athletePrograms}
             athleteTab={athleteTab}
             selectedAthlete={selectedAthlete}
-            Lk={Lk}
+            unsubscribeChat={unsubscribeChat}
             setUnreadCoachMessages={setUnreadCoachMessages}
             athletePeriod={athletePeriod}
             monthReviews={monthReviews}
@@ -11328,7 +11335,7 @@ export function App() {
             reviews={reviews}
             setAthleteTab={setAthleteTab}
             myProfile={myProfile}
-            Rw={Rw}
+            dietPlanDraft={dietPlanDraft}
             badges={badges}
             setPrograms={setPrograms}
             setSpace={setSpace}
@@ -11373,7 +11380,7 @@ export function App() {
           />
         )}
       </div>
-      {Xx}
+      {exerciseSheetView}
       {profilePage === 'history' && (
         <div
           className="fixed inset-0 z-[55] flex flex-col"
@@ -11581,13 +11588,13 @@ export function App() {
           }
         </Tick>
       )}
-      {Tw && (
+      {signOutConfirmOpen && (
         <div
           className="fixed inset-0 z-[62] flex items-end justify-center"
           style={{
             background: 'var(--overlay)',
           }}
-          onClick={() => wl(false)}
+          onClick={() => setSignOutConfirmOpen(false)}
         >
           <div
             className="w-full max-w-md rounded-t-3xl p-5 pb-8"
@@ -11605,7 +11612,7 @@ export function App() {
             <button
               onClick={async () => {
                 await signOutUser();
-                wl(false);
+                setSignOutConfirmOpen(false);
               }}
               className="w-full rounded-2xl p-4 mb-2.5 text-left active-dim"
               style={{
@@ -11646,7 +11653,10 @@ export function App() {
                 </span>
               </span>
             </ConfirmButton>
-            <button onClick={() => wl(false)} className="w-full py-3 text-[13px] sub mt-2">
+            <button
+              onClick={() => setSignOutConfirmOpen(false)}
+              className="w-full py-3 text-[13px] sub mt-2"
+            >
               Annuler
             </button>
           </div>
@@ -11757,7 +11767,7 @@ export function App() {
         </div>
       )}
       {zzAlim && zzAlimOn && zzAlimPage()}
-      {vw && (
+      {nutritionPageOpen && (
         <div
           className="fixed inset-0 z-[55] flex flex-col safe-top"
           style={{
@@ -11771,7 +11781,10 @@ export function App() {
                 background: 'color-mix(in srgb, var(--bg) 88%, transparent)',
               }}
             >
-              <button onClick={() => ku(false)} className="flex items-center gap-1 text-[13px] sub">
+              <button
+                onClick={() => setNutritionPageOpen(false)}
+                className="flex items-center gap-1 text-[13px] sub"
+              >
                 <ChevronLeftIcon size={15} />
                 {zzAlim ? ' Alimentation' : ' Accueil'}
               </button>
@@ -11889,7 +11902,7 @@ export function App() {
       )}
       {finishedSession && (
         <SessionDoneScreen
-          $n={$n}
+          goalStreak={goalStreak}
           weekProgress={weekProgress}
           finishedSession={finishedSession}
           settings={settings}
@@ -12230,7 +12243,7 @@ export function App() {
                   ? zzEqL((zzLibR(o) || o).equip)
                   : null,
           }))}
-          onApply={jf}
+          onApply={applyReorder}
           onClose={() => setReorderMode(null)}
         />
       )}
@@ -12247,7 +12260,7 @@ export function App() {
                   ? zzEqL((zzLibR(o) || o).equip)
                   : null,
           }))}
-          onApply={jf}
+          onApply={applyReorder}
           onClose={() => setReorderMode(null)}
         />
       )}
@@ -12259,7 +12272,7 @@ export function App() {
             name: o.name,
             sub: `${o.exercises.length} exo${o.exercises.length > 1 ? 's' : ''}`,
           }))}
-          onApply={jf}
+          onApply={applyReorder}
           onClose={() => setReorderMode(null)}
         />
       )}
@@ -12362,8 +12375,8 @@ export function App() {
           renderNow={renderNow}
           sessionStats={sessionStats}
           weightUnit={weightUnit}
-          Ms={Ms}
-          nk={nk}
+          sessionProgramDiff={sessionProgramDiff}
+          programChangesList={programChangesList}
           setHasData={setHasData}
           finishSession={finishSession}
           setFinishSheetOpen={setFinishSheetOpen}

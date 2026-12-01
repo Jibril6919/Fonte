@@ -5,7 +5,7 @@ import { locale } from '../i18n/index';
 import { estimate1RM } from '../lib/stats';
 
 export function SessionDoneScreen({
-  $n,
+  goalStreak,
   weekProgress,
   finishedSession,
   settings,
@@ -129,14 +129,14 @@ export function SessionDoneScreen({
                 />
               </div>
             </div>
-            {$n > 0 && (
+            {goalStreak > 0 && (
               <div
                 className="text-[14px] font-semibold shrink-0"
                 style={{
                   color: '#E5A23D',
                 }}
               >
-                {$n}
+                {goalStreak}
                 {' sem.'}
               </div>
             )}
