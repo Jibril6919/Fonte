@@ -1,0 +1,472 @@
+// Écran sorti de App.jsx par scripts/extract-screen.cjs : même rendu qu'avant.
+// Les props sont les variables de App dont l'écran a besoin (noms d'origine, à renommer petit à petit).
+import {
+  ArrowUpDownIcon,
+  CheckIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  PencilIcon,
+  PinIcon,
+  PlusIcon,
+  Share2Icon,
+  Trash2Icon,
+} from 'lucide-react';
+import { ConfirmButton } from '../components/ui';
+import { MuscleBreakdown } from '../components/MuscleBreakdown';
+import { WEEKDAYS } from '../data/constants';
+import { todayWeekday } from '../lib/dates';
+import { SwipeToDelete } from '../components/SwipeToDelete';
+import { uid, uniqueSessionName } from '../data/catalog';
+
+export function ProgramScreen({
+  al,
+  Ar,
+  at,
+  Cn,
+  Cs,
+  ef,
+  eg,
+  Hg,
+  In,
+  Je,
+  mu,
+  Nl,
+  Pk,
+  Q,
+  setPrograms,
+  setSettings,
+  setSpace,
+  setTab,
+  settings,
+  Sn,
+  sx,
+  tx,
+  Yg,
+  Za,
+  Zc,
+}) {
+  return (
+    <div className="px-5 pt-5 pb-32">
+      <button
+        onClick={() => {
+          if (Q.forAthlete) {
+            let o = Je.find((u) => u.id === Q.forAthlete);
+            at({});
+            Za('programs');
+            setSpace('coaching');
+            Hg('athletes');
+            setTab('athletes');
+            if (o) {
+              Pk(o);
+            }
+            return;
+          }
+          at({});
+        }}
+        className="flex items-center gap-1 text-[13px] sub mb-4"
+      >
+        <ChevronLeftIcon size={15} />{' '}
+        {Q.forAthlete
+          ? '@' + ((Je.find((o) => o.id === Q.forAthlete) || {}).username || 'Mes coachés')
+          : 'Programmes'}
+      </button>
+      <div className="flex items-center justify-between mb-5">
+        {Zc !== null ? (
+          <input
+            autoFocus
+            value={Zc}
+            onChange={(o) => mu(o.target.value)}
+            onBlur={() => {
+              let o = Zc.trim();
+              if (o && o !== Q.name) {
+                Ar(Q.id, (u) => ({
+                  ...u,
+                  name: o,
+                }));
+              }
+              mu(null);
+            }}
+            onKeyDown={(o) => {
+              if (o.key === 'Enter') {
+                o.currentTarget.blur();
+              }
+              if (o.key === 'Escape') {
+                mu(null);
+              }
+            }}
+            className="tinput flex-1 mr-2 data font-bold"
+            style={{
+              fontSize: 26,
+              textTransform: 'none',
+            }}
+          />
+        ) : (
+          <button onClick={() => mu(Q.name)} className="text-left flex-1 min-w-0 active-dim">
+            <h1
+              className="data font-bold uppercase tracking-tight leading-[0.9] truncate"
+              style={{
+                fontSize: 'clamp(30px, 8vw, 40px)',
+              }}
+            >
+              {Q.name}
+            </h1>
+            {Q.fromCoach ? (
+              <span className="text-[10px] flex items-center gap-1 mt-1 acc font-semibold">
+                Programme de ton coach
+              </span>
+            ) : (
+              <span className="text-[10px] faint flex items-center gap-1 mt-1">
+                <PencilIcon size={9} />
+                {' toucher pour renommer'}
+              </span>
+            )}
+          </button>
+        )}
+        <div className="flex items-center gap-1">
+          {Q.routines.length > 1 && !Q.fromCoach && (
+            <button
+              onClick={() => Cs('routines')}
+              className="text-xs sub px-2 py-1.5 active-dim flex items-center gap-1"
+              aria-label="Réorganiser les séances"
+            >
+              <ArrowUpDownIcon size={16} />
+            </button>
+          )}
+          <button
+            onClick={() => sx(Q)}
+            className="text-xs sub px-2 py-1.5 active-dim flex items-center gap-1"
+            aria-label="Partager"
+          >
+            <Share2Icon size={16} />
+          </button>
+          <ConfirmButton
+            onConfirm={() => {
+              setPrograms((o) => o.filter((u) => u.id !== Q.id));
+              at({});
+            }}
+            className="text-xs faint px-2 py-1.5"
+            label="Supprimer ?"
+          >
+            <Trash2Icon size={16} />
+          </ConfirmButton>
+        </div>
+      </div>
+      {!Q.solo && (
+        <button
+          onClick={() =>
+            setSettings((o) => ({
+              ...o,
+              followedProgramId: o.followedProgramId === Q.id ? null : Q.id,
+            }))
+          }
+          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[13px] font-medium mb-5 active-dim"
+          style={
+            settings.followedProgramId === Q.id
+              ? {
+                  background: 'var(--hl-b)',
+                  color: 'var(--ac)',
+                  border: '1px solid var(--ac)',
+                }
+              : {
+                  background: 'var(--surface2)',
+                  border: '1px solid transparent',
+                }
+          }
+        >
+          {settings.followedProgramId === Q.id ? (
+            <>
+              <CheckIcon size={15} />
+              {" Programme suivi — seul affiché à l'accueil"}
+            </>
+          ) : (
+            <>
+              <PinIcon size={15} />
+              {' Suivre ce programme'}
+            </>
+          )}
+        </button>
+      )}
+      {Q.routines.some((o) => o.exercises.length > 0) && (
+        <MuscleBreakdown
+          breakdown={tx(Q.routines.flatMap((o) => o.exercises))}
+          extra={{
+            value: Q.routines.length,
+            label: Q.routines.length > 1 ? 'séances' : 'séance',
+          }}
+        />
+      )}
+      {Q.forAthlete && (
+        <div className="card p-3 mb-3">
+          <p className="text-[11.5px] leading-relaxed">
+            <span className="acc font-semibold">
+              Programme pour @
+              {(Je.find((o) => o.id === Q.forAthlete) || {}).username || 'ton athlète'}
+            </span>
+            <br />
+            <span className="faint">Chaque modification lui est envoyée automatiquement.</span>
+          </p>
+        </div>
+      )}
+      <div className="seg mb-3">
+        <button onClick={() => eg('week')} className={ef === 'week' ? 'on' : ''}>
+          Semaine
+        </button>
+        <button onClick={() => eg('list')} className={ef === 'list' ? 'on' : ''}>
+          Liste
+        </button>
+      </div>
+      {ef === 'week' ? (
+        <div className="card overflow-hidden mb-4">
+          {WEEKDAYS.map((o) => {
+            let u = Q.routines.filter((p) => (p.days || []).includes(o.i));
+            let c = o.i === todayWeekday();
+            return (
+              <div key={o.i} className="flex items-stretch hl-b">
+                <div
+                  className="w-[86px] shrink-0 px-3 py-3 flex flex-col justify-center"
+                  style={{
+                    borderRight: '1px solid var(--hairline)',
+                  }}
+                >
+                  <div
+                    className="text-[13px] font-semibold"
+                    style={
+                      c
+                        ? {
+                            color: 'var(--ac)',
+                          }
+                        : {}
+                    }
+                  >
+                    {o.l}
+                  </div>
+                  {c && <div className="text-[9.5px] faint">Aujourd'hui</div>}
+                </div>
+                <div className="flex-1 min-w-0 p-2 space-y-1.5">
+                  {u.map((p) => (
+                    <button
+                      key={p.id}
+                      onClick={() =>
+                        at({
+                          programId: Q.id,
+                          routineId: p.id,
+                        })
+                      }
+                      className="w-full flex items-center gap-2 rounded-xl px-3 py-2.5 text-left active-dim"
+                      style={{
+                        background: 'var(--surface2)',
+                      }}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[13.5px] font-semibold tracking-tight truncate">
+                          {p.name}
+                        </div>
+                        <div className="text-[10.5px] faint">
+                          {p.exercises.length}
+                          {' exercice'}
+                          {p.exercises.length > 1 ? 's' : ''}
+                        </div>
+                      </div>
+                      <ChevronRightIcon size={14} className="faint shrink-0" />
+                    </button>
+                  ))}
+                  <button
+                    onClick={() => {
+                      al(o.i);
+                      Sn('');
+                    }}
+                    className="w-full rounded-xl py-2.5 text-[12.5px] font-medium active-dim flex items-center justify-center gap-1.5"
+                    style={
+                      u.length
+                        ? {
+                            color: 'var(--faint)',
+                          }
+                        : {
+                            border: '1px dashed var(--hairline2)',
+                            color: 'var(--sub)',
+                          }
+                    }
+                  >
+                    <PlusIcon size={13} />
+                    {' Ajouter'}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+          {(() => {
+            let o = Q.routines.filter((u) => !(u.days || []).length);
+            if (o.length) {
+              return (
+                <div
+                  className="p-3"
+                  style={{
+                    background: 'var(--surface2)',
+                  }}
+                >
+                  <div className="lbl mb-2">Sans jour attribué</div>
+                  <div className="space-y-1.5">
+                    {o.map((u) => (
+                      <button
+                        key={u.id}
+                        onClick={() =>
+                          at({
+                            programId: Q.id,
+                            routineId: u.id,
+                          })
+                        }
+                        className="w-full flex items-center gap-2 rounded-xl px-3 py-2.5 text-left active-dim"
+                        style={{
+                          background: 'var(--surface)',
+                        }}
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[13.5px] font-semibold tracking-tight truncate">
+                            {u.name}
+                          </div>
+                          <div className="text-[10.5px] faint">
+                            {u.exercises.length}
+                            {' exercice'}
+                            {u.exercises.length > 1 ? 's' : ''}
+                            {' · touche pour attribuer un jour'}
+                          </div>
+                        </div>
+                        <ChevronRightIcon size={14} className="faint shrink-0" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            } else {
+              return null;
+            }
+          })()}
+        </div>
+      ) : (
+        <>
+          <div className={Q.routines.length > 0 ? 'card overflow-hidden mb-4' : 'mb-4'}>
+            {Q.routines.map((o) => (
+              <SwipeToDelete
+                key={o.id}
+                {...Nl('rout-' + o.id)}
+                onDelete={() =>
+                  Ar(Q.id, (u) => {
+                    u.routines = u.routines.filter((c) => c.id !== o.id);
+                    return u;
+                  })
+                }
+              >
+                <button
+                  {...(Q.routines.length > 1 && !Q.fromCoach
+                    ? Yg(() => {
+                        globalThis.zzRtLP = Date.now();
+                        Cs('routines');
+                      })
+                    : {})}
+                  onClick={() => {
+                    if (Date.now() - (globalThis.zzRtLP || 0) < 800) {
+                      return;
+                    }
+                    at({
+                      programId: Q.id,
+                      routineId: o.id,
+                    });
+                  }}
+                  className="w-full flex items-center justify-between px-3.5 py-3.5 hl-b text-left active-dim select-none"
+                  style={{
+                    WebkitUserSelect: 'none',
+                  }}
+                >
+                  <div>
+                    <div className="text-[15px] font-medium tracking-tight">{o.name}</div>
+                    <div className="text-xs sub mt-0.5">
+                      {o.exercises.length}
+                      {' exercice'}
+                      {o.exercises.length > 1 ? 's' : ''}
+                      {(o.days || []).length
+                        ? ` \xB7 ${o.days
+                            .slice()
+                            .sort((u, c) => u - c)
+                            .map((u) => WEEKDAYS[u].s)
+                            .join(', ')}`
+                        : ''}
+                    </div>
+                  </div>
+                  <ChevronRightIcon size={17} className="faint" />
+                </button>
+              </SwipeToDelete>
+            ))}
+          </div>
+          {Q.routines.length > 1 && !Q.fromCoach && (
+            <p className="text-[10.5px] faint -mt-2 mb-4">
+              Appui long sur une séance pour réorganiser · glisser à gauche : supprimer.
+            </p>
+          )}
+        </>
+      )}
+      {Cn !== null ? (
+        <div className="flex gap-2">
+          <input
+            autoFocus
+            value={Cn}
+            onChange={(o) => Sn(o.target.value)}
+            onKeyDown={(o) => {
+              if (o.key === 'Enter' && Cn.trim()) {
+                Ar(Q.id, (u) => {
+                  u.routines.push({
+                    id: uid(),
+                    name: uniqueSessionName(u.routines, Cn),
+                    exercises: [],
+                    days: In != null ? [In] : [],
+                  });
+                  return u;
+                });
+                Sn(null);
+                al(null);
+              }
+            }}
+            placeholder={
+              In != null
+                ? `S\xE9ance du ${WEEKDAYS[In].l.toLowerCase()}\u2026`
+                : 'Ex. Push, Pull, Legs…'
+            }
+            className="tinput flex-1"
+          />
+          <button
+            onClick={() => {
+              if (!Cn.trim()) {
+                Sn(null);
+                al(null);
+                return;
+              }
+              Ar(Q.id, (o) => {
+                o.routines.push({
+                  id: uid(),
+                  name: uniqueSessionName(o.routines, Cn),
+                  exercises: [],
+                  days: In != null ? [In] : [],
+                });
+                return o;
+              });
+              Sn(null);
+              al(null);
+            }}
+            className="btn-ac px-4"
+          >
+            OK
+          </button>
+        </div>
+      ) : Q.fromCoach ? null : (
+        <button
+          onClick={() => {
+            al(null);
+            Sn('');
+          }}
+          className="text-[14px] font-medium acc py-2"
+        >
+          + Nouvelle séance
+        </button>
+      )}
+    </div>
+  );
+}

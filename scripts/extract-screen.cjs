@@ -2,6 +2,10 @@
 //
 //   node scripts/extract-screen.cjs <variable> <NomDuComposant> [--dry]
 //   ex : node scripts/extract-screen.cjs fL SettingsScreen
+//   node scripts/extract-screen.cjs <variable> <NomDuComposant> --assign <n>
+//   ex : node scripts/extract-screen.cjs Pl ProgramsListScreen --assign 4
+//        -> 4e « Pl = (…JSX…) » (écran construit dans un if) : remplacé sur place,
+//           ses variables locales au bloc deviennent aussi des props
 //
 // Ce que fait l'outil :
 //   1. trouve « let <variable> = (…JSX…) » dans App ;
@@ -17,6 +21,7 @@ const { parse } = require('@babel/parser');
 const traverse = require('@babel/traverse').default;
 
 const [varName, compName, ...flags] = process.argv.slice(2);
+const assignN = flags.includes('--assign') ? +flags[flags.indexOf('--assign') + 1] : 0;
 if (!varName || !compName) {
   console.error('Usage : node scripts/extract-screen.cjs <variable> <NomDuComposant> [--dry]');
   process.exit(1);
@@ -52,13 +57,27 @@ appBody.forEach((st, i) => {
     }
   });
 });
-if (!declPath) fail(`« let ${varName} = … » introuvable au premier niveau de App`);
-if (declPath.parentPath.node.declarations.length !== 1) fail('déclaration multiple, non gérée');
 const binding = appScope.getBinding(varName);
-if (binding.constantViolations.length) fail(`${varName} est réassignée ailleurs`);
+let assignPath = null;
+if (assignN) {
+  const list = binding.constantViolations.filter(
+    (v) =>
+      v.isAssignmentExpression() && v.node.operator === '=' && v.parentPath.isExpressionStatement(),
+  );
+  assignPath = list[assignN - 1];
+  if (!assignPath)
+    fail(`${assignN}e affectation « ${varName} = … » introuvable (${list.length} trouvées)`);
+} else {
+  if (!declPath) fail(`« let ${varName} = … » introuvable au premier niveau de App`);
+  if (declPath.parentPath.node.declarations.length !== 1) fail('déclaration multiple, non gérée');
+  if (binding.constantViolations.length) fail(`${varName} est réassignée ailleurs`);
+}
 
 // --- variables utilisées par l'écran ---
-const initPath = declPath.get('init');
+const initPath = assignN ? assignPath.get('right') : declPath.get('init');
+// portées entre l'écran et App (blocs if…) : leurs variables deviennent aussi des props
+const between = new Set();
+for (let sc = initPath.scope; sc && sc !== appScope; sc = sc.parent) between.add(sc);
 const props = new Map(); // nom -> binding
 const imports = new Map(); // nom -> ImportDeclaration
 const problems = [];
@@ -77,7 +96,7 @@ initPath.traverse({
     }
     const b = p.scope.getBinding(name);
     if (!b) return; // global (Math, window…)
-    if (b.scope === appScope) props.set(name, b);
+    if (b.scope === appScope || between.has(b.scope)) props.set(name, b);
     else if (b.kind === 'module') imports.set(name, b.path.parentPath.node);
   },
   CallExpression(p) {
@@ -95,14 +114,30 @@ for (const [name, b] of props) {
 if (props.has('key') || props.has('ref')) problems.push('une variable s’appelle key ou ref');
 if (problems.length) fail('extraction refusée : ' + [...new Set(problems)].join(' ; '));
 
+if (assignN) {
+  const late = [];
+  for (const [name, b] of props) {
+    if (b.kind === 'hoisted') continue;
+    if (b.path.node.start >= assignPath.node.start) late.push(name);
+    for (const v of b.constantViolations) {
+      if (
+        v.node.start > b.path.node.start &&
+        v.node.start < assignPath.node.start &&
+        b.scope !== appScope
+      )
+        late.push(name + ' (réassignée avant)');
+    }
+  }
+  if (late.length) fail('variables pas encore prêtes à cet endroit : ' + late.join(', '));
+}
 // --- où créer l'écran : juste avant sa première utilisation ---
 const refStmtIndex = (ref) => appBody.findIndex((st) => ref.findParent((x) => x === st));
 const uses = binding.referencePaths.map(refStmtIndex).filter((i) => i >= 0);
 if (!uses.length) fail(`${varName} n'est jamais utilisée`);
-const insertAt = Math.min(...uses);
+const insertAt = assignN ? Infinity : Math.min(...uses);
 // toutes les variables utilisées doivent exister à cet endroit (sinon : erreur « avant initialisation »)
 const late = [];
-for (const [name, b] of props) {
+for (const [name, b] of assignN ? [] : props) {
   if (b.kind === 'hoisted') continue; // function x() {} : disponible partout
   const i = appBody.findIndex((st) => b.path.findParent((x) => x === st) || b.path === st);
   if (i >= insertAt) late.push(name);
@@ -160,14 +195,19 @@ const fileText =
 
 // --- App.jsx modifié ---
 const element = `<${compName} ${names.map((n) => `${n}={${n}}`).join(' ')} />`;
-const declStmt = appBody[declIndex].node;
-const target = appBody[insertAt].node;
 let out = code;
-// 1) insérer la nouvelle déclaration avant la 1re utilisation (on travaille de la fin vers le début)
-const edits = [
-  { start: target.start, end: target.start, text: `let ${varName} = ${element};\n  ` },
-  { start: declStmt.start, end: declStmt.end, text: '' },
-].sort((a, b) => b.start - a.start);
+let edits;
+if (assignN) {
+  edits = [{ start: init.start, end: init.end, text: element }];
+} else {
+  const declStmt = appBody[declIndex].node;
+  const target = appBody[insertAt].node;
+  // insérer la nouvelle déclaration avant la 1re utilisation (on travaille de la fin vers le début)
+  edits = [
+    { start: target.start, end: target.start, text: `let ${varName} = ${element};\n  ` },
+    { start: declStmt.start, end: declStmt.end, text: '' },
+  ].sort((a, b) => b.start - a.start);
+}
 for (const e of edits) out = out.slice(0, e.start) + e.text + out.slice(e.end);
 // 2) import du nouvel écran
 const lastImport = ast.program.body.filter((n) => n.type === 'ImportDeclaration').pop();
