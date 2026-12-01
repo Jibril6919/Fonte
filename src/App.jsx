@@ -161,6 +161,7 @@ import {
 } from './lib/utils';
 import { ACCENTS, DEFAULT_SETTINGS, THEMES, accentColor, accentTextColor } from './theme';
 import { APP_ROOT, START_ROUTE, pathForTab, routeFromPath } from './lib/routes';
+import { Tick } from './lib/clock';
 
 export function App() {
   let [isLoaded, setIsLoaded] = useState(false);
@@ -207,7 +208,8 @@ export function App() {
   let [je, tt] = useState('');
   let [Ls, at] = useState({});
   let [ow, lw] = useState(null);
-  let [Fa, iw] = useState(Date.now());
+  // heure au moment du rendu (les chronos qui défilent utilisent <Tick>, voir lib/clock.js)
+  let Fa = Date.now();
   let [Qh, va] = useState(false);
   let [cr, fu] = useState(null);
   let [Ln, Qo] = useState(null);
@@ -725,7 +727,10 @@ export function App() {
   // bouton « retour » du navigateur / geste retour : on revient à l'onglet précédent
   useEffect(() => {
     let onPop = () => {
-      let r = routeFromPath(window.location.pathname) || { tab: 'workout', space: 'carnet' };
+      let r = routeFromPath(window.location.pathname) || {
+        tab: 'workout',
+        space: 'carnet',
+      };
       setSpace(r.space);
       setTab(r.tab);
     };
@@ -1450,13 +1455,6 @@ export function App() {
     }
   }, [ze]);
   useEffect(() => {
-    if (!activeSession) {
-      return;
-    }
-    let o = setInterval(() => iw(Date.now()), 1000);
-    return () => clearInterval(o);
-  }, [!!activeSession]);
-  useEffect(() => {
     if (!ze) {
       _n('');
       Pn('');
@@ -1523,11 +1521,21 @@ export function App() {
   let jw = accentColor(settings);
   let zw = accentTextColor(settings);
   let Me = settings.unit;
-  let Es = activeSession?.rest
-    ? activeSession.rest.duration * 1000 - (Fa - activeSession.rest.startedAt)
-    : null;
+  // temps de récup restant (ms) à l'instant « now »
+  let restLeft = (now) =>
+    activeSession?.rest
+      ? activeSession.rest.duration * 1000 - (now - activeSession.rest.startedAt)
+      : null;
+  // fin de la récup : vibration au bon moment (minuterie, plus besoin d'un tic chaque seconde)
+  let zzRestEnd =
+    activeSession?.rest && !activeSession.rest.buzzed
+      ? activeSession.rest.startedAt + activeSession.rest.duration * 1000
+      : null;
   useEffect(() => {
-    if (activeSession?.rest && Es != null && Es <= 0 && !activeSession.rest.buzzed) {
+    if (zzRestEnd == null) {
+      return;
+    }
+    let buzz = () => {
       try {
         if (navigator.vibrate) {
           navigator.vibrate([180, 80, 180]);
@@ -1544,8 +1552,10 @@ export function App() {
             }
           : o,
       );
-    }
-  }, [Es != null && Es <= 0]);
+    };
+    let o = setTimeout(buzz, Math.max(0, zzRestEnd - Date.now()));
+    return () => clearTimeout(o);
+  }, [zzRestEnd]);
   let zzIx = useMemo(() => {
     let a = new Map();
     let b = new Map();
@@ -2869,7 +2879,7 @@ export function App() {
   );
   let zzLangSelect = () => (
     <select
-      value={['fr', 'en'].includes(settings.langPick) ? settings.langPick : 'auto'}
+      value={['fr', 'en'].includes(settings.langPick) ? settings.langPick : currentLang}
       onChange={(o) => {
         let v = o.target.value;
         setSettings((u) => ({
@@ -2884,8 +2894,8 @@ export function App() {
       aria-label="Langue"
     >
       {[
-        ['auto', 'Automatique (selon le pays)'],
-        ...['fr', 'en'].map((l) => [l, languageName(l)]),
+        ['fr', 'Français'],
+        ['en', 'English'],
       ].map((o) => (
         <option key={o[0]} value={o[0]}>
           {o[1]}
@@ -8682,7 +8692,7 @@ export function App() {
                 }}
               />
               <span className="data text-[40px] leading-none font-bold tabular-nums">
-                {formatDuration(Fa - activeSession.startTime)}
+                <Tick>{(now) => formatDuration(now - activeSession.startTime)}</Tick>
               </span>
               {(() => {
                 let o = activeSession.exercises.some((c) => (c.sets || []).some((p) => p.done));
@@ -8699,7 +8709,7 @@ export function App() {
                     >
                       <TimerIcon size={13} />
                       <span className="data text-[15px] tabular-nums">
-                        {formatDuration(Fa - activeSession.lastSetAt)}
+                        <Tick>{(now) => formatDuration(now - activeSession.lastSetAt)}</Tick>
                       </span>
                     </span>
                   );
@@ -8752,11 +8762,18 @@ export function App() {
                 <button onClick={() => nx(-15)} className="rest-btn">
                   <MinusIcon size={14} />
                 </button>
-                <div
-                  className={`data text-[26px] leading-none tabular-nums flex-1 text-center ${Es <= 0 ? 'acc rec-dot' : ''}`}
-                >
-                  {Es > 0 ? formatDuration(Es) : 'Go !'}
-                </div>
+                <Tick>
+                  {(now) => {
+                    let Es = restLeft(now);
+                    return (
+                      <div
+                        className={`data text-[26px] leading-none tabular-nums flex-1 text-center ${Es <= 0 ? 'acc rec-dot' : ''}`}
+                      >
+                        {Es > 0 ? formatDuration(Es) : 'Go !'}
+                      </div>
+                    );
+                  }}
+                </Tick>
                 <button onClick={() => nx(15)} className="rest-btn">
                   <PlusIcon size={14} />
                 </button>
@@ -8770,14 +8787,18 @@ export function App() {
                   background: 'var(--surface2)',
                 }}
               >
-                <div
-                  className="h-full rounded-full"
-                  style={{
-                    background: 'var(--ac)',
-                    width: `${Math.max(0, Math.min(100, (Es / (activeSession.rest.duration * 1000)) * 100))}%`,
-                    transition: 'width 1s linear',
-                  }}
-                />
+                <Tick>
+                  {(now) => (
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        background: 'var(--ac)',
+                        width: `${Math.max(0, Math.min(100, (restLeft(now) / (activeSession.rest.duration * 1000)) * 100))}%`,
+                        transition: 'width 1s linear',
+                      }}
+                    />
+                  )}
+                </Tick>
               </div>
             </div>
           )}
@@ -18597,68 +18618,75 @@ export function App() {
           </div>
         </div>
       )}
-      {activeSession && Fa >= ux(activeSession) && Fa <= zf(activeSession) && (
-        <div
-          className="fixed inset-0 z-[64] flex items-end justify-center"
-          style={{
-            background: 'var(--overlay)',
-          }}
-        >
-          <div
-            className="w-full max-w-md rounded-t-3xl p-5 pb-8"
-            style={{
-              background: 'var(--surface)',
-            }}
-          >
-            <div className="text-[17px] font-semibold tracking-tight mb-1">
-              Séance toujours en cours ?
-            </div>
-            <p className="text-[12.5px] sub mb-1 leading-relaxed">
-              {'« '}
-              {activeSession.name}
-              {' » tourne depuis '}
-              {Math.floor((Date.now() - activeSession.startTime) / 3600000)}
-              {' h'}
-              {activeSession.lastSetAt
-                ? ` \xB7 derni\xE8re s\xE9rie valid\xE9e il y a ${Math.max(1, Math.round((Date.now() - activeSession.lastSetAt) / 60000))} min`
-                : ''}
-              .
-            </p>
-            <p className="text-[11px] faint mb-4 leading-relaxed">
-              {"Sans réponse d'ici "}
-              {Math.max(1, Math.round((zf(activeSession) - Fa) / 60000))}
-              {
-                ' minutes, elle sera enregistrée automatiquement avec les séries déjà validées. Ton programme ne sera pas modifié.'
-              }
-            </p>
-            <button onClick={uk} className="btn-ac w-full py-3.5 mb-2">
-              Je m'entraîne encore
-            </button>
-            <button
-              onClick={() => {
-                Mt((o) => {
-                  o.snoozeUntil = Date.now() + ix;
-                  return o;
-                });
-                hr(false);
-                setSpace('carnet');
-                setTab('workout');
-                pr(true);
-                rf(false);
-                af(true);
-              }}
-              className="w-full py-3 rounded-xl text-[14px] font-medium mb-2"
-              style={{
-                background: 'var(--surface2)',
-              }}
-            >
-              Terminer maintenant
-            </button>
-            <button onClick={dx} className="w-full py-2.5 text-[12.5px] sub">
-              Enregistrer avec la durée réelle
-            </button>
-          </div>
-        </div>
+      {activeSession && (
+        <Tick>
+          {(Fa) =>
+            Fa >= ux(activeSession) &&
+            Fa <= zf(activeSession) && (
+              <div
+                className="fixed inset-0 z-[64] flex items-end justify-center"
+                style={{
+                  background: 'var(--overlay)',
+                }}
+              >
+                <div
+                  className="w-full max-w-md rounded-t-3xl p-5 pb-8"
+                  style={{
+                    background: 'var(--surface)',
+                  }}
+                >
+                  <div className="text-[17px] font-semibold tracking-tight mb-1">
+                    Séance toujours en cours ?
+                  </div>
+                  <p className="text-[12.5px] sub mb-1 leading-relaxed">
+                    {'« '}
+                    {activeSession.name}
+                    {' » tourne depuis '}
+                    {Math.floor((Date.now() - activeSession.startTime) / 3600000)}
+                    {' h'}
+                    {activeSession.lastSetAt
+                      ? ` \xB7 derni\xE8re s\xE9rie valid\xE9e il y a ${Math.max(1, Math.round((Date.now() - activeSession.lastSetAt) / 60000))} min`
+                      : ''}
+                    .
+                  </p>
+                  <p className="text-[11px] faint mb-4 leading-relaxed">
+                    {"Sans réponse d'ici "}
+                    {Math.max(1, Math.round((zf(activeSession) - Fa) / 60000))}
+                    {
+                      ' minutes, elle sera enregistrée automatiquement avec les séries déjà validées. Ton programme ne sera pas modifié.'
+                    }
+                  </p>
+                  <button onClick={uk} className="btn-ac w-full py-3.5 mb-2">
+                    Je m'entraîne encore
+                  </button>
+                  <button
+                    onClick={() => {
+                      Mt((o) => {
+                        o.snoozeUntil = Date.now() + ix;
+                        return o;
+                      });
+                      hr(false);
+                      setSpace('carnet');
+                      setTab('workout');
+                      pr(true);
+                      rf(false);
+                      af(true);
+                    }}
+                    className="w-full py-3 rounded-xl text-[14px] font-medium mb-2"
+                    style={{
+                      background: 'var(--surface2)',
+                    }}
+                  >
+                    Terminer maintenant
+                  </button>
+                  <button onClick={dx} className="w-full py-2.5 text-[12.5px] sub">
+                    Enregistrer avec la durée réelle
+                  </button>
+                </div>
+              </div>
+            )
+          }
+        </Tick>
       )}
       {Tw && (
         <div
@@ -21026,7 +21054,7 @@ export function App() {
               <div className="text-[10.5px] sub">Séance en cours — toucher pour reprendre</div>
             </div>
             <span className="data text-[17px] tabular-nums acc shrink-0">
-              {formatDuration(Fa - activeSession.startTime)}
+              <Tick>{(now) => formatDuration(now - activeSession.startTime)}</Tick>
             </span>
           </div>
         </button>
@@ -21108,7 +21136,9 @@ export function App() {
                       }
                     })()}
                   </span>
-                  <span className="text-[9px] font-semibold tracking-wide nav-label">{o.label}</span>
+                  <span className="text-[9px] font-semibold tracking-wide nav-label">
+                    {o.label}
+                  </span>
                 </button>
               );
             })}
