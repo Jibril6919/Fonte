@@ -1,15 +1,42 @@
 // Edge Function "send-push" : reçoit un événement de la base (nouveau message, demande d'ami…)
 // et envoie une notification aux appareils de la bonne personne.
-// Secrets à définir : VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, PUSH_WEBHOOK_SECRET (voir supabase/README.md)
+// Clés : lues dans Vault (vapid_public_key, vapid_private_key, push_webhook_secret) via push_config().
+// Si les secrets VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY / PUSH_WEBHOOK_SECRET existent dans
+// Edge Functions → Secrets, ils passent en priorité. Voir supabase/README.md.
 import webpush from 'npm:web-push@3.6.7';
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 
 const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-webpush.setVapidDetails(
-  'mailto:fonteappli@gmail.com',
-  Deno.env.get('VAPID_PUBLIC_KEY')!,
-  Deno.env.get('VAPID_PRIVATE_KEY')!,
-);
+
+type Config = { pub: string; priv: string; hook: string };
+let config: Config | null = null;
+
+// charge les clés une seule fois (au premier appel)
+async function getConfig(): Promise<Config> {
+  if (config) return config;
+  let pub = Deno.env.get('VAPID_PUBLIC_KEY');
+  let priv = Deno.env.get('VAPID_PRIVATE_KEY');
+  let hook = Deno.env.get('PUSH_WEBHOOK_SECRET');
+  if (!pub || !priv || !hook) {
+    let { data, error } = await supabase.rpc('push_config');
+    if (error) throw error;
+    if (!data?.vapid_private_key) {
+      // premier lancement : on crée la paire de clés et on la range dans Vault
+      const k = webpush.generateVAPIDKeys();
+      const save = await supabase.rpc('push_save_vapid', { pub: k.publicKey, priv: k.privateKey });
+      if (save.error) throw save.error;
+      ({ data, error } = await supabase.rpc('push_config'));
+      if (error) throw error;
+    }
+    pub ||= data?.vapid_public_key;
+    priv ||= data?.vapid_private_key;
+    hook ||= data?.push_webhook_secret;
+  }
+  if (!pub || !priv || !hook) throw new Error('clés de notification manquantes');
+  webpush.setVapidDetails('mailto:fonteappli@gmail.com', pub, priv);
+  config = { pub, priv, hook };
+  return config;
+}
 
 type Rec = Record<string, any>;
 
@@ -40,7 +67,8 @@ async function message(table: string, r: Rec): Promise<{ to: string; title: stri
 }
 
 Deno.serve(async (req) => {
-  if (req.headers.get('x-push-secret') !== Deno.env.get('PUSH_WEBHOOK_SECRET')) {
+  const cfg = await getConfig();
+  if (req.headers.get('x-push-secret') !== cfg.hook) {
     return new Response('forbidden', { status: 403 });
   }
   const { table, record } = await req.json();

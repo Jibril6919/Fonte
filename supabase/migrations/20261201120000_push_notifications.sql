@@ -48,6 +48,52 @@ begin
 end;
 $$;
 
+-- 3. Clés de la fonction send-push, lues dans Vault (secrets vapid_public_key, vapid_private_key,
+--    push_webhook_secret). Seule la fonction (rôle service_role) peut l'appeler.
+create or replace function public.push_config()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select jsonb_object_agg(name, decrypted_secret)
+  from vault.decrypted_secrets
+  where name in ('vapid_public_key', 'vapid_private_key', 'push_webhook_secret');
+$$;
+
+-- Au premier lancement, send-push génère la paire de clés VAPID et la range ici
+-- (une seule fois : si les clés existent déjà, on ne touche à rien).
+create or replace function public.push_save_vapid(pub text, priv text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not exists (select 1 from vault.secrets where name = 'vapid_private_key') then
+    perform vault.create_secret(pub, 'vapid_public_key', 'Clé publique Web Push (FONTE)');
+    perform vault.create_secret(priv, 'vapid_private_key', 'Clé privée Web Push (FONTE)');
+  end if;
+end;
+$$;
+
+-- Secret partagé entre la base et send-push : tiré au hasard par la base, jamais affiché.
+do $$
+begin
+  if not exists (select 1 from vault.secrets where name = 'push_webhook_secret') then
+    perform vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'push_webhook_secret',
+      'Secret partagé base -> send-push (FONTE)');
+  end if;
+end;
+$$;
+
+revoke execute on function public.push_config() from public, anon, authenticated;
+grant execute on function public.push_config() to service_role;
+revoke execute on function public.push_save_vapid(text, text) from public, anon, authenticated;
+grant execute on function public.push_save_vapid(text, text) to service_role;
+revoke execute on function public.notify_push() from public, anon, authenticated;
+
 create trigger push_on_coach_message after insert on public.coach_messages
   for each row execute function public.notify_push();
 create trigger push_on_friend_request after insert on public.friendships
