@@ -6,6 +6,11 @@
 //   ex : node scripts/extract-screen.cjs Pl ProgramsListScreen --assign 4
 //        -> 4e « Pl = (…JSX…) » (écran construit dans un if) : remplacé sur place,
 //           ses variables locales au bloc deviennent aussi des props
+//   node scripts/extract-screen.cjs - <NomDuComposant> --at <ligne>
+//   ex : node scripts/extract-screen.cjs - CoachingSpace --at 11341
+//        -> bloc « {condition && (…)} » de l'affichage de App qui commence à cette ligne :
+//           la condition reste dans App, le contenu part dans le composant
+//           (une fonction « (() => { … })() » devient le corps du composant)
 //
 // Ce que fait l'outil :
 //   1. trouve « let <variable> = (…JSX…) » dans App ;
@@ -22,6 +27,7 @@ const traverse = require('@babel/traverse').default;
 
 const [varName, compName, ...flags] = process.argv.slice(2);
 const assignN = flags.includes('--assign') ? +flags[flags.indexOf('--assign') + 1] : 0;
+const atLine = flags.includes('--at') ? +flags[flags.indexOf('--at') + 1] : 0;
 if (!varName || !compName) {
   console.error('Usage : node scripts/extract-screen.cjs <variable> <NomDuComposant> [--dry]');
   process.exit(1);
@@ -57,9 +63,21 @@ appBody.forEach((st, i) => {
     }
   });
 });
-const binding = appScope.getBinding(varName);
+const binding = atLine ? null : appScope.getBinding(varName);
 let assignPath = null;
-if (assignN) {
+let atPath = null;
+if (atLine) {
+  appPath.traverse({
+    JSXExpressionContainer(p) {
+      if (atPath || p.node.loc.start.line !== atLine) return;
+      const e = p.get('expression');
+      atPath = e.isLogicalExpression({ operator: '&&' }) ? e.get('right') : e;
+    },
+  });
+  if (!atPath) fail(`aucun bloc « { … } » ne commence à la ligne ${atLine}`);
+  if (!(appPath.get('body.body').slice(-1)[0].node.start <= atPath.node.start))
+    fail('le bloc doit être dans l’affichage final de App');
+} else if (assignN) {
   const list = binding.constantViolations.filter(
     (v) =>
       v.isAssignmentExpression() && v.node.operator === '=' && v.parentPath.isExpressionStatement(),
@@ -74,7 +92,7 @@ if (assignN) {
 }
 
 // --- variables utilisées par l'écran ---
-const initPath = assignN ? assignPath.get('right') : declPath.get('init');
+const initPath = atLine ? atPath : assignN ? assignPath.get('right') : declPath.get('init');
 // portées entre l'écran et App (blocs if…) : leurs variables deviennent aussi des props
 const between = new Set();
 for (let sc = initPath.scope; sc && sc !== appScope; sc = sc.parent) between.add(sc);
@@ -114,17 +132,14 @@ for (const [name, b] of props) {
 if (props.has('key') || props.has('ref')) problems.push('une variable s’appelle key ou ref');
 if (problems.length) fail('extraction refusée : ' + [...new Set(problems)].join(' ; '));
 
-if (assignN) {
+if (assignN || atLine) {
+  const here = (assignPath || initPath).node.start;
   const late = [];
   for (const [name, b] of props) {
     if (b.kind === 'hoisted') continue;
-    if (b.path.node.start >= assignPath.node.start) late.push(name);
+    if (b.path.node.start >= here) late.push(name);
     for (const v of b.constantViolations) {
-      if (
-        v.node.start > b.path.node.start &&
-        v.node.start < assignPath.node.start &&
-        b.scope !== appScope
-      )
+      if (v.node.start > b.path.node.start && v.node.start < here && b.scope !== appScope)
         late.push(name + ' (réassignée avant)');
     }
   }
@@ -132,12 +147,12 @@ if (assignN) {
 }
 // --- où créer l'écran : juste avant sa première utilisation ---
 const refStmtIndex = (ref) => appBody.findIndex((st) => ref.findParent((x) => x === st));
-const uses = binding.referencePaths.map(refStmtIndex).filter((i) => i >= 0);
+const uses = atLine ? [0] : binding.referencePaths.map(refStmtIndex).filter((i) => i >= 0);
 if (!uses.length) fail(`${varName} n'est jamais utilisée`);
-const insertAt = assignN ? Infinity : Math.min(...uses);
+const insertAt = assignN || atLine ? Infinity : Math.min(...uses);
 // toutes les variables utilisées doivent exister à cet endroit (sinon : erreur « avant initialisation »)
 const late = [];
-for (const [name, b] of assignN ? [] : props) {
+for (const [name, b] of assignN || atLine ? [] : props) {
   if (b.kind === 'hoisted') continue; // function x() {} : disponible partout
   const i = appBody.findIndex((st) => b.path.findParent((x) => x === st) || b.path === st);
   if (i >= insertAt) late.push(name);
@@ -187,17 +202,27 @@ for (const [decl, used] of byDecl) {
 }
 const init = initPath.node;
 const body = code.slice(init.start, init.end);
+// « (() => { … })() » : le corps de la fonction devient celui du composant
+const iife =
+  init.type === 'CallExpression' &&
+  init.arguments.length === 0 &&
+  init.callee.type === 'ArrowFunctionExpression' &&
+  init.callee.params.length === 0 &&
+  init.callee.body.type === 'BlockStatement'
+    ? init.callee.body
+    : null;
+const fnBody = iife ? code.slice(iife.start + 1, iife.end - 1) : `\n  return (\n${body}\n  );\n`;
 const fileText =
   `// Écran sorti de App.jsx par scripts/extract-screen.cjs : même rendu qu'avant.\n` +
   `// Les props sont les variables de App dont l'écran a besoin (noms d'origine, à renommer petit à petit).\n` +
   importLines.join('\n') +
-  `\n\nexport function ${compName}({ ${names.join(', ')} }) {\n  return (\n${body}\n  );\n}\n`;
+  `\n\nexport function ${compName}({ ${names.join(', ')} }) {${fnBody}}\n`;
 
 // --- App.jsx modifié ---
 const element = `<${compName} ${names.map((n) => `${n}={${n}}`).join(' ')} />`;
 let out = code;
 let edits;
-if (assignN) {
+if (assignN || atLine) {
   edits = [{ start: init.start, end: init.end, text: element }];
 } else {
   const declStmt = appBody[declIndex].node;
@@ -217,7 +242,7 @@ const posImp = lastImport.end;
 out = out.slice(0, posImp) + importLine + out.slice(posImp);
 
 console.log(
-  `${varName} -> src/screens/${compName}.jsx : ${body.split('\n').length} lignes, ${names.length} props, ${importLines.length} imports`,
+  `${atLine ? 'ligne ' + atLine : varName} -> src/screens/${compName}.jsx : ${body.split('\n').length} lignes, ${names.length} props, ${importLines.length} imports`,
 );
 if (flags.includes('--dry')) {
   console.log('props :', names.join(', '));

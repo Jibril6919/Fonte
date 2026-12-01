@@ -1,0 +1,145 @@
+// Écran sorti de App.jsx par scripts/extract-screen.cjs : même rendu qu'avant.
+// Les props sont les variables de App dont l'écran a besoin (noms d'origine, à renommer petit à petit).
+import { Avatar } from '../components/ui';
+import { CheckIcon, DumbbellIcon, XIcon } from 'lucide-react';
+import { IconProgram } from '../components/icons';
+
+export function SpaceSwitcherSheet({ Je, ka, rt, Se, setSpace, setTab, space, xe }) {
+  return (
+    <div
+      className="fixed inset-0 z-[58] flex items-end justify-center"
+      style={{
+        background: 'var(--overlay)',
+      }}
+      onClick={() => ka(false)}
+    >
+      <div
+        className="w-full max-w-md rounded-t-3xl p-5 pb-8"
+        style={{
+          background: 'var(--surface)',
+        }}
+        onClick={(o) => o.stopPropagation()}
+      >
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <Avatar src={rt?.avatar} name={rt?.username || '?'} size={38} />
+            <div className="min-w-0">
+              <div className="text-[14.5px] font-semibold truncate">
+                {rt ? '@' + rt.username : 'Sans profil'}
+              </div>
+              <div className="text-[11px] sub">Changer d'espace</div>
+            </div>
+          </div>
+          <button onClick={() => ka(false)} className="p-1.5 sub shrink-0" aria-label="Fermer">
+            <XIcon size={20} />
+          </button>
+        </div>
+        <button
+          onClick={() => {
+            setSpace('carnet');
+            setTab('workout');
+            ka(false);
+          }}
+          className="w-full flex items-center gap-3.5 rounded-2xl p-4 mb-2.5 text-left active-dim"
+          style={
+            space === 'carnet'
+              ? {
+                  background: 'var(--hl-b)',
+                  border: '1.5px solid var(--ac)',
+                }
+              : {
+                  background: 'var(--surface2)',
+                  border: '1.5px solid transparent',
+                }
+          }
+        >
+          <DumbbellIcon
+            size={24}
+            className="shrink-0"
+            style={{
+              color: space === 'carnet' ? 'var(--ac)' : 'var(--sub)',
+            }}
+          />
+          <div className="min-w-0 flex-1">
+            <div
+              className="data text-[20px] font-bold"
+              style={
+                space === 'carnet'
+                  ? {
+                      color: 'var(--ac)',
+                    }
+                  : {}
+              }
+            >
+              CARNET
+            </div>
+            <div className="text-[11.5px] sub">Tes séances, programmes, suivi et amis</div>
+          </div>
+          {space === 'carnet' && <CheckIcon size={18} className="acc shrink-0" />}
+        </button>
+        <button
+          onClick={() => {
+            setSpace('coaching');
+            setTab(Je.length > 0 ? 'athletes' : 'mycoach');
+            ka(false);
+          }}
+          className="w-full flex items-center gap-3.5 rounded-2xl p-4 text-left active-dim"
+          style={
+            space === 'coaching'
+              ? {
+                  background: 'var(--hl-b)',
+                  border: '1.5px solid var(--ac)',
+                }
+              : {
+                  background: 'var(--surface2)',
+                  border: '1.5px solid transparent',
+                }
+          }
+        >
+          <IconProgram
+            size={24}
+            className="shrink-0"
+            style={{
+              color: space === 'coaching' ? 'var(--ac)' : 'var(--sub)',
+            }}
+          />
+          <div className="min-w-0 flex-1">
+            <div
+              className="data text-[20px] font-bold flex items-center gap-2"
+              style={
+                space === 'coaching'
+                  ? {
+                      color: 'var(--ac)',
+                    }
+                  : {}
+              }
+            >
+              COACHING
+              {Se.coaching > 0 && (
+                <span
+                  className="min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center text-[10px] font-bold"
+                  style={{
+                    background: 'var(--ac)',
+                    color: 'var(--onac)',
+                  }}
+                >
+                  {Se.coaching}
+                </span>
+              )}
+            </div>
+            <div className="text-[11.5px] sub">
+              {Je.length > 0 && xe
+                ? `${Je.length} coach\xE9${Je.length > 1 ? 's' : ''} \xB7 coach\xE9 par @${xe.username}`
+                : Je.length > 0
+                  ? `${Je.length} athl\xE8te${Je.length > 1 ? 's' : ''} suivi${Je.length > 1 ? 's' : ''}`
+                  : xe
+                    ? `Coach\xE9 par @${xe.username}`
+                    : "Coacher quelqu'un ou être coaché"}
+            </div>
+          </div>
+          {space === 'coaching' && <CheckIcon size={18} className="acc shrink-0" />}
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -29,7 +29,10 @@ Avant le premier `npm test` : `npx playwright install chromium` (installe le nav
 ```
 src/
   main.jsx            point d'entrée (affiche <App/>)
-  App.jsx             l'application (écrans, état principal) — à découper petit à petit
+  App.jsx             l'état principal et la logique (données, synchro, actions) — à découper encore
+  screens/            un fichier par écran ou fenêtre (Séance, Programmes, Profil, Réglages, Coaching…),
+                      sortis d'App.jsx par scripts/extract-screen.cjs ; leurs props gardent pour l'instant
+                      les noms courts d'origine, à renommer petit à petit
   components/         composants réutilisables (carte d'exercice, calendrier, graphiques…)
   lib/                fonctions utiles (stockage, dates, formatage, synchro, images, nutrition…)
   lib/stats.js        calculs testés : 1RM, records d'un exercice, maintien adaptatif
