@@ -1,33 +1,34 @@
 import { locale } from '../i18n/index';
 
-export function ProgressChart({ points: e, unit: t = 'kg', fmt: a }) {
-  if (!e || e.length < 2)
+export function ProgressChart({ points, unit = 'kg', fmt }) {
+  if (!points || points.length < 2) {
     return (
       <p className="text-[12px] faint">
         Au moins 2 séances sont nécessaires pour tracer la courbe.
       </p>
     );
-  let r = 320,
-    n = 130,
-    l = 30,
-    i = 8,
-    f = 12,
-    d = 18,
-    g = e.map((ne) => ne.y),
-    h = Math.min(...g),
-    b = Math.max(...g),
-    L = b - h || 1,
-    T = e[0].x,
-    D = e[e.length - 1].x - T || 1,
-    j = (ne) => l + ((ne - T) / D) * (r - l - i),
-    S = (ne) => f + (1 - (ne - h) / L) * (n - f - d),
-    y = e.map((ne) => `${j(ne.x)},${S(ne.y)}`).join(' '),
-    I = `${j(e[0].x)},${n - d} ${y} ${j(e[e.length - 1].x)},${n - d}`,
-    E = e[e.length - 1],
-    z = e[0],
-    V = E.y - z.y,
-    W = a || ((ne) => `${+ne.toFixed(1)}`),
-    J = [h, h + L / 2, b];
+  }
+  let r = 320;
+  let n = 130;
+  let l = 30;
+  let i = 8;
+  let f = 12;
+  let d = 18;
+  let g = points.map((ne) => ne.y);
+  let h = Math.min(...g);
+  let b = Math.max(...g);
+  let L = b - h || 1;
+  let T = points[0].x;
+  let D = points[points.length - 1].x - T || 1;
+  let j = (ne) => l + ((ne - T) / D) * (r - l - i);
+  let S = (ne) => f + (1 - (ne - h) / L) * (n - f - d);
+  let y = points.map((ne) => `${j(ne.x)},${S(ne.y)}`).join(' ');
+  let I = `${j(points[0].x)},${n - d} ${y} ${j(points[points.length - 1].x)},${n - d}`;
+  let E = points[points.length - 1];
+  let z = points[0];
+  let V = E.y - z.y;
+  let W = fmt || ((ne) => `${+ne.toFixed(1)}`);
+  let J = [h, h + L / 2, b];
   return (
     <div>
       <svg
@@ -68,12 +69,12 @@ export function ProgressChart({ points: e, unit: t = 'kg', fmt: a }) {
           strokeLinejoin="round"
           strokeLinecap="round"
         />
-        {e.map((ne, ae) => (
+        {points.map((ne, ae) => (
           <circle
             key={ae}
             cx={j(ne.x)}
             cy={S(ne.y)}
-            r={ae === e.length - 1 ? 4 : 2.5}
+            r={ae === points.length - 1 ? 4 : 2.5}
             fill="var(--ac)"
           />
         ))}
@@ -95,7 +96,7 @@ export function ProgressChart({ points: e, unit: t = 'kg', fmt: a }) {
               }}
             >
               {V > 0 ? '+' : ''}
-              {W(V)} {typeof W(V) == 'string' && W(V).includes(':') ? '' : t}
+              {W(V)} {typeof W(V) == 'string' && W(V).includes(':') ? '' : unit}
             </span>
           )}
           {' depuis le début'}
@@ -111,20 +112,22 @@ export function ProgressChart({ points: e, unit: t = 'kg', fmt: a }) {
   );
 }
 
-export function Sparkline({ values: e }) {
-  if (!e || e.length < 2) return null;
-  let t = 320,
-    a = 56,
-    r = 6,
-    n = Math.min(...e),
-    i = Math.max(...e) - n || 1,
-    f = e.map((h, b) => {
-      let L = r + (b * (t - 2 * r)) / (e.length - 1),
-        T = a - r - ((h - n) / i) * (a - 2 * r);
-      return [L, T];
-    }),
-    d = f.map((h) => h.join(',')).join(' '),
-    g = f[f.length - 1];
+export function Sparkline({ values }) {
+  if (!values || values.length < 2) {
+    return null;
+  }
+  let t = 320;
+  let a = 56;
+  let r = 6;
+  let n = Math.min(...values);
+  let i = Math.max(...values) - n || 1;
+  let f = values.map((h, b) => {
+    let L = r + (b * (t - r * 2)) / (values.length - 1);
+    let T = a - r - ((h - n) / i) * (a - r * 2);
+    return [L, T];
+  });
+  let d = f.map((h) => h.join(',')).join(' ');
+  let g = f[f.length - 1];
   return (
     <svg
       viewBox={`0 0 ${t} ${a}`}

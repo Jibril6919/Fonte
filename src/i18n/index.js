@@ -9,10 +9,10 @@ export const locale = () =>
 
 export const i18n = (function () {
   var DICTS = DICTS_DATA;
-  var cur = null,
-    cache = new Map(),
-    pats = [],
-    NUM = /[+\-\u2212]?\d(?:[\d\u202f\u00a0 .,]*\d)?/g;
+  var cur = null;
+  var cache = new Map();
+  var pats = [];
+  var NUM = /[+\-\u2212]?\d(?:[\d\u202f\u00a0 .,]*\d)?/g;
   function esc(x) {
     return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
@@ -20,18 +20,22 @@ export const i18n = (function () {
     cur = DICTS[L] || null;
     cache = new Map();
     pats = [];
-    if (!cur) return;
+    if (!cur) {
+      return;
+    }
     var P = cur.pat || {};
     for (var k in P) {
-      var parts = k.split(/\{(\d+)\}/),
-        re = '^',
-        idx = [],
-        lit = '';
+      var parts = k.split(/\{(\d+)\}/);
+      var re = '^';
+      var idx = [];
+      var lit = '';
       for (var i = 0; i < parts.length; i++) {
         if (i % 2 === 0) {
           re += esc(parts[i]);
           var tt = parts[i].trim();
-          tt.length > lit.length && (lit = tt);
+          if (tt.length > lit.length) {
+            lit = tt;
+          }
         } else {
           re += '([\\s\\S]*?)';
           idx.push(+parts[i]);
@@ -49,31 +53,41 @@ export const i18n = (function () {
     });
   }
   function hole(x) {
-    var t = String(x).trim(),
-      E = cur.exact;
-    return t && E[t] !== void 0 ? String(x).replace(t, E[t]) : x;
+    var t = String(x).trim();
+    var E = cur.exact;
+    if (t && E[t] !== undefined) {
+      return String(x).replace(t, E[t]);
+    } else {
+      return x;
+    }
   }
   function tx(core) {
-    var E = cur.exact,
-      r = E[core];
-    if (r !== void 0) return r;
-    var nums = [],
-      k2 = core.replace(NUM, function (x) {
-        nums.push(x);
-        return '{' + (nums.length - 1) + '}';
-      });
-    if (nums.length && E[k2] !== void 0)
+    var E = cur.exact;
+    var r = E[core];
+    if (r !== undefined) {
+      return r;
+    }
+    var nums = [];
+    var k2 = core.replace(NUM, function (x) {
+      nums.push(x);
+      return '{' + (nums.length - 1) + '}';
+    });
+    if (nums.length && E[k2] !== undefined) {
       return E[k2].replace(/\{(\d+)\}/g, function (a, b) {
         return nums[+b];
       });
+    }
     for (var i = 0; i < pats.length; i++) {
       var p = pats[i];
-      if (p.lit && core.indexOf(p.lit) < 0) continue;
+      if (p.lit && core.indexOf(p.lit) < 0) {
+        continue;
+      }
       var mm = p.re.exec(core);
       if (mm) {
         var o = p.out;
-        for (var j = 0; j < p.idx.length; j++)
+        for (var j = 0; j < p.idx.length; j++) {
           o = o.split('{' + p.idx[j] + '}').join(hole(mm[j + 1]));
+        }
         return o;
       }
     }
@@ -81,54 +95,77 @@ export const i18n = (function () {
       var cs = core.split(', ');
       if (
         cs.every(function (q) {
-          return E[q] !== void 0;
+          return E[q] !== undefined;
         })
-      )
+      ) {
         return cs
           .map(function (q) {
             return E[q];
           })
           .join(', ');
+      }
     }
     return null;
   }
   function seg(x) {
-    var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(x),
-      c = m[2];
-    if (!c) return x;
+    var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(x);
+    var c = m[2];
+    if (!c) {
+      return x;
+    }
     var y = tx(c);
     if (y == null) {
       var pm = /^([^A-Za-z\u00C0-\u017F\d\u00AB"]+)([\s\S]+)$/.exec(c);
-      pm && ((y = tx(pm[2])), y != null && (y = pm[1] + y));
+      if (pm) {
+        y = tx(pm[2]);
+        if (y != null) {
+          y = pm[1] + y;
+        }
+      }
     }
-    return y == null ? x : m[1] + y + m[3];
+    if (y == null) {
+      return x;
+    } else {
+      return m[1] + y + m[3];
+    }
   }
   function t(str) {
-    if (!cur || typeof str !== 'string' || str.length > 600 || !/[A-Za-z\u00C0-\u017F]/.test(str))
+    if (!cur || typeof str !== 'string' || str.length > 600 || !/[A-Za-z\u00C0-\u017F]/.test(str)) {
       return str;
+    }
     var c = cache.get(str);
-    if (c !== void 0) return c;
+    if (c !== undefined) {
+      return c;
+    }
     var out = seg(str);
     if (out === str && /\s(\u00B7|\u2014|\u2192)\s/.test(str)) {
-      var parts = str.split(/(\s(?:\u00B7|\u2014|\u2192)\s)/),
-        ch = !1;
+      var parts = str.split(/(\s(?:\u00B7|\u2014|\u2192)\s)/);
+      var ch = false;
       parts = parts.map(function (x, i) {
-        if (i % 2) return x;
+        if (i % 2) {
+          return x;
+        }
         var y = seg(x);
-        y !== x && (ch = !0);
+        if (y !== x) {
+          ch = true;
+        }
         return y;
       });
-      ch && (out = parts.join(''));
+      if (ch) {
+        out = parts.join('');
+      }
     }
-    if (out === str && typeof window < 'u' && window.__zzCollect) window.__zzMiss.add(str.trim());
+    if (out === str && typeof window !== 'undefined' && window.__zzCollect) {
+      window.__zzMiss.add(str.trim());
+    }
     cache.set(str, out);
     return out;
   }
   function trArr(c) {
-    var out = [],
-      ch = !1,
-      i = 0,
-      n = c.length;
+    var out = [];
+    var ch = false;
+    var i = 0;
+    var n = c.length;
     while (i < n) {
       var x = c[i];
       if (typeof x !== 'string' && typeof x !== 'number') {
@@ -144,14 +181,16 @@ export const i18n = (function () {
           c[i] == null ||
           typeof c[i] === 'boolean')
       ) {
-        c[i] != null && typeof c[i] !== 'boolean' && run.push(c[i]);
+        if (c[i] != null && typeof c[i] !== 'boolean') {
+          run.push(c[i]);
+        }
         i++;
       }
-      var joined = run.join(''),
-        tj = t(joined);
+      var joined = run.join('');
+      var tj = t(joined);
       if (tj !== joined && run.length > 1) {
         out.push(tj);
-        ch = !0;
+        ch = true;
         continue;
       }
       for (var k = 0; k < run.length; k++) {
@@ -164,49 +203,64 @@ export const i18n = (function () {
           var ps = t(p + 's');
           if (ps !== p + 's') {
             out.push(ps);
-            ch = !0;
+            ch = true;
             k++;
             continue;
           }
         }
         var y = t(p);
-        y !== p && (ch = !0);
+        if (y !== p) {
+          ch = true;
+        }
         out.push(y);
       }
     }
-    return ch ? out : c;
+    if (ch) {
+      return out;
+    } else {
+      return c;
+    }
   }
   function fix(type, props) {
-    if (!cur || !props || typeof type !== 'string') return props;
-    var np = null,
-      c = props.children;
+    if (!cur || !props || typeof type !== 'string') {
+      return props;
+    }
+    var np = null;
+    var c = props.children;
     if (typeof c === 'string') {
       var tc = t(c);
-      tc !== c &&
-        (np = Object.assign({}, props, {
+      if (tc !== c) {
+        np = Object.assign({}, props, {
           children: tc,
-        }));
+        });
+      }
     } else if (Array.isArray(c)) {
       var a = trArr(c);
-      a !== c &&
-        (np = Object.assign({}, props, {
+      if (a !== c) {
+        np = Object.assign({}, props, {
           children: a,
-        }));
+        });
+      }
     }
     ['placeholder', 'title', 'aria-label', 'alt'].forEach(function (k) {
       var v = (np || props)[k];
       if (typeof v === 'string') {
         var y = t(v);
-        y !== v && ((np = np || Object.assign({}, props)), (np[k] = y));
+        if (y !== v) {
+          np = np || Object.assign({}, props);
+          np[k] = y;
+        }
       }
     });
     return np || props;
   }
   function wrap(mod) {
-    var oj = mod.jsx,
-      ojs = mod.jsxs,
-      o = {};
-    for (var k in mod) o[k] = mod[k];
+    var oj = mod.jsx;
+    var ojs = mod.jsxs;
+    var o = {};
+    for (var k in mod) {
+      o[k] = mod[k];
+    }
     o.jsx = function (ty, p) {
       var a = [].slice.call(arguments);
       a[1] = fix(ty, p);
@@ -227,15 +281,16 @@ export const i18n = (function () {
       load(L);
     }
   }
-  if (typeof window < 'u') {
+  if (typeof window !== 'undefined') {
     ['alert', 'confirm', 'prompt'].forEach(function (f) {
       var of = window[f];
-      typeof of == 'function' &&
-        (window[f] = function (m) {
+      if (typeof of == 'function') {
+        window[f] = function (m) {
           var a = [].slice.call(arguments);
           a[0] = t(m);
           return of.apply(window, a);
-        });
+        };
+      }
     });
   }
   return {

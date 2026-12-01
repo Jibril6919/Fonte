@@ -1,6 +1,6 @@
 import { MenuIcon } from 'lucide-react';
 
-export function ScreenHeader({ title: e, right: t, sub: a, onMenu: r, badge: n = 0 }) {
+export function ScreenHeader({ title, right, sub, onMenu, badge = 0 }) {
   return (
     <div className="px-5 pt-5 pb-4">
       <div className="flex items-end justify-between gap-3">
@@ -11,20 +11,20 @@ export function ScreenHeader({ title: e, right: t, sub: a, onMenu: r, badge: n =
               fontSize: 'clamp(34px, 9vw, 44px)',
             }}
           >
-            {e}
+            {title}
           </h1>
-          {a && <p className="text-[12px] sub mt-1">{a}</p>}
+          {sub && <p className="text-[12px] sub mt-1">{sub}</p>}
         </div>
         <div className="shrink-0 flex items-center gap-1 pb-1">
-          {t}
-          {r && (
+          {right}
+          {onMenu && (
             <button
-              onClick={r}
+              onClick={onMenu}
               className="relative p-2 -mr-2 sub active-dim"
               aria-label="Changer d'espace"
             >
               <MenuIcon size={22} />
-              {n > 0 && (
+              {badge > 0 && (
                 <span
                   className="absolute top-0.5 right-0.5 min-w-[15px] h-[15px] px-1 rounded-full flex items-center justify-center text-[9px] font-bold"
                   style={{
@@ -32,7 +32,7 @@ export function ScreenHeader({ title: e, right: t, sub: a, onMenu: r, badge: n =
                     color: 'var(--onac)',
                   }}
                 >
-                  {n}
+                  {badge}
                 </span>
               )}
             </button>

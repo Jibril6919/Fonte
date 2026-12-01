@@ -1,32 +1,36 @@
 import { useState } from 'react';
 import { PlusIcon } from 'lucide-react';
 
-export function MusclePicker({ muscles: e, value: t, onChange: a, onAddMuscle: r }) {
-  let [n, l] = useState(!1),
-    [i, f] = useState(''),
-    d = () => {
-      let g = i.trim();
-      if (!g) {
-        l(!1);
-        return;
-      }
-      let h = r(g);
-      (h && a(h), f(''), l(!1));
-    };
+export function MusclePicker({ muscles, value, onChange, onAddMuscle }) {
+  let [n, l] = useState(false);
+  let [i, f] = useState('');
+  let d = () => {
+    let g = i.trim();
+    if (!g) {
+      l(false);
+      return;
+    }
+    let h = onAddMuscle(g);
+    if (h) {
+      onChange(h);
+    }
+    f('');
+    l(false);
+  };
   return (
     <div className="flex flex-wrap gap-1.5">
-      {e.map((g) => (
+      {muscles.map((g) => (
         <button
           key={g.id}
-          onClick={() => a(g.id)}
+          onClick={() => onChange(g.id)}
           className="pill"
           style={
-            t === g.id
+            value === g.id
               ? {
                   background: 'var(--ac)',
                   color: 'var(--onac)',
                 }
-              : void 0
+              : undefined
           }
         >
           {g.l}
@@ -39,7 +43,13 @@ export function MusclePicker({ muscles: e, value: t, onChange: a, onAddMuscle: r
             value={i}
             onChange={(g) => f(g.target.value)}
             onKeyDown={(g) => {
-              (g.key === 'Enter' && d(), g.key === 'Escape' && (l(!1), f('')));
+              if (g.key === 'Enter') {
+                d();
+              }
+              if (g.key === 'Escape') {
+                l(false);
+                f('');
+              }
             }}
             onBlur={d}
             placeholder="Muscle"
@@ -55,7 +65,7 @@ export function MusclePicker({ muscles: e, value: t, onChange: a, onAddMuscle: r
         </span>
       ) : (
         <button
-          onClick={() => l(!0)}
+          onClick={() => l(true)}
           className="pill flex items-center gap-1"
           style={{
             borderStyle: 'dashed',

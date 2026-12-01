@@ -96,19 +96,25 @@ export const ACCENTS = [
 
 const textColorOn = (e) => {
   try {
-    let t = parseInt(e.slice(1, 3), 16),
-      a = parseInt(e.slice(3, 5), 16),
-      r = parseInt(e.slice(5, 7), 16);
-    return (t * 299 + a * 587 + r * 114) / 1e3 >= 150 ? '#161616' : '#FFFFFF';
+    let t = parseInt(e.slice(1, 3), 16);
+    let a = parseInt(e.slice(3, 5), 16);
+    let r = parseInt(e.slice(5, 7), 16);
+    if ((t * 299 + a * 587 + r * 114) / 1000 >= 150) {
+      return '#161616';
+    } else {
+      return '#FFFFFF';
+    }
   } catch {
     return '#FFFFFF';
   }
 };
 
 export const accentColor = (e) => {
-  if (e.accent === 'custom' && e.customColor) return e.customColor;
-  let t = ACCENTS.find((r) => r.id === e.accent) || ACCENTS[0],
-    a = e.theme === 'light' ? 'light' : 'dark';
+  if (e.accent === 'custom' && e.customColor) {
+    return e.customColor;
+  }
+  let t = ACCENTS.find((r) => r.id === e.accent) || ACCENTS[0];
+  let a = e.theme === 'light' ? 'light' : 'dark';
   return t[a] || t.dark;
 };
 
@@ -128,12 +134,12 @@ export const DEFAULT_SETTINGS = {
   accent: 'fonte',
   customColor: '#FF4F33',
   unit: 'kg',
-  showRpe: !0,
-  restOn: !1,
+  showRpe: true,
+  restOn: false,
   restTarget: 90,
-  bodyTracking: !1,
+  bodyTracking: false,
   bodyMode: 'day',
-  reviewsOn: !0,
+  reviewsOn: true,
   goal: {
     type: 'none',
     target: 4,

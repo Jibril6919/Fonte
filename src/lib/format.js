@@ -11,15 +11,19 @@ export const formatMonthYear = (e) =>
 export const capitalize = (e) => e.charAt(0).toUpperCase() + e.slice(1);
 
 export const formatDuration = (e) => {
-  let t = Math.max(0, Math.floor(e / 1e3)),
-    a = Math.floor(t / 3600),
-    r = Math.floor((t % 3600) / 60),
-    n = t % 60,
-    l = (i) => String(i).padStart(2, '0');
-  return a > 0 ? `${a}:${l(r)}:${l(n)}` : `${r}:${l(n)}`;
+  let t = Math.max(0, Math.floor(e / 1000));
+  let a = Math.floor(t / 3600);
+  let r = Math.floor((t % 3600) / 60);
+  let n = t % 60;
+  let l = (i) => String(i).padStart(2, '0');
+  if (a > 0) {
+    return `${a}:${l(r)}:${l(n)}`;
+  } else {
+    return `${r}:${l(n)}`;
+  }
 };
 
-export const formatSeconds = (e) => formatDuration(e * 1e3);
+export const formatSeconds = (e) => formatDuration(e * 1000);
 
 export const formatMinSec = (e) => {
   let t = Math.max(0, Math.round(e || 0));
@@ -64,18 +68,20 @@ export const formatTime = (e) =>
   });
 
 export const dayLabel = (e) => {
-  let t = new Date(e),
-    a = new Date(),
-    r = new Date(a.getTime() - 864e5);
-  return t.toDateString() === a.toDateString()
-    ? "Aujourd'hui"
-    : t.toDateString() === r.toDateString()
-      ? 'Hier'
-      : t.toLocaleDateString(locale(), {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'long',
-        });
+  let t = new Date(e);
+  let a = new Date();
+  let r = new Date(a.getTime() - 86400000);
+  if (t.toDateString() === a.toDateString()) {
+    return "Aujourd'hui";
+  } else if (t.toDateString() === r.toDateString()) {
+    return 'Hier';
+  } else {
+    return t.toLocaleDateString(locale(), {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    });
+  }
 };
 
 export const todayLabel = () =>

@@ -15,45 +15,45 @@ import {
 } from '../data/catalog';
 
 export function CreateExerciseForm({
-  initialName: e = '',
-  exercises: t = [],
-  muscles: a = DEFAULT_MUSCLES,
-  onAddMuscle: r,
-  onUseExisting: n,
-  extra: l = null,
-  onCreate: i,
-  onCancel: f,
-  equips: zzE = DEFAULT_EQUIPMENT,
-  onAddEquip: zzA,
+  initialName = '',
+  exercises = [],
+  muscles = DEFAULT_MUSCLES,
+  onAddMuscle,
+  onUseExisting,
+  extra = null,
+  onCreate,
+  onCancel,
+  equips = DEFAULT_EQUIPMENT,
+  onAddEquip,
 }) {
-  let [d, g] = useState(e),
-    [h, b] = useState('strength'),
-    [L, T] = useState('pecs'),
-    [M, D] = useState('barre'),
-    [j, S] = useState('tapis'),
-    y = t.find((E) =>
-      norm(E.name) !== norm(d)
-        ? !1
-        : h === 'strength' && (E.kind === 'strength' || E.kind == null)
-          ? (E.equip || 'autre') === M
-          : !0,
-    ),
-    I = () => {
-      !d.trim() ||
-        y ||
-        i({
-          id: uid(),
-          name: cleanName(d),
-          kind: h,
-          muscle: h === 'cardio' ? null : L,
-          equip: h === 'strength' ? M : null,
-          cardioType: h === 'cardio' ? j : null,
-        });
-    };
+  let [d, g] = useState(initialName);
+  let [h, b] = useState('strength');
+  let [L, T] = useState('pecs');
+  let [M, D] = useState('barre');
+  let [j, S] = useState('tapis');
+  let y = exercises.find((E) =>
+    norm(E.name) !== norm(d)
+      ? false
+      : h === 'strength' && (E.kind === 'strength' || E.kind == null)
+        ? (E.equip || 'autre') === M
+        : true,
+  );
+  let I = () => {
+    if (!!d.trim() && !y) {
+      onCreate({
+        id: uid(),
+        name: cleanName(d),
+        kind: h,
+        muscle: h === 'cardio' ? null : L,
+        equip: h === 'strength' ? M : null,
+        cardioType: h === 'cardio' ? j : null,
+      });
+    }
+  };
   return (
     <div className="card p-4 space-y-3.5">
       <input
-        autoFocus={!e}
+        autoFocus={!initialName}
         value={d}
         onChange={(E) => g(E.target.value)}
         placeholder="Nom de l'exercice"
@@ -63,11 +63,11 @@ export function CreateExerciseForm({
         <div>
           <p className="text-[12px] sub mb-2">
             {y.kind === 'strength'
-              ? 'Existe d\xE9j\xE0 avec ce mat\xE9riel \u2014 change le mat\xE9riel ci-dessous, ou :'
-              : 'Cet exercice existe d\xE9j\xE0 :'}
+              ? 'Existe déjà avec ce matériel — change le matériel ci-dessous, ou :'
+              : 'Cet exercice existe déjà :'}
           </p>
           <button
-            onClick={() => n && n(y)}
+            onClick={() => onUseExisting && onUseExisting(y)}
             className="w-full flex items-center justify-between rounded-xl px-3.5 py-3 text-left active-dim"
             style={{
               background: 'var(--surface2)',
@@ -84,10 +84,10 @@ export function CreateExerciseForm({
                 {y.kind === 'cardio'
                   ? cardioTypeLabel(y.cardioType)
                   : y.kind === 'timed'
-                    ? 'Dur\xE9e'
+                    ? 'Durée'
                     : `${
                         (
-                          a.find((E) => E.id === y.muscle) || {
+                          muscles.find((E) => E.id === y.muscle) || {
                             l: 'Autre',
                           }
                         ).l
@@ -95,7 +95,7 @@ export function CreateExerciseForm({
               </div>
             </div>
             <span className="text-[12px] acc font-medium flex items-center gap-0.5 shrink-0">
-              {n ? 'Utiliser' : 'Ouvrir'} <ChevronRightIcon size={13} />
+              {onUseExisting ? 'Utiliser' : 'Ouvrir'} <ChevronRightIcon size={13} />
             </span>
           </button>
         </div>
@@ -113,7 +113,7 @@ export function CreateExerciseForm({
             },
             {
               v: 'timed',
-              l: 'Dur\xE9e',
+              l: 'Durée',
             },
           ]}
           value={h}
@@ -123,11 +123,11 @@ export function CreateExerciseForm({
           <>
             <div>
               <div className="lbl mb-1.5">Muscle</div>
-              <MusclePicker muscles={a} value={L} onChange={T} onAddMuscle={r} />
+              <MusclePicker muscles={muscles} value={L} onChange={T} onAddMuscle={onAddMuscle} />
             </div>
             <div>
               <div className="lbl mb-1.5">Matériel</div>
-              <EquipmentPicker equips={zzE} value={M} onChange={D} onAdd={zzA} />
+              <EquipmentPicker equips={equips} value={M} onChange={D} onAdd={onAddEquip} />
             </div>
           </>
         ) : h === 'cardio' ? (
@@ -145,7 +145,7 @@ export function CreateExerciseForm({
                           background: 'var(--ac)',
                           color: 'var(--onac)',
                         }
-                      : void 0
+                      : undefined
                   }
                 >
                   {E.l}
@@ -159,16 +159,16 @@ export function CreateExerciseForm({
         ) : (
           <div>
             <div className="lbl mb-1.5">Muscle (optionnel)</div>
-            <MusclePicker muscles={a} value={L} onChange={T} onAddMuscle={r} />
+            <MusclePicker muscles={muscles} value={L} onChange={T} onAddMuscle={onAddMuscle} />
             <p className="text-[11px] faint mt-2">
               Exercice chronométré (gainage, suspension, isométrie…). Chaque bloc se saisit en
               minutes et secondes.
             </p>
           </div>
         )}
-        {typeof l == 'function' ? l(h) : l}
+        {typeof extra == 'function' ? extra(h) : extra}
         <div className="flex justify-end gap-2 pt-1">
-          <button onClick={f} className="text-[13px] sub px-3 py-2">
+          <button onClick={onCancel} className="text-[13px] sub px-3 py-2">
             Annuler
           </button>
           <button

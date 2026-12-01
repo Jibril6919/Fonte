@@ -1,38 +1,34 @@
 import { CheckIcon } from 'lucide-react';
 import { NumberInput } from './ui';
 
-export function CardioSetRow({
-  index: e,
-  set: t,
-  prev: a,
-  withIncline: r,
-  onChange: n,
-  onToggle: l,
-}) {
+export function CardioSetRow({ index, set, prev, withIncline, onChange, onToggle }) {
   let i = () => {
-      a &&
-        n({
-          min: String(a.min ?? ''),
-          sec: a.sec != null ? String(a.sec) : '',
-          speed: String(a.speed ?? ''),
-          incline: a.incline != null ? String(a.incline) : '',
-        });
-    },
-    f = a
-      ? `${a.min || 0}'${a.sec ? String(a.sec).padStart(2, '0') : '00'}\xB7${a.speed || 0}${a.incline != null && r ? `\xB7${a.incline}%` : ''}`
-      : '\u2014';
+    if (prev) {
+      onChange({
+        min: String(prev.min ?? ''),
+        sec: prev.sec != null ? String(prev.sec) : '',
+        speed: String(prev.speed ?? ''),
+        incline: prev.incline != null ? String(prev.incline) : '',
+      });
+    }
+  };
+  let f = prev
+    ? `${prev.min || 0}'${prev.sec ? String(prev.sec).padStart(2, '0') : '00'}\xB7${prev.speed || 0}${prev.incline != null && withIncline ? `\xB7${prev.incline}%` : ''}`
+    : '—';
   return (
     <div
       className="flex items-center gap-2 px-2 py-1 rounded-xl"
       style={
-        t.done
+        set.done
           ? {
               background: 'color-mix(in srgb, var(--ac) 7%, transparent)',
             }
-          : void 0
+          : undefined
       }
     >
-      <span className={`w-5 text-center data text-base ${t.done ? 'acc' : 'faint'}`}>{e + 1}</span>
+      <span className={`w-5 text-center data text-base ${set.done ? 'acc' : 'faint'}`}>
+        {index + 1}
+      </span>
       <button
         onClick={i}
         className="w-[68px] shrink-0 text-left text-[10.5px] leading-tight sub active-dim"
@@ -40,46 +36,50 @@ export function CardioSetRow({
         {f}
       </button>
       <NumberInput
-        value={t.min ?? ''}
-        placeholder={a ? String(a.min ?? '') : 'min'}
+        value={set.min ?? ''}
+        placeholder={prev ? String(prev.min ?? '') : 'min'}
         step="1"
         onChange={(d) =>
-          n({
+          onChange({
             min: d,
           })
         }
       />
       <NumberInput
-        value={t.sec ?? ''}
-        placeholder={a && a.sec != null ? String(a.sec) : 'sec'}
+        value={set.sec ?? ''}
+        placeholder={prev && prev.sec != null ? String(prev.sec) : 'sec'}
         step="1"
         onChange={(d) =>
-          n({
+          onChange({
             sec: d,
           })
         }
       />
       <NumberInput
-        value={t.speed ?? ''}
-        placeholder={a ? String(a.speed ?? '') : 'km/h'}
+        value={set.speed ?? ''}
+        placeholder={prev ? String(prev.speed ?? '') : 'km/h'}
         onChange={(d) =>
-          n({
+          onChange({
             speed: d,
           })
         }
       />
-      {r && (
+      {withIncline && (
         <NumberInput
-          value={t.incline ?? ''}
-          placeholder={a && a.incline != null ? String(a.incline) : '%'}
+          value={set.incline ?? ''}
+          placeholder={prev && prev.incline != null ? String(prev.incline) : '%'}
           onChange={(d) =>
-            n({
+            onChange({
               incline: d,
             })
           }
         />
       )}
-      <button onClick={l} className={`chk shrink-0 ${t.done ? 'on' : ''}`} aria-label="Valider">
+      <button
+        onClick={onToggle}
+        className={`chk shrink-0 ${set.done ? 'on' : ''}`}
+        aria-label="Valider"
+      >
         <CheckIcon size={15} strokeWidth={3} />
       </button>
     </div>

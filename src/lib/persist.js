@@ -17,15 +17,16 @@ export const loadStored = async (e, t) => {
 export const usePersist = (e, t, a) => {
   let r = useRef(null);
   useEffect(() => {
-    if (a)
-      return (
-        (pendingWrites[e] = t),
-        clearTimeout(r.current),
-        (r.current = setTimeout(() => {
-          (pendingWrites[e] === t && delete pendingWrites[e],
-            window.storage.set(e, JSON.stringify(t)).catch(() => {}));
-        }, 400)),
-        () => clearTimeout(r.current)
-      );
+    if (a) {
+      pendingWrites[e] = t;
+      clearTimeout(r.current);
+      r.current = setTimeout(() => {
+        if (pendingWrites[e] === t) {
+          delete pendingWrites[e];
+        }
+        window.storage.set(e, JSON.stringify(t)).catch(() => {});
+      }, 400);
+      return () => clearTimeout(r.current);
+    }
   }, [e, t, a]);
 };

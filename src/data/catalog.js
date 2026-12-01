@@ -9,7 +9,7 @@ export const DEFAULT_MUSCLES = [
   },
   {
     id: 'epaules',
-    l: '\xC9paules',
+    l: 'Épaules',
   },
   {
     id: 'biceps',
@@ -45,7 +45,7 @@ export const DEFAULT_MUSCLES = [
   },
   {
     id: 'trapezes',
-    l: 'Trap\xE8zes',
+    l: 'Trapèzes',
   },
   {
     id: 'autre',
@@ -60,7 +60,7 @@ export const DEFAULT_EQUIPMENT = [
   },
   {
     id: 'halteres',
-    l: 'Halt\xE8res',
+    l: 'Haltères',
   },
   {
     id: 'poulie',
@@ -92,82 +92,82 @@ export const CARDIO_TYPES = [
 ];
 
 const STARTER_STRENGTH = [
-  ['D\xE9velopp\xE9 couch\xE9', 'pecs', 'barre'],
-  ['D\xE9velopp\xE9 couch\xE9 halt\xE8res', 'pecs', 'halteres'],
-  ['D\xE9velopp\xE9 inclin\xE9', 'pecs', 'barre'],
-  ['D\xE9velopp\xE9 inclin\xE9 halt\xE8res', 'pecs', 'halteres'],
-  ['D\xE9velopp\xE9 d\xE9clin\xE9', 'pecs', 'barre'],
-  ['\xC9cart\xE9 halt\xE8res', 'pecs', 'halteres'],
-  ['\xC9cart\xE9 poulie', 'pecs', 'poulie'],
+  ['Développé couché', 'pecs', 'barre'],
+  ['Développé couché haltères', 'pecs', 'halteres'],
+  ['Développé incliné', 'pecs', 'barre'],
+  ['Développé incliné haltères', 'pecs', 'halteres'],
+  ['Développé décliné', 'pecs', 'barre'],
+  ['Écarté haltères', 'pecs', 'halteres'],
+  ['Écarté poulie', 'pecs', 'poulie'],
   ['Pec deck', 'pecs', 'machine'],
-  ['D\xE9velopp\xE9 machine', 'pecs', 'machine'],
+  ['Développé machine', 'pecs', 'machine'],
   ['Pompes', 'pecs', 'pdc'],
   ['Dips pectoraux', 'pecs', 'pdc'],
   ['Tractions', 'dos', 'pdc'],
-  ['Tractions assist\xE9es', 'dos', 'machine'],
+  ['Tractions assistées', 'dos', 'machine'],
   ['Rowing barre', 'dos', 'barre'],
-  ['Rowing halt\xE8re', 'dos', 'halteres'],
+  ['Rowing haltère', 'dos', 'halteres'],
   ['Rowing machine', 'dos', 'machine'],
   ['Tirage vertical', 'dos', 'poulie'],
   ['Tirage horizontal', 'dos', 'poulie'],
   ['Tirage nuque', 'dos', 'poulie'],
-  ['Soulev\xE9 de terre', 'dos', 'barre'],
+  ['Soulevé de terre', 'dos', 'barre'],
   ['Pull-over', 'dos', 'halteres'],
   ['Rowing T-bar', 'dos', 'machine'],
-  ['D\xE9velopp\xE9 militaire', 'epaules', 'barre'],
-  ['D\xE9velopp\xE9 \xE9paules halt\xE8res', 'epaules', 'halteres'],
-  ['\xC9l\xE9vations lat\xE9rales', 'epaules', 'halteres'],
-  ['\xC9l\xE9vations lat\xE9rales poulie', 'epaules', 'poulie'],
-  ['\xC9l\xE9vations frontales', 'epaules', 'halteres'],
+  ['Développé militaire', 'epaules', 'barre'],
+  ['Développé épaules haltères', 'epaules', 'halteres'],
+  ['Élévations latérales', 'epaules', 'halteres'],
+  ['Élévations latérales poulie', 'epaules', 'poulie'],
+  ['Élévations frontales', 'epaules', 'halteres'],
   ['Oiseau', 'epaules', 'halteres'],
   ['Face pull', 'epaules', 'poulie'],
-  ['D\xE9velopp\xE9 Arnold', 'epaules', 'halteres'],
-  ['D\xE9velopp\xE9 machine \xE9paules', 'epaules', 'machine'],
+  ['Développé Arnold', 'epaules', 'halteres'],
+  ['Développé machine épaules', 'epaules', 'machine'],
   ['Curl barre', 'biceps', 'barre'],
-  ['Curl halt\xE8res', 'biceps', 'halteres'],
+  ['Curl haltères', 'biceps', 'halteres'],
   ['Curl marteau', 'biceps', 'halteres'],
   ['Curl poulie', 'biceps', 'poulie'],
   ['Curl pupitre', 'biceps', 'machine'],
-  ['Curl inclin\xE9', 'biceps', 'halteres'],
+  ['Curl incliné', 'biceps', 'halteres'],
   ['Curl concentration', 'biceps', 'halteres'],
   ['Extension poulie', 'triceps', 'poulie'],
   ['Extension corde', 'triceps', 'poulie'],
   ['Barre au front', 'triceps', 'barre'],
   ['Dips triceps', 'triceps', 'pdc'],
-  ['Extension nuque halt\xE8re', 'triceps', 'halteres'],
+  ['Extension nuque haltère', 'triceps', 'halteres'],
   ['Kickback', 'triceps', 'halteres'],
-  ['D\xE9velopp\xE9 serr\xE9', 'triceps', 'barre'],
+  ['Développé serré', 'triceps', 'barre'],
   ['Curl poignets', 'avantbras', 'barre'],
   ['Wrist roller', 'avantbras', 'autre'],
   ['Squat', 'quads', 'barre'],
   ['Squat avant', 'quads', 'barre'],
-  ['Presse \xE0 cuisses', 'quads', 'machine'],
+  ['Presse à cuisses', 'quads', 'machine'],
   ['Leg extension', 'quads', 'machine'],
   ['Fentes', 'quads', 'halteres'],
   ['Hack squat', 'quads', 'machine'],
   ['Squat gobelet', 'quads', 'halteres'],
-  ['Leg curl allong\xE9', 'ischios', 'machine'],
+  ['Leg curl allongé', 'ischios', 'machine'],
   ['Leg curl assis', 'ischios', 'machine'],
-  ['Soulev\xE9 de terre roumain', 'ischios', 'barre'],
+  ['Soulevé de terre roumain', 'ischios', 'barre'],
   ['Good morning', 'ischios', 'barre'],
   ['Hip thrust', 'fessiers', 'barre'],
   ['Kickback poulie', 'fessiers', 'poulie'],
   ['Abduction machine', 'fessiers', 'machine'],
   ['Mollets debout', 'mollets', 'machine'],
   ['Mollets assis', 'mollets', 'machine'],
-  ['Mollets \xE0 la presse', 'mollets', 'machine'],
+  ['Mollets à la presse', 'mollets', 'machine'],
   ['Crunch', 'abdos', 'pdc'],
-  ['Relev\xE9 de jambes', 'abdos', 'pdc'],
+  ['Relevé de jambes', 'abdos', 'pdc'],
   ['Crunch poulie', 'abdos', 'poulie'],
   ['Russian twist', 'abdos', 'pdc'],
   ['Roulette abdominale', 'abdos', 'autre'],
   ['Shrugs barre', 'trapezes', 'barre'],
-  ['Shrugs halt\xE8res', 'trapezes', 'halteres'],
+  ['Shrugs haltères', 'trapezes', 'halteres'],
 ];
 
 const STARTER_TIMED = [
   ['Gainage', 'abdos'],
-  ['Gainage lat\xE9ral', 'abdos'],
+  ['Gainage latéral', 'abdos'],
   ['Planche', 'abdos'],
   ['Suspension barre', 'avantbras'],
 ];
@@ -179,42 +179,40 @@ const STARTER_CARDIO = [
 
 export const buildStarterExercises = () => {
   let e = [];
-  return (
-    STARTER_STRENGTH.forEach(([t, a, r]) =>
-      e.push({
-        id: uid(),
-        name: t,
-        kind: 'strength',
-        muscle: a,
-        equip: r,
-        cardioType: null,
-        starter: !0,
-      }),
-    ),
-    STARTER_TIMED.forEach(([t, a]) =>
-      e.push({
-        id: uid(),
-        name: t,
-        kind: 'timed',
-        muscle: a,
-        equip: null,
-        cardioType: null,
-        starter: !0,
-      }),
-    ),
-    STARTER_CARDIO.forEach(([t, a]) =>
-      e.push({
-        id: uid(),
-        name: t,
-        kind: 'cardio',
-        muscle: null,
-        equip: null,
-        cardioType: a,
-        starter: !0,
-      }),
-    ),
-    e
+  STARTER_STRENGTH.forEach(([t, a, r]) =>
+    e.push({
+      id: uid(),
+      name: t,
+      kind: 'strength',
+      muscle: a,
+      equip: r,
+      cardioType: null,
+      starter: true,
+    }),
   );
+  STARTER_TIMED.forEach(([t, a]) =>
+    e.push({
+      id: uid(),
+      name: t,
+      kind: 'timed',
+      muscle: a,
+      equip: null,
+      cardioType: null,
+      starter: true,
+    }),
+  );
+  STARTER_CARDIO.forEach(([t, a]) =>
+    e.push({
+      id: uid(),
+      name: t,
+      kind: 'cardio',
+      muscle: null,
+      equip: null,
+      cardioType: a,
+      starter: true,
+    }),
+  );
+  return e;
 };
 
 const STARTER_NAMES = new Set(
@@ -244,18 +242,20 @@ const normCache = new Map();
 function normalizeText(s) {
   s = String(s == null ? '' : s);
   var r = normCache.get(s);
-  if (r === void 0) {
+  if (r === undefined) {
     r = s
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/[\u200B-\u200D\u2060\uFEFF]/g, '')
-      .replace(/[\u2018\u2019\u02BC\u00B4`]/g, '\x27')
+      .replace(/[\u2018\u2019\u02BC\u00B4`]/g, "'")
       .replace(/\s+/g, ' ')
       .trim()
       .toLowerCase()
       .replace(/\u0153/g, 'oe')
       .replace(/\u00e6/g, 'ae');
-    normCache.size > 4e3 && normCache.clear();
+    if (normCache.size > 4000) {
+      normCache.clear();
+    }
     normCache.set(s, r);
   }
   return r;
@@ -275,18 +275,30 @@ export function cleanName(s) {
 }
 
 export function equipLabelFromId(id) {
-  if (!id || String(id).indexOf('eq_') !== 0) return null;
+  if (!id || String(id).indexOf('eq_') !== 0) {
+    return null;
+  }
   var f = equipRegistry.find(function (x) {
     return x.id === id;
   });
-  return f ? f.l : null;
+  if (f) {
+    return f.l;
+  } else {
+    return null;
+  }
 }
 
 export function equipDisplay(P) {
-  if (!P) return null;
-  if (P.equipL) return P.equipL;
+  if (!P) {
+    return null;
+  }
+  if (P.equipL) {
+    return P.equipL;
+  }
   var e = P.equip;
-  if (!e || e === 'autre') return null;
+  if (!e || e === 'autre') {
+    return null;
+  }
   var f =
     DEFAULT_EQUIPMENT.find(function (x) {
       return x.id === e;
@@ -294,13 +306,19 @@ export function equipDisplay(P) {
     equipRegistry.find(function (x) {
       return x.id === e;
     });
-  return f ? f.l : null;
+  if (f) {
+    return f.l;
+  } else {
+    return null;
+  }
 }
 
 let starterKeys = null;
 
 export function isStarterExercise(u) {
-  if (!u) return !1;
+  if (!u) {
+    return false;
+  }
   if (!starterKeys) {
     starterKeys = new Set();
     STARTER_STRENGTH.forEach(function (e) {
@@ -318,22 +336,33 @@ export function isStarterExercise(u) {
 }
 
 export function muscleLabelFromId(id) {
-  if (!id || String(id).indexOf('m_') !== 0) return null;
+  if (!id || String(id).indexOf('m_') !== 0) {
+    return null;
+  }
   var f = muscleRegistry.find(function (x) {
     return x.id === id;
   });
-  return f ? f.l : null;
+  if (f) {
+    return f.l;
+  } else {
+    return null;
+  }
 }
 
 function resolveLibId(id, lab, pre, base, cust, out, cache) {
-  if (!id) return id || null;
+  if (!id) {
+    return id || null;
+  }
   if (
     base.some(function (x) {
       return x.id === id;
     })
-  )
+  ) {
     return id;
-  if (cache[id]) return cache[id];
+  }
+  if (cache[id]) {
+    return cache[id];
+  }
   if (
     cust.some(function (x) {
       return x.id === id;
@@ -343,17 +372,17 @@ function resolveLibId(id, lab, pre, base, cust, out, cache) {
     return id;
   }
   if (lab) {
-    var L = normalizeText(lab),
-      h =
-        base.find(function (x) {
-          return normalizeText(x.l) === L;
-        }) ||
-        cust.find(function (x) {
-          return normalizeText(x.l) === L;
-        }) ||
-        out.find(function (x) {
-          return normalizeText(x.l) === L;
-        });
+    var L = normalizeText(lab);
+    var h =
+      base.find(function (x) {
+        return normalizeText(x.l) === L;
+      }) ||
+      cust.find(function (x) {
+        return normalizeText(x.l) === L;
+      }) ||
+      out.find(function (x) {
+        return normalizeText(x.l) === L;
+      });
     if (h) {
       cache[id] = h.id;
       return h.id;
@@ -381,7 +410,11 @@ export function remapExercise(m, eqs, mus, outEq, outMu, cE, cM) {
 
 export const equipLabel = (e) => {
   let t = equipRegistry.find((a) => a.id === e) || DEFAULT_EQUIPMENT.find((a) => a.id === e);
-  return t ? t.l : DEFAULT_EQUIPMENT[DEFAULT_EQUIPMENT.length - 1].l;
+  if (t) {
+    return t.l;
+  } else {
+    return DEFAULT_EQUIPMENT[DEFAULT_EQUIPMENT.length - 1].l;
+  }
 };
 
 export const cardioTypeLabel = (e) => (CARDIO_TYPES.find((t) => t.id === e) || CARDIO_TYPES[0]).l;
@@ -392,9 +425,11 @@ export const uid = () =>
 export const norm = (e) => normalizeText(e);
 
 export const uniqueSessionName = (o, u) => {
-  let c = String(u || '').trim() || 'S\xE9ance',
-    p = c,
-    m = 2;
-  for (; (o || []).some((x) => norm(x.name) === norm(p));) p = c + ' ' + m++;
+  let c = String(u || '').trim() || 'Séance';
+  let p = c;
+  let m = 2;
+  while ((o || []).some((x) => norm(x.name) === norm(p))) {
+    p = c + ' ' + m++;
+  }
   return p;
 };

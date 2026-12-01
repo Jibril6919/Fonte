@@ -7,7 +7,7 @@ export const BODY_MEASURES = [
   },
   {
     id: 'shoulders',
-    l: '\xC9paules',
+    l: 'Épaules',
   },
   {
     id: 'chest',
@@ -41,23 +41,23 @@ export const BODY_MEASURES = [
 
 export const ACTIVITY_LEVELS = [
   {
-    l: 'S\xE9dentaire',
+    l: 'Sédentaire',
     m: 1.2,
   },
   {
-    l: 'L\xE9ger',
+    l: 'Léger',
     m: 1.375,
   },
   {
-    l: 'Mod\xE9r\xE9',
+    l: 'Modéré',
     m: 1.55,
   },
   {
-    l: '\xC9lev\xE9',
+    l: 'Élevé',
     m: 1.725,
   },
   {
-    l: 'Athl\xE8te',
+    l: 'Athlète',
     m: 1.9,
   },
 ];
@@ -65,7 +65,7 @@ export const ACTIVITY_LEVELS = [
 export const MACRO_SPLITS = [
   {
     id: 'moderate',
-    l: 'Mod\xE9r\xE9',
+    l: 'Modéré',
     p: 30,
     f: 35,
     c: 35,
@@ -87,14 +87,14 @@ export const MACRO_SPLITS = [
   {
     id: 'prot2',
     l: 'FONTE',
-    sub: 'P 2 g/kg \xB7 L 22 %',
-    special: !0,
+    sub: 'P 2 g/kg · L 22 %',
+    special: true,
   },
   {
     id: 'custom',
     l: 'Perso',
-    sub: '\xE0 ta fa\xE7on',
-    special: !0,
+    sub: 'à ta façon',
+    special: true,
   },
 ];
 
@@ -159,61 +159,60 @@ export const MACRO_LIMITS = {
 export const MACRO_INFO = [
   {
     id: 'prot',
-    l: 'Prot\xE9ines',
+    l: 'Protéines',
     kcal: '4 kcal / g',
-    role: "Elles construisent et r\xE9parent le muscle apr\xE8s l'entra\xEEnement. Elles augmentent aussi la sati\xE9t\xE9 et prot\xE8gent ta masse musculaire pendant une s\xE8che.",
+    role: "Elles construisent et réparent le muscle après l'entraînement. Elles augmentent aussi la satiété et protègent ta masse musculaire pendant une sèche.",
     foods:
-      'Poulet, \u0153ufs, poisson (thon, saumon), viande rouge maigre, fromage blanc, skyr, tofu, lentilles, whey.',
+      'Poulet, œufs, poisson (thon, saumon), viande rouge maigre, fromage blanc, skyr, tofu, lentilles, whey.',
   },
   {
     id: 'carb',
     l: 'Glucides',
     kcal: '4 kcal / g',
-    role: 'Le carburant principal de tes s\xE9ances : ils remplissent les r\xE9serves de glycog\xE8ne des muscles, soutiennent la performance et acc\xE9l\xE8rent la r\xE9cup\xE9ration.',
+    role: 'Le carburant principal de tes séances : ils remplissent les réserves de glycogène des muscles, soutiennent la performance et accélèrent la récupération.',
     foods:
-      "Riz, p\xE2tes, flocons d'avoine, pain complet, pommes de terre, patate douce, fruits, l\xE9gumineuses.",
+      "Riz, pâtes, flocons d'avoine, pain complet, pommes de terre, patate douce, fruits, légumineuses.",
   },
   {
     id: 'fat',
     l: 'Lipides',
     kcal: '9 kcal / g',
-    role: "Indispensables \xE0 la production d'hormones (dont la testost\xE9rone), \xE0 l'absorption des vitamines A, D, E et K, et au bon fonctionnement des cellules.",
-    foods:
-      "Huile d'olive, avocat, amandes, noix, beurre de cacahu\xE8te, poissons gras, jaune d'\u0153uf.",
+    role: "Indispensables à la production d'hormones (dont la testostérone), à l'absorption des vitamines A, D, E et K, et au bon fonctionnement des cellules.",
+    foods: "Huile d'olive, avocat, amandes, noix, beurre de cacahuète, poissons gras, jaune d'œuf.",
   },
 ];
 
 export const MONTH_REVIEW_FIELDS = [
   {
     id: 'progress',
-    l: 'Progr\xE8s du mois',
-    ph: 'Charges, physique, \xE9nergie\u2026',
+    l: 'Progrès du mois',
+    ph: 'Charges, physique, énergie…',
   },
   {
     id: 'blockers',
-    l: 'Ce qui a bloqu\xE9',
-    ph: 'Blessures, motivation, emploi du temps\u2026',
+    l: 'Ce qui a bloqué',
+    ph: 'Blessures, motivation, emploi du temps…',
   },
   {
     id: 'nutrition',
     l: 'Nutrition & sommeil',
-    ph: 'Assiduit\xE9 \xE0 la di\xE8te, qualit\xE9 du sommeil\u2026',
+    ph: 'Assiduité à la diète, qualité du sommeil…',
   },
   {
     id: 'next',
     l: 'Objectifs du mois suivant',
-    ph: 'Ce sur quoi tu veux avancer\u2026',
+    ph: 'Ce sur quoi tu veux avancer…',
   },
 ];
 
 export const WEEK_REVIEW_FIELDS = [
   {
     id: 'improved',
-    l: 'Am\xE9liorations faites',
+    l: 'Améliorations faites',
   },
   {
     id: 'toImprove',
-    l: 'Points \xE0 am\xE9liorer',
+    l: 'Points à améliorer',
   },
   {
     id: 'mistakes',
@@ -230,7 +229,7 @@ export const MONTH_NAMES = Array.from(
     length: 12,
   },
   (e, t) =>
-    new Date(2e3, t, 1).toLocaleDateString(locale(), {
+    new Date(2000, t, 1).toLocaleDateString(locale(), {
       month: 'long',
     }),
 );

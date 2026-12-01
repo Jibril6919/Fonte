@@ -2,61 +2,61 @@ import { useEffect, useState } from 'react';
 import { focusNextInput } from '../lib/utils';
 
 export function ConfirmButton({
-  onConfirm: e,
-  className: t = '',
-  children: a,
-  label: r = 'Confirmer ?',
-  style: n,
+  onConfirm,
+  className = '',
+  children,
+  label = 'Confirmer ?',
+  style,
 }) {
-  let [l, i] = useState(!1);
+  let [l, i] = useState(false);
+  useEffect(() => {
+    if (!l) {
+      return;
+    }
+    let f = setTimeout(() => i(false), 2600);
+    return () => clearTimeout(f);
+  }, [l]);
   return (
-    useEffect(() => {
-      if (!l) return;
-      let f = setTimeout(() => i(!1), 2600);
-      return () => clearTimeout(f);
-    }, [l]),
-    (
-      <button
-        onClick={() => (l ? (i(!1), e()) : i(!0))}
-        className={`${t} ${l ? 'acc font-medium' : ''}`}
-        style={n}
-      >
-        {l ? r : a}
-      </button>
-    )
+    <button
+      onClick={() => (l ? (i(false), onConfirm()) : i(true))}
+      className={`${className} ${l ? 'acc font-medium' : ''}`}
+      style={style}
+    >
+      {l ? label : children}
+    </button>
   );
 }
 
-export function Toggle({ value: e, onChange: t }) {
+export function Toggle({ value, onChange }) {
   return (
     <button
-      onClick={() => t(!e)}
+      onClick={() => onChange(!value)}
       className="tgl"
       style={{
-        background: e ? 'var(--ac)' : 'var(--surface2)',
+        background: value ? 'var(--ac)' : 'var(--surface2)',
       }}
-      aria-pressed={e}
+      aria-pressed={value}
     >
       <span
         className="tgl-dot"
         style={{
-          transform: e ? 'translateX(18px)' : 'translateX(0)',
+          transform: value ? 'translateX(18px)' : 'translateX(0)',
         }}
       />
     </button>
   );
 }
 
-export function Segmented({ options: e, value: t, onChange: a }) {
+export function Segmented({ options, value, onChange }) {
   return (
     <div className="seg">
-      {e.map((r) => (
+      {options.map((r) => (
         <button
           key={String(r.v)}
-          onClick={() => a(r.v)}
+          onClick={() => onChange(r.v)}
           className="seg-opt"
           style={
-            t === r.v
+            value === r.v
               ? {
                   background: 'var(--raise)',
                   color: 'var(--text)',
@@ -75,85 +75,105 @@ export function Segmented({ options: e, value: t, onChange: a }) {
 }
 
 export function NumberInput({
-  value: e,
-  onChange: t,
-  placeholder: a,
-  step: r = 'any',
-  className: n = 'flex-1',
-  enterHint: l = 'next',
+  value,
+  onChange,
+  placeholder,
+  step = 'any',
+  className = 'flex-1',
+  enterHint = 'next',
 }) {
   return (
     <input
       type="number"
       inputMode="decimal"
-      step={r}
-      enterKeyHint={l}
-      value={e}
-      placeholder={a || ''}
-      onChange={(i) => t(i.target.value)}
+      step={step}
+      enterKeyHint={enterHint}
+      value={value}
+      placeholder={placeholder || ''}
+      onChange={(i) => onChange(i.target.value)}
       onKeyDown={(i) => {
-        i.key === 'Enter' && (i.preventDefault(), focusNextInput(i.currentTarget));
+        if (i.key === 'Enter') {
+          i.preventDefault();
+          focusNextInput(i.currentTarget);
+        }
       }}
-      className={`ninput data min-w-0 ${n}`}
+      className={`ninput data min-w-0 ${className}`}
     />
   );
 }
 
-export function Avatar({ src: e, name: t, size: a = 44 }) {
-  return e ? (
-    <img
-      src={e}
-      alt=""
-      className="rounded-full object-cover shrink-0"
-      style={{
-        width: a,
-        height: a,
-      }}
-    />
-  ) : (
-    <div
-      className="rounded-full shrink-0 flex items-center justify-center font-semibold"
-      style={{
-        width: a,
-        height: a,
-        background: 'var(--surface2)',
-        color: 'var(--sub)',
-        fontSize: a * 0.4,
-      }}
-    >
-      {(t || '?').trim().charAt(0).toUpperCase()}
-    </div>
-  );
+export function Avatar({ src, name, size = 44 }) {
+  if (src) {
+    return (
+      <img
+        src={src}
+        alt=""
+        className="rounded-full object-cover shrink-0"
+        style={{
+          width: size,
+          height: size,
+        }}
+      />
+    );
+  } else {
+    return (
+      <div
+        className="rounded-full shrink-0 flex items-center justify-center font-semibold"
+        style={{
+          width: size,
+          height: size,
+          background: 'var(--surface2)',
+          color: 'var(--sub)',
+          fontSize: size * 0.4,
+        }}
+      >
+        {(name || '?').trim().charAt(0).toUpperCase()}
+      </div>
+    );
+  }
 }
 
-export function RpeInput({ value: e, placeholder: t, onChange: a }) {
+export function RpeInput({ value, placeholder, onChange }) {
   let r = (l) => {
-      let i = l.replace(',', '.').replace(/[^0-9.]/g, ''),
-        f = i.split('.');
-      f.length > 2 && (i = f[0] + '.' + f.slice(1).join(''));
-      let d = parseFloat(i);
-      return (!isNaN(d) && d > 10 && (i = '10'), i);
-    },
-    n = () => {
-      if (e === '' || e == null) return;
-      let l = parseFloat(String(e).replace(',', '.'));
-      if (isNaN(l)) {
-        a('');
-        return;
-      }
-      ((l = Math.max(0, Math.min(10, l))), (l = Math.round(l * 100) / 100), a(String(l)));
-    };
+    let i = l.replace(',', '.').replace(/[^0-9.]/g, '');
+    let f = i.split('.');
+    if (f.length > 2) {
+      i = f[0] + '.' + f.slice(1).join('');
+    }
+    let d = parseFloat(i);
+    if (!isNaN(d) && d > 10) {
+      i = '10';
+    }
+    return i;
+  };
+  let n = () => {
+    if (value === '' || value == null) {
+      return;
+    }
+    let l = parseFloat(String(value).replace(',', '.'));
+    if (isNaN(l)) {
+      onChange('');
+      return;
+    }
+    l = Math.max(0, Math.min(10, l));
+    l = Math.round(l * 100) / 100;
+    onChange(String(l));
+  };
   return (
     <input
       type="text"
       inputMode="decimal"
       enterKeyHint="next"
-      value={e}
-      placeholder={t || 'RPE'}
-      onChange={(l) => a(r(l.target.value))}
+      value={value}
+      placeholder={placeholder || 'RPE'}
+      onChange={(l) => onChange(r(l.target.value))}
       onBlur={n}
       onKeyDown={(l) => {
-        l.key === 'Enter' && (l.preventDefault(), n(), focusNextInput(l.currentTarget));
+        if (l.key === 'Enter') {
+          l.preventDefault();
+          n();
+          focusNextInput(l.currentTarget);
+        }
       }}
       className="ninput data min-w-0 flex-1"
     />

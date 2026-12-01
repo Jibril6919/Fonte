@@ -5,17 +5,17 @@ import { currentLang } from '../i18n/index';
 import { startOfDay } from '../lib/dates';
 import { capitalize } from '../lib/format';
 
-export function MonthCalendar({ month: e, onMonth: t, selected: a, onSelect: r, marks: n }) {
-  let [l, i] = useState(!1),
-    f = e.getFullYear(),
-    d = e.getMonth(),
-    g = (new Date(f, d, 1).getDay() + 6) % 7,
-    h = new Date(f, d + 1, 0).getDate(),
-    b = startOfDay(Date.now());
+export function MonthCalendar({ month, onMonth, selected, onSelect, marks }) {
+  let [l, i] = useState(false);
+  let f = month.getFullYear();
+  let d = month.getMonth();
+  let g = (new Date(f, d, 1).getDay() + 6) % 7;
+  let h = new Date(f, d + 1, 0).getDate();
+  let b = startOfDay(Date.now());
   return (
     <div className="card p-3 mb-4">
       <div className="flex items-center justify-between mb-2">
-        <button onClick={() => t(new Date(f, d - 1, 1))} className="sub p-2 active-dim">
+        <button onClick={() => onMonth(new Date(f, d - 1, 1))} className="sub p-2 active-dim">
           <ChevronLeftIcon size={17} />
         </button>
         <button
@@ -24,18 +24,18 @@ export function MonthCalendar({ month: e, onMonth: t, selected: a, onSelect: r, 
         >
           {capitalize(MONTH_NAMES[d])} {f}
         </button>
-        <button onClick={() => t(new Date(f, d + 1, 1))} className="sub p-2 active-dim">
+        <button onClick={() => onMonth(new Date(f, d + 1, 1))} className="sub p-2 active-dim">
           <ChevronRightIcon size={17} />
         </button>
       </div>
       {l ? (
         <div>
           <div className="flex items-center justify-center gap-5 mb-2">
-            <button onClick={() => t(new Date(f - 1, d, 1))} className="sub p-1.5">
+            <button onClick={() => onMonth(new Date(f - 1, d, 1))} className="sub p-1.5">
               <ChevronLeftIcon size={15} />
             </button>
             <span className="data text-lg">{f}</span>
-            <button onClick={() => t(new Date(f + 1, d, 1))} className="sub p-1.5">
+            <button onClick={() => onMonth(new Date(f + 1, d, 1))} className="sub p-1.5">
               <ChevronRightIcon size={15} />
             </button>
           </div>
@@ -44,7 +44,8 @@ export function MonthCalendar({ month: e, onMonth: t, selected: a, onSelect: r, 
               <button
                 key={L}
                 onClick={() => {
-                  (t(new Date(f, T, 1)), i(!1));
+                  onMonth(new Date(f, T, 1));
+                  i(false);
                 }}
                 className="py-2 rounded-xl text-[12px]"
                 style={
@@ -88,14 +89,14 @@ export function MonthCalendar({ month: e, onMonth: t, selected: a, onSelect: r, 
             {Array.from({
               length: h,
             }).map((L, T) => {
-              let M = new Date(f, d, T + 1).getTime(),
-                D = a === M,
-                j = M === b,
-                S = n.has(M);
+              let M = new Date(f, d, T + 1).getTime();
+              let D = selected === M;
+              let j = M === b;
+              let S = marks.has(M);
               return (
                 <button
                   key={T}
-                  onClick={() => r(D ? null : M)}
+                  onClick={() => onSelect(D ? null : M)}
                   className="h-9 relative flex flex-col items-center justify-center"
                 >
                   <span
@@ -111,7 +112,7 @@ export function MonthCalendar({ month: e, onMonth: t, selected: a, onSelect: r, 
                           ? {
                               boxShadow: 'inset 0 0 0 1.5px var(--hairline2)',
                             }
-                          : void 0
+                          : undefined
                     }
                   >
                     {T + 1}

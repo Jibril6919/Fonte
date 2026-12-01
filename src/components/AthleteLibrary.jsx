@@ -1,14 +1,15 @@
 import { XIcon } from 'lucide-react';
 
-export function AthleteLibrary({ lib: b, onDel: od }) {
-  var L = b || {
-      eq: [],
-      mu: [],
-      ex: [],
-    },
-    n = (L.eq || []).length + (L.mu || []).length + (L.ex || []).length,
-    g = function (t, f, it) {
-      return (it || []).length ? (
+export function AthleteLibrary({ lib, onDel }) {
+  var L = lib || {
+    eq: [],
+    mu: [],
+    ex: [],
+  };
+  var n = (L.eq || []).length + (L.mu || []).length + (L.ex || []).length;
+  function g(t, f, it) {
+    if ((it || []).length) {
+      return (
         <div className="mb-2">
           <div className="text-[10.5px] faint mb-1">{t}</div>
           <div className="flex flex-wrap gap-1.5">
@@ -24,7 +25,7 @@ export function AthleteLibrary({ lib: b, onDel: od }) {
                   {v.l || v.name}
                   <button
                     onClick={function () {
-                      od(f, v.id);
+                      onDel(f, v.id);
                     }}
                     className="faint"
                     aria-label={'Supprimer ' + (v.l || v.name)}
@@ -36,14 +37,17 @@ export function AthleteLibrary({ lib: b, onDel: od }) {
             })}
           </div>
         </div>
-      ) : null;
-    };
+      );
+    } else {
+      return null;
+    }
+  }
   return (
     <div className="mb-4">
       <div className="lbl mb-1.5">Ajouté pour lui</div>
       {n ? (
         <div>
-          {g('Mat\xE9riel', 'eq', L.eq)}
+          {g('Matériel', 'eq', L.eq)}
           {g('Muscles', 'mu', L.mu)}
           {g('Exercices', 'ex', L.ex)}
           <p className="text-[10.5px] faint leading-relaxed">

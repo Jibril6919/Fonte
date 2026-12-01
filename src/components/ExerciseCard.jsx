@@ -15,59 +15,66 @@ import { cardioTypeLabel, equipLabel } from '../data/catalog';
 import { formatDayMonth } from '../lib/format';
 
 export function ExerciseCard({
-  ex: e,
-  prevSets: t,
-  unit: a,
-  showRpe: r,
-  restLabel: n,
-  permNote: l,
-  lastNote: i = null,
-  prBest: f = 0,
-  prInfo: d = null,
-  lpProps: g,
-  onOpenMenu: h,
-  onOpenNote: b,
+  ex,
+  prevSets,
+  unit,
+  showRpe,
+  restLabel,
+  permNote,
+  lastNote = null,
+  prBest = 0,
+  prInfo = null,
+  lpProps,
+  onOpenMenu,
+  onOpenNote,
   img: L = null,
-  anchorId: T,
-  onUpdateSet: M,
-  onToggleSet: D,
-  onAddSet: j,
-  onRemoveLastSet: S,
+  anchorId,
+  onUpdateSet,
+  onToggleSet,
+  onAddSet,
+  onRemoveLastSet,
 }) {
-  let y = e.kind === 'cardio',
-    I = e.kind === 'timed',
-    E = y && e.cardioType !== 'escalier',
-    z = e.target || {},
-    V =
-      e.kind === 'strength' && (z.repLo || z.repHi)
-        ? z.repLo && z.repHi && String(z.repLo) !== String(z.repHi)
-          ? `${z.repLo}\u2013${z.repHi}`
-          : String(z.repHi || z.repLo)
-        : null,
-    zzTop = e.kind === 'strength' ? parseFloat(z.repHi) || parseFloat(z.repLo) || 0 : 0,
-    zzRgUp =
-      zzTop > 0 &&
-      Array.isArray(t) &&
-      t.length > 0 &&
-      t.every((q) => q && (parseFloat(q.reps) || 0) >= zzTop) &&
-      !e.sets.some((q) => q.done),
-    W = e.kind === 'strength' && z.rpe ? String(z.rpe) : null,
-    J = e.kind === 'strength' && e.equip && e.equip !== 'autre' ? equipLabel(e.equip) : null,
-    ne = -1;
-  if (e.kind === 'strength' && f >= 0) {
-    let ae = f;
-    e.sets.forEach((ue, O) => {
-      if (!ue.done) return;
-      let le = parseFloat(ue.weight) || 0,
-        he = parseFloat(ue.reps) || 0;
-      if (le <= 0 || he <= 0) return;
+  let y = ex.kind === 'cardio';
+  let I = ex.kind === 'timed';
+  let E = y && ex.cardioType !== 'escalier';
+  let z = ex.target || {};
+  let V =
+    ex.kind === 'strength' && (z.repLo || z.repHi)
+      ? z.repLo && z.repHi && String(z.repLo) !== String(z.repHi)
+        ? `${z.repLo}\u2013${z.repHi}`
+        : String(z.repHi || z.repLo)
+      : null;
+  let zzTop = ex.kind === 'strength' ? parseFloat(z.repHi) || parseFloat(z.repLo) || 0 : 0;
+  let zzRgUp =
+    zzTop > 0 &&
+    Array.isArray(prevSets) &&
+    prevSets.length > 0 &&
+    prevSets.every((q) => q && (parseFloat(q.reps) || 0) >= zzTop) &&
+    !ex.sets.some((q) => q.done);
+  let W = ex.kind === 'strength' && z.rpe ? String(z.rpe) : null;
+  let J = ex.kind === 'strength' && ex.equip && ex.equip !== 'autre' ? equipLabel(ex.equip) : null;
+  let ne = -1;
+  if (ex.kind === 'strength' && prBest >= 0) {
+    let ae = prBest;
+    ex.sets.forEach((ue, O) => {
+      if (!ue.done) {
+        return;
+      }
+      let le = parseFloat(ue.weight) || 0;
+      let he = parseFloat(ue.reps) || 0;
+      if (le <= 0 || he <= 0) {
+        return;
+      }
       let $e = le * (1 + he / 30);
-      $e > ae + 1e-6 && ((ae = $e), (ne = O));
+      if ($e > ae + 0.000001) {
+        ae = $e;
+        ne = O;
+      }
     });
   }
   return (
     <section
-      id={T}
+      id={anchorId}
       className="card overflow-hidden"
       style={{
         scrollMarginTop: 96,
@@ -86,22 +93,22 @@ export function ExerciseCard({
         )}
         <div
           className="min-w-0 pt-0.5 flex-1 select-none"
-          {...g}
+          {...lpProps}
           style={{
             WebkitUserSelect: 'none',
           }}
         >
           <h3 className="text-[15px] font-semibold tracking-tight truncate flex items-center gap-1.5">
             {y && <HeartPulseIcon size={14} className="acc shrink-0" />}
-            {e.rotId && <RepeatIcon size={13} className="acc shrink-0" />}
-            {e.name}
+            {ex.rotId && <RepeatIcon size={13} className="acc shrink-0" />}
+            {ex.name}
           </h3>
-          {(n || e.tempo || y || I || V || W || J || e.rotId) && (
+          {(restLabel || ex.tempo || y || I || V || W || J || ex.rotId) && (
             <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] sub mt-1">
-              {e.rotId && (
-                <span className="acc">Roulement{e.rotName ? ` \xB7 ${e.rotName}` : ''}</span>
+              {ex.rotId && (
+                <span className="acc">Roulement{ex.rotName ? ` \xB7 ${ex.rotName}` : ''}</span>
               )}
-              {y && <span>{cardioTypeLabel(e.cardioType)}</span>}
+              {y && <span>{cardioTypeLabel(ex.cardioType)}</span>}
               {I && <span>Durée</span>}
               {J && <span>{J}</span>}
               {V && (
@@ -120,94 +127,98 @@ export function ExerciseCard({
                   {W}
                 </span>
               )}
-              {n && (
+              {restLabel && (
                 <span className="flex items-center gap-1">
-                  <TimerIcon size={10} /> {n}
+                  <TimerIcon size={10} /> {restLabel}
                 </span>
               )}
-              {e.kind === 'strength' && e.tempo && (
+              {ex.kind === 'strength' && ex.tempo && (
                 <span>
                   {'Tempo '}
-                  {e.tempo}
+                  {ex.tempo}
                 </span>
               )}
             </div>
           )}
         </div>
         <div className="flex items-center shrink-0">
-          {b && (
+          {onOpenNote && (
             <button
-              onClick={b}
+              onClick={onOpenNote}
               className="p-2 active-dim"
               aria-label="Notes de l'exercice"
               style={{
-                color: e.sessionNote ? 'var(--ac)' : 'var(--faint)',
+                color: ex.sessionNote ? 'var(--ac)' : 'var(--faint)',
               }}
             >
               <StickyNoteIcon size={17} />
             </button>
           )}
-          <button onClick={h} className="sub p-2 active-dim" aria-label="Options de l'exercice">
+          <button
+            onClick={onOpenMenu}
+            className="sub p-2 active-dim"
+            aria-label="Options de l'exercice"
+          >
             <EllipsisIcon size={18} />
           </button>
         </div>
       </div>
-      {(l || e.sessionNote || i) && (
+      {(permNote || ex.sessionNote || lastNote) && (
         <div className="px-4 pb-1 space-y-1">
-          {l && (
+          {permNote && (
             <p className="text-[11px] sub flex gap-1.5 leading-snug">
               <PinIcon size={11} className="faint shrink-0 mt-0.5" />
-              <span className="whitespace-pre-wrap">{l}</span>
+              <span className="whitespace-pre-wrap">{permNote}</span>
             </p>
           )}
-          {e.sessionNote && (
+          {ex.sessionNote && (
             <p className="text-[11px] flex gap-1.5 leading-snug">
               <StickyNoteIcon size={11} className="acc shrink-0 mt-0.5" />
-              <span className="whitespace-pre-wrap sub">{e.sessionNote}</span>
+              <span className="whitespace-pre-wrap sub">{ex.sessionNote}</span>
             </p>
           )}
-          {!e.sessionNote && i && (
+          {!ex.sessionNote && lastNote && (
             <p className="text-[11px] flex gap-1.5 leading-snug faint">
               <HistoryIcon size={11} className="shrink-0 mt-0.5" />
               <span className="whitespace-pre-wrap">
                 <span className="opacity-70">
                   {'Dernière fois · '}
-                  {formatDayMonth(i.date)}
+                  {formatDayMonth(lastNote.date)}
                   {' — '}
                 </span>
-                {i.note}
+                {lastNote.note}
               </span>
             </p>
           )}
         </div>
       )}
-      {e.kind === 'strength' && d && (d.maxWeight > 0 || d.lastWeight > 0) && (
+      {ex.kind === 'strength' && prInfo && (prInfo.maxWeight > 0 || prInfo.lastWeight > 0) && (
         <div
           className="flex items-center gap-3 px-3 py-2 mb-1 text-[11px]"
           style={{
             background: 'color-mix(in srgb, var(--ac) 6%, transparent)',
           }}
         >
-          {d.maxWeight > 0 && (
+          {prInfo.maxWeight > 0 && (
             <span className="flex items-center gap-1">
               <TrophyIcon size={12} className="acc" fill="currentColor" />
               <span className="sub">Record</span>
-              <span className="data text-[14px]">{d.maxWeight}</span>
+              <span className="data text-[14px]">{prInfo.maxWeight}</span>
               <span className="sub">
-                {a}
+                {unit}
                 {' × '}
-                {d.maxReps}
+                {prInfo.maxReps}
               </span>
             </span>
           )}
-          {d.lastWeight > 0 && (
+          {prInfo.lastWeight > 0 && (
             <span className="flex items-center gap-1">
               <span className="sub">Dernière</span>
-              <span className="data text-[14px]">{d.lastWeight}</span>
+              <span className="data text-[14px]">{prInfo.lastWeight}</span>
               <span className="sub">
-                {a}
+                {unit}
                 {' × '}
-                {d.lastReps}
+                {prInfo.lastReps}
               </span>
             </span>
           )}
@@ -230,59 +241,59 @@ export function ExerciseCard({
           </>
         ) : (
           <>
-            <span className="flex-1 text-center lbl">{a}</span>
+            <span className="flex-1 text-center lbl">{unit}</span>
             <span className="flex-1 text-center lbl">Reps</span>
-            {r && <span className="flex-1 text-center lbl">RPE</span>}
+            {showRpe && <span className="flex-1 text-center lbl">RPE</span>}
           </>
         )}
         <span className="w-8 shrink-0" />
       </div>
       <div className="px-2 pb-2 space-y-1">
-        {e.sets.map((ae, ue) =>
+        {ex.sets.map((ae, ue) =>
           y ? (
             <CardioSetRow
               key={ue}
               index={ue}
               set={ae}
-              prev={t ? t[ue] : null}
+              prev={prevSets ? prevSets[ue] : null}
               withIncline={E}
-              onChange={(O) => M(ue, O)}
-              onToggle={() => D(ue)}
+              onChange={(O) => onUpdateSet(ue, O)}
+              onToggle={() => onToggleSet(ue)}
             />
           ) : I ? (
             <TimedSetRow
               key={ue}
               index={ue}
               set={ae}
-              prev={t ? t[ue] : null}
-              onChange={(O) => M(ue, O)}
-              onToggle={() => D(ue)}
+              prev={prevSets ? prevSets[ue] : null}
+              onChange={(O) => onUpdateSet(ue, O)}
+              onToggle={() => onToggleSet(ue)}
             />
           ) : (
             <StrengthSetRow
               key={ue}
               index={ue}
               set={ae}
-              prev={t ? t[ue] : null}
-              unit={a}
-              showRpe={r}
+              prev={prevSets ? prevSets[ue] : null}
+              unit={unit}
+              showRpe={showRpe}
               repHint={V}
               rpeHint={W}
               isPR={ne === ue}
-              onChange={(O) => M(ue, O)}
-              onToggle={() => D(ue)}
+              onChange={(O) => onUpdateSet(ue, O)}
+              onToggle={() => onToggleSet(ue)}
             />
           ),
         )}
       </div>
       <div className="flex hl-t">
         <button
-          onClick={S}
-          disabled={e.sets.length <= 1}
+          onClick={onRemoveLastSet}
+          disabled={ex.sets.length <= 1}
           className="flex-1 py-2.5 text-[13px] sub active-dim disabled:opacity-30"
         >
           {'− '}
-          {y || I ? 'Bloc' : 'S\xE9rie'}
+          {y || I ? 'Bloc' : 'Série'}
         </button>
         <span
           className="w-px"
@@ -290,9 +301,9 @@ export function ExerciseCard({
             background: 'var(--hairline)',
           }}
         />
-        <button onClick={j} className="flex-1 py-2.5 text-[13px] sub active-dim">
+        <button onClick={onAddSet} className="flex-1 py-2.5 text-[13px] sub active-dim">
           {'+ '}
-          {y || I ? 'Bloc' : 'S\xE9rie'}
+          {y || I ? 'Bloc' : 'Série'}
         </button>
       </div>
     </section>

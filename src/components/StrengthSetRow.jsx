@@ -2,74 +2,79 @@ import { CheckIcon, TrophyIcon } from 'lucide-react';
 import { NumberInput, RpeInput } from './ui';
 
 export function StrengthSetRow({
-  index: e,
-  set: t,
-  prev: a,
-  unit: r,
-  showRpe: n,
-  repHint: l,
-  rpeHint: i,
-  isPR: f,
-  onChange: d,
-  onToggle: g,
+  index,
+  set,
+  prev,
+  unit,
+  showRpe,
+  repHint,
+  rpeHint,
+  isPR,
+  onChange,
+  onToggle,
 }) {
   let h = () => {
-    a &&
-      d({
-        weight: String(a.weight ?? ''),
-        reps: String(a.reps ?? ''),
-        rpe: a.rpe != null ? String(a.rpe) : '',
+    if (prev) {
+      onChange({
+        weight: String(prev.weight ?? ''),
+        reps: String(prev.reps ?? ''),
+        rpe: prev.rpe != null ? String(prev.rpe) : '',
       });
+    }
   };
   return (
     <div
       className="flex items-center gap-2 px-2 py-1 rounded-xl"
       style={
-        t.done
+        set.done
           ? {
               background: 'color-mix(in srgb, var(--ac) 7%, transparent)',
             }
-          : void 0
+          : undefined
       }
     >
-      <span className={`w-5 text-center data text-base ${t.done ? 'acc' : 'faint'}`}>{e + 1}</span>
+      <span className={`w-5 text-center data text-base ${set.done ? 'acc' : 'faint'}`}>
+        {index + 1}
+      </span>
       <button
         onClick={h}
         className="w-[72px] shrink-0 text-left text-[11px] leading-tight sub active-dim"
       >
-        {a ? `${a.weight || 0}\xD7${a.reps || 0}${n && a.rpe ? ` @${a.rpe}` : ''}` : '\u2014'}
+        {prev
+          ? `${prev.weight || 0}\xD7${prev.reps || 0}${showRpe && prev.rpe ? ` @${prev.rpe}` : ''}`
+          : '—'}
       </button>
       <NumberInput
-        value={t.weight ?? ''}
-        placeholder={a ? String(a.weight ?? '') : r}
+        value={set.weight ?? ''}
+        placeholder={prev ? String(prev.weight ?? '') : unit}
         onChange={(b) =>
-          d({
+          onChange({
             weight: b,
           })
         }
       />
       <NumberInput
-        value={t.reps ?? ''}
-        placeholder={a ? String(a.reps ?? '') : l || 'reps'}
+        value={set.reps ?? ''}
+        placeholder={prev ? String(prev.reps ?? '') : repHint || 'reps'}
         step="1"
         onChange={(b) =>
-          d({
+          onChange({
             reps: b,
           })
         }
       />
-      {n && (
+      {showRpe && (
         <RpeInput
-          value={t.rpe ?? ''}
-          placeholder={a && a.rpe != null ? String(a.rpe) : i || 'RPE'}
+          value={set.rpe ?? ''}
+          placeholder={prev && prev.rpe != null ? String(prev.rpe) : rpeHint || 'RPE'}
           onChange={(b) =>
-            d({
+            onChange({
               rpe: b,
             })
           }
         />
       )}
-      {f ? (
+      {isPR ? (
         <span
           className="shrink-0 flex items-center justify-center"
           title="Record personnel"
@@ -81,8 +86,8 @@ export function StrengthSetRow({
         </span>
       ) : null}
       <button
-        onClick={g}
-        className={`chk shrink-0 ${t.done ? 'on' : ''}`}
+        onClick={onToggle}
+        className={`chk shrink-0 ${set.done ? 'on' : ''}`}
         aria-label="Valider la série"
       >
         <CheckIcon size={15} strokeWidth={3} />

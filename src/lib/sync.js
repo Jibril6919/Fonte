@@ -1,4 +1,4 @@
-export let syncBusy = !1;
+export let syncBusy = false;
 
 export function setSyncBusy(value) {
   syncBusy = value;
@@ -23,7 +23,9 @@ export const pendingWrites = {};
 
 export const hashString = (t) => {
   let e = 5381;
-  for (let a = 0; a < t.length; a++) e = Math.imul(e, 33) ^ t.charCodeAt(a);
+  for (let a = 0; a < t.length; a++) {
+    e = Math.imul(e, 33) ^ t.charCodeAt(a);
+  }
   return (e >>> 0).toString(36) + ':' + t.length;
 };
 
@@ -39,15 +41,24 @@ const flushPendingWrites = () => {
 
 const syncNow = (q) => {
   try {
-    liveSync && liveSync.sync && liveSync.sync(q);
+    if (liveSync && liveSync.sync) {
+      liveSync.sync(q);
+    }
   } catch {}
 };
 
-typeof document < 'u' &&
-  (document.addEventListener('visibilitychange', () => {
-    document.visibilityState === 'hidden' ? (flushPendingWrites(), syncNow(!0)) : syncNow(!1);
-  }),
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      flushPendingWrites();
+      syncNow(true);
+    } else {
+      syncNow(false);
+    }
+  });
   window.addEventListener('pagehide', () => {
-    (flushPendingWrites(), syncNow(!0));
-  }),
-  window.addEventListener('online', () => syncNow(!1)));
+    flushPendingWrites();
+    syncNow(true);
+  });
+  window.addEventListener('online', () => syncNow(false));
+}

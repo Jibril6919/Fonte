@@ -1,15 +1,15 @@
-const EmojiIcon = ({ ch: e, size: t = 17, strokeWidth: a, className: r = '', style: n }) => (
+const EmojiIcon = ({ ch, size = 17, strokeWidth, className = '', style }) => (
   <span
-    className={r}
+    className={className}
     style={{
-      fontSize: t,
+      fontSize: size,
       lineHeight: 1,
       display: 'inline-block',
-      ...n,
+      ...style,
     }}
     aria-hidden="true"
   >
-    {e}
+    {ch}
   </span>
 );
 
