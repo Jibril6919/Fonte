@@ -10,27 +10,27 @@ import { RotationEditor } from '../components/RotationEditor';
 
 export function ProgramsListScreen({
   setProgramNav,
-  ax,
+  createSoloSession,
   setProgramToast,
   c,
   libraryTab,
   exercises,
-  Ft,
-  jx,
+  myPrograms,
+  openExercise,
   setSpaceSwitcherOpen,
   newExerciseFormOpen,
-  Kk,
+  markSeen,
   newProgramName,
   rotationEditorOpen,
   setRotationEditorOpen,
-  Nl,
+  swipeProps,
   muscleOptions,
   p,
   setImportCode,
   setNewProgramName,
   Rr,
   addMuscle,
-  Se,
+  badges,
   seen,
   setExercises,
   setPrograms,
@@ -74,22 +74,22 @@ export function ProgramsListScreen({
           />
         }
         onMenu={user ? () => setSpaceSwitcherOpen(true) : null}
-        badge={Se.coaching}
+        badge={badges.coaching}
       />
       <div className="px-5">
         {libraryTab === 'programs' ? (
           <>
-            {Ft.length === 0 && Rr.length === 0 && (
+            {myPrograms.length === 0 && Rr.length === 0 && (
               <p className="text-[13px] faint py-2 mb-2">
                 Crée ton premier programme, puis ajoute tes séances (Push, Pull, Legs…).
               </p>
             )}
-            {Ft.length > 0 && <div className="lbl mb-2">Mes programmes</div>}
-            <div className={Ft.length > 0 ? 'card overflow-hidden mb-4' : 'mb-2'}>
-              {Ft.map((m) => (
+            {myPrograms.length > 0 && <div className="lbl mb-2">Mes programmes</div>}
+            <div className={myPrograms.length > 0 ? 'card overflow-hidden mb-4' : 'mb-2'}>
+              {myPrograms.map((m) => (
                 <SwipeToDelete
                   key={m.id}
-                  {...Nl('prog-' + m.id)}
+                  {...swipeProps('prog-' + m.id)}
                   onDelete={() => setPrograms((x) => x.filter((w) => w.id !== m.id))}
                 >
                   <button
@@ -98,7 +98,7 @@ export function ProgramsListScreen({
                         programId: m.id,
                       });
                       if (m.fromCoach) {
-                        Kk(m.id);
+                        markSeen(m.id);
                       }
                     }}
                     className={
@@ -249,7 +249,7 @@ export function ProgramsListScreen({
                 {Rr.map(({ prog, routine }) => (
                   <SwipeToDelete
                     key={prog.id}
-                    {...Nl('solo-' + prog.id)}
+                    {...swipeProps('solo-' + prog.id)}
                     onDelete={() => setPrograms((w) => w.filter((N) => N.id !== prog.id))}
                   >
                     <button
@@ -284,7 +284,7 @@ export function ProgramsListScreen({
                     onChange={(m) => setNewSoloSessionName(m.target.value)}
                     onKeyDown={(m) => {
                       if (m.key === 'Enter') {
-                        ax();
+                        createSoloSession();
                       }
                       if (m.key === 'Escape') {
                         setNewSoloSessionName(null);
@@ -293,7 +293,7 @@ export function ProgramsListScreen({
                     placeholder="Ex. Cardio + abdo, Mobilité…"
                     className="tinput flex-1"
                   />
-                  <button onClick={ax} className="btn-ac px-4">
+                  <button onClick={createSoloSession} className="btn-ac px-4">
                     OK
                   </button>
                 </div>
@@ -306,7 +306,7 @@ export function ProgramsListScreen({
                 </button>
               )}
             </div>
-            {(Ft.length > 0 || Rr.length > 0) && (
+            {(myPrograms.length > 0 || Rr.length > 0) && (
               <p className="text-[10.5px] faint mt-3">
                 Glisse une ligne vers la gauche pour supprimer.
               </p>
@@ -393,7 +393,7 @@ export function ProgramsListScreen({
                   }}
                   onUseExisting={(m) => {
                     setNewExerciseFormOpen(false);
-                    jx(m.id);
+                    openExercise(m.id);
                   }}
                   onCancel={() => setNewExerciseFormOpen(false)}
                 />

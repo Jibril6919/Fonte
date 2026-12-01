@@ -9,14 +9,14 @@ export function FinishSessionSheet({
   activeSession,
   setKeepUnvalidatedSets,
   sessionReviewDraft,
-  cx,
+  cancelSession,
   renderNow,
-  Gn,
+  sessionStats,
   weightUnit,
   Ms,
   nk,
-  Of,
-  ok,
+  setHasData,
+  finishSession,
   setFinishSheetOpen,
   setSaveToProgram,
   settings,
@@ -49,16 +49,16 @@ export function FinishSessionSheet({
               l: 'Durée',
             },
             {
-              v: String(Gn.sets),
+              v: String(sessionStats.sets),
               l: 'Blocs ✓',
             },
-            Gn.volume > 0 || Gn.timeSec === 0
+            sessionStats.volume > 0 || sessionStats.timeSec === 0
               ? {
-                  v: Math.round(Gn.volume).toLocaleString(locale()),
+                  v: Math.round(sessionStats.volume).toLocaleString(locale()),
                   l: `Volume ${weightUnit}`,
                 }
               : {
-                  v: formatMinSec(Gn.timeSec),
+                  v: formatMinSec(sessionStats.timeSec),
                   l: 'Temps',
                 },
           ].map((o) => (
@@ -80,7 +80,7 @@ export function FinishSessionSheet({
           activeSession.exercises.forEach((p) => {
             p.sets.forEach((m) => {
               if (!m.done) {
-                if (Of(m, p.kind)) {
+                if (setHasData(m, p.kind)) {
                   o++;
                 } else {
                   u++;
@@ -221,8 +221,10 @@ export function FinishSessionSheet({
         {(() => {
           let o =
             keepUnvalidatedSets &&
-            activeSession.exercises.some((c) => c.sets.some((p) => !p.done && Of(p, c.kind)));
-          let u = Gn.sets === 0 && !o;
+            activeSession.exercises.some((c) =>
+              c.sets.some((p) => !p.done && setHasData(p, c.kind)),
+            );
+          let u = sessionStats.sets === 0 && !o;
           return (
             <>
               {u && (
@@ -231,7 +233,7 @@ export function FinishSessionSheet({
                 </p>
               )}
               <button
-                onClick={ok}
+                onClick={finishSession}
                 disabled={u}
                 className="btn-ac w-full py-3.5 text-[15px] disabled:opacity-40 mb-2"
               >
@@ -251,7 +253,7 @@ export function FinishSessionSheet({
         </button>
         <div className="text-center mt-3">
           <ConfirmButton
-            onConfirm={cx}
+            onConfirm={cancelSession}
             className="text-xs faint py-2 px-4"
             label="Abandonner sans enregistrer ?"
           >

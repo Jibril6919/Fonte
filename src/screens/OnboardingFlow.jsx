@@ -5,9 +5,9 @@ import { guessCountry } from '../data/countries';
 
 export function OnboardingFlow({
   newPassword,
-  _x,
+  saveNewPassword,
   setProgramNav,
-  Ax,
+  sendPasswordReset,
   setProgramToast,
   authMode,
   setAuthMessage,
@@ -20,14 +20,14 @@ export function OnboardingFlow({
   setAuthPassword,
   setImportCode,
   setAuthMode,
-  Px,
+  signUpWithEmail,
   authBusy,
   setSettings,
   setTab,
   settings,
   authMessage,
-  Tx,
-  Uu,
+  signIn,
+  finishOnboarding,
   setAuthEmail,
   passwordRecovery,
   setLibraryTab,
@@ -104,7 +104,7 @@ export function OnboardingFlow({
               </p>
             )}
             <button
-              onClick={_x}
+              onClick={saveNewPassword}
               disabled={authBusy}
               className="btn-ac w-full py-3 disabled:opacity-50"
             >
@@ -161,7 +161,7 @@ export function OnboardingFlow({
             {authMode === 'signup' ? (
               <>
                 <button
-                  onClick={Px}
+                  onClick={signUpWithEmail}
                   disabled={authBusy}
                   className="btn-ac w-full py-3 disabled:opacity-50"
                 >
@@ -181,14 +181,14 @@ export function OnboardingFlow({
             ) : (
               <>
                 <button
-                  onClick={Tx}
+                  onClick={signIn}
                   disabled={authBusy}
                   className="btn-ac w-full py-3 disabled:opacity-50"
                 >
                   {authBusy ? '…' : 'Se connecter'}
                 </button>
                 <button
-                  onClick={Ax}
+                  onClick={sendPasswordReset}
                   disabled={authBusy}
                   className="w-full text-center text-[12px] sub py-2 mt-1"
                 >
@@ -254,7 +254,7 @@ export function OnboardingFlow({
             </p>
             <button
               onClick={() => {
-                Uu();
+                finishOnboarding();
                 setProgramNav({});
                 setLibraryTab('programs');
                 setTab('programs');
@@ -265,7 +265,7 @@ export function OnboardingFlow({
             </button>
             <button
               onClick={() => {
-                Uu();
+                finishOnboarding();
                 setProgramNav({});
                 setLibraryTab('programs');
                 setTab('programs');
@@ -281,7 +281,10 @@ export function OnboardingFlow({
             >
               J'ai un code de partage
             </button>
-            <button onClick={Uu} className="w-full text-center text-[12px] faint py-2">
+            <button
+              onClick={finishOnboarding}
+              className="w-full text-center text-[12px] faint py-2"
+            >
               Plus tard
             </button>
           </div>

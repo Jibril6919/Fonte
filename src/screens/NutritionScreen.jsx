@@ -7,7 +7,7 @@ import { formatDayMonth } from '../lib/format';
 export function NutritionScreen({
   setSpaceSwitcherOpen,
   ku,
-  Se,
+  badges,
   settings,
   calorieTarget,
   user,
@@ -26,7 +26,7 @@ export function NutritionScreen({
         title="Nutrition"
         sub={p ? `Plan de @${p}` : 'Ton plan alimentaire'}
         onMenu={user ? () => setSpaceSwitcherOpen(true) : null}
-        badge={Se.coaching}
+        badge={badges.coaching}
       />
       <div className="px-5">
         {calorieTarget && (

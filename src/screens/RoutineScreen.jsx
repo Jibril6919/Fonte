@@ -23,21 +23,21 @@ import { SwipeToDelete } from '../components/SwipeToDelete';
 import { AddExerciseSheet } from '../components/AddExerciseSheet';
 
 export function RoutineScreen({
-  Ar,
+  updateProgram,
   setProgramNav,
   setReorderMode,
-  Dt,
-  Nl,
-  Q,
+  updateRoutine,
+  swipeProps,
+  currentProgram,
   exerciseInfoByName,
   addExerciseOpen,
   setExercises,
   settings,
-  sx,
+  shareProgram,
   muscleBreakdownOf,
   setAddExerciseOpen,
-  ve,
-  Wn,
+  currentRoutine,
+  startSession,
   setExerciseSheet,
   longPressProps,
   zzAddEqFor,
@@ -58,37 +58,37 @@ export function RoutineScreen({
       <button
         onClick={() => {
           setProgramNav(
-            Q.solo
+            currentProgram.solo
               ? {}
               : {
-                  programId: Q.id,
+                  programId: currentProgram.id,
                 },
           );
           setAddExerciseOpen(false);
         }}
         className="flex items-center gap-1 text-[13px] sub mb-4"
       >
-        <ChevronLeftIcon size={15} /> {Q.solo ? 'Programmes' : Q.name}
+        <ChevronLeftIcon size={15} /> {currentProgram.solo ? 'Programmes' : currentProgram.name}
       </button>
       <div className="flex items-center justify-between mb-1">
-        {zzRtEd !== null && !Q.fromCoach ? (
+        {zzRtEd !== null && !currentProgram.fromCoach ? (
           <input
             autoFocus
             value={zzRtEd}
             onChange={(o) => zzSetRtEd(o.target.value)}
             onBlur={() => {
               let o = zzRtEd.trim();
-              if (o && o !== ve.name) {
+              if (o && o !== currentRoutine.name) {
                 let u = uniqueSessionName(
-                  Q.routines.filter((c) => c.id !== ve.id),
+                  currentProgram.routines.filter((c) => c.id !== currentRoutine.id),
                   o,
                 );
-                Dt(Q.id, ve.id, (c) => ({
+                updateRoutine(currentProgram.id, currentRoutine.id, (c) => ({
                   ...c,
                   name: u,
                 }));
-                if (Q.solo) {
-                  Ar(Q.id, (c) => ({
+                if (currentProgram.solo) {
+                  updateProgram(currentProgram.id, (c) => ({
                     ...c,
                     name: u,
                   }));
@@ -113,8 +113,8 @@ export function RoutineScreen({
         ) : (
           <button
             onClick={() => {
-              if (!Q.fromCoach) {
-                zzSetRtEd(ve.name);
+              if (!currentProgram.fromCoach) {
+                zzSetRtEd(currentRoutine.name);
               }
             }}
             className="text-left flex-1 min-w-0 active-dim"
@@ -125,9 +125,9 @@ export function RoutineScreen({
                 fontSize: 'clamp(30px, 8vw, 40px)',
               }}
             >
-              {ve.name}
+              {currentRoutine.name}
             </h1>
-            {!Q.fromCoach && (
+            {!currentProgram.fromCoach && (
               <span className="text-[10px] faint flex items-center gap-1 mt-1">
                 <PencilIcon size={9} />
                 {' toucher pour renommer'}
@@ -136,7 +136,7 @@ export function RoutineScreen({
           </button>
         )}
         <div className="flex items-center">
-          {ve.exercises.length > 1 && (
+          {currentRoutine.exercises.length > 1 && (
             <button
               onClick={() => setReorderMode('routine')}
               className="sub p-2 active-dim"
@@ -145,16 +145,20 @@ export function RoutineScreen({
               <ArrowUpDownIcon size={17} />
             </button>
           )}
-          {Q.solo && (
-            <button onClick={() => sx(Q)} className="sub p-2 active-dim" aria-label="Partager">
+          {currentProgram.solo && (
+            <button
+              onClick={() => shareProgram(currentProgram)}
+              className="sub p-2 active-dim"
+              aria-label="Partager"
+            >
               <Share2Icon size={16} />
             </button>
           )}
           <button
             onClick={() =>
               zzSetCopy({
-                programId: Q.id,
-                routineId: ve.id,
+                programId: currentProgram.id,
+                routineId: currentRoutine.id,
               })
             }
             className="sub p-2 active-dim"
@@ -164,9 +168,9 @@ export function RoutineScreen({
           </button>
           <ConfirmButton
             onConfirm={() => {
-              let o = Q.id;
-              Ar(o, (u) => {
-                u.routines = u.routines.filter((c) => c.id !== ve.id);
+              let o = currentProgram.id;
+              updateProgram(o, (u) => {
+                u.routines = u.routines.filter((c) => c.id !== currentRoutine.id);
                 return u;
               });
               setProgramNav({
@@ -189,7 +193,7 @@ export function RoutineScreen({
         <ClipboardListIcon size={11} className="inline mb-0.5" />
         {' en haut : copier cette séance dans un autre programme.'}
       </p>
-      {Q.fromCoach && (
+      {currentProgram.fromCoach && (
         <div
           className="rounded-2xl p-3.5 mb-4 flex items-start gap-2.5"
           style={{
@@ -211,17 +215,17 @@ export function RoutineScreen({
           </div>
         </div>
       )}
-      {!Q.solo && !Q.fromCoach && (
+      {!currentProgram.solo && !currentProgram.fromCoach && (
         <div className="mb-4">
           <div className="lbl mb-1.5">Jours de la semaine</div>
           <div className="flex gap-1">
             {WEEKDAYS.map((o) => {
-              let u = (ve.days || []).includes(o.i);
+              let u = (currentRoutine.days || []).includes(o.i);
               return (
                 <button
                   key={o.i}
                   onClick={() =>
-                    Dt(Q.id, ve.id, (c) => {
+                    updateRoutine(currentProgram.id, currentRoutine.id, (c) => {
                       let p = new Set(c.days || []);
                       if (p.has(o.i)) {
                         p.delete(o.i);
@@ -258,9 +262,11 @@ export function RoutineScreen({
           </p>
         </div>
       )}
-      {ve.exercises.length > 0 && <MuscleBreakdown breakdown={muscleBreakdownOf(ve.exercises)} />}
-      <div className={ve.exercises.length > 0 ? 'card overflow-hidden mb-4' : 'mb-4'}>
-        {ve.exercises.map((o, u) => {
+      {currentRoutine.exercises.length > 0 && (
+        <MuscleBreakdown breakdown={muscleBreakdownOf(currentRoutine.exercises)} />
+      )}
+      <div className={currentRoutine.exercises.length > 0 ? 'card overflow-hidden mb-4' : 'mb-4'}>
+        {currentRoutine.exercises.map((o, u) => {
           let c = zzLibR(o);
           let p = c && c.kind === 'rotation';
           let m = p
@@ -273,7 +279,8 @@ export function RoutineScreen({
           let w = m.kind === 'timed';
           let N = c;
           let _ = (N && N.equip) || o.equip || null;
-          let v = o.linked || (ve.exercises[u + 1] && ve.exercises[u + 1].linked);
+          let v =
+            o.linked || (currentRoutine.exercises[u + 1] && currentRoutine.exercises[u + 1].linked);
           let k = [];
           if (p) {
             k.push(`Roulement \xB7 ${(N.items || []).length} exos`);
@@ -301,9 +308,9 @@ export function RoutineScreen({
           return (
             <SwipeToDelete
               key={u}
-              {...Nl('rex-' + u)}
+              {...swipeProps('rex-' + u)}
               onDelete={() =>
-                Dt(Q.id, ve.id, (P) => ({
+                updateRoutine(currentProgram.id, currentRoutine.id, (P) => ({
                   ...P,
                   exercises: P.exercises.filter((A, R) => R !== u),
                 }))
@@ -325,7 +332,7 @@ export function RoutineScreen({
                   <div
                     className="flex-1 min-w-0 select-none"
                     {...longPressProps(() => {
-                      if (ve.exercises.length > 1) {
+                      if (currentRoutine.exercises.length > 1) {
                         setReorderMode('routine');
                       }
                     })}
@@ -358,7 +365,7 @@ export function RoutineScreen({
                   {x
                     ? (() => {
                         let P = (R) =>
-                          Dt(Q.id, ve.id, (q) => ({
+                          updateRoutine(currentProgram.id, currentRoutine.id, (q) => ({
                             ...q,
                             exercises: q.exercises.map((F, re) =>
                               re === u
@@ -447,7 +454,7 @@ export function RoutineScreen({
                     : w
                       ? (() => {
                           let P = (R) =>
-                            Dt(Q.id, ve.id, (q) => ({
+                            updateRoutine(currentProgram.id, currentRoutine.id, (q) => ({
                               ...q,
                               exercises: q.exercises.map((F, re) =>
                                 re === u
@@ -502,7 +509,7 @@ export function RoutineScreen({
                         })()
                       : (() => {
                           let P = (R) =>
-                            Dt(Q.id, ve.id, (q) => ({
+                            updateRoutine(currentProgram.id, currentRoutine.id, (q) => ({
                               ...q,
                               exercises: q.exercises.map((F, re) =>
                                 re === u
@@ -524,7 +531,7 @@ export function RoutineScreen({
                                 inputMode="numeric"
                                 value={o.sets}
                                 onChange={(R) =>
-                                  Dt(Q.id, ve.id, (q) => ({
+                                  updateRoutine(currentProgram.id, currentRoutine.id, (q) => ({
                                     ...q,
                                     exercises: q.exercises.map((F, re) =>
                                       re === u
@@ -537,7 +544,7 @@ export function RoutineScreen({
                                   }))
                                 }
                                 onBlur={() =>
-                                  Dt(Q.id, ve.id, (R) => ({
+                                  updateRoutine(currentProgram.id, currentRoutine.id, (R) => ({
                                     ...R,
                                     exercises: R.exercises.map((q, F) =>
                                       F === u
@@ -612,17 +619,17 @@ export function RoutineScreen({
       </div>
       {addExerciseOpen ? (
         <AddExerciseSheet
-          exercises={zzExFor(Q)}
+          exercises={zzExFor(currentProgram)}
           multi
-          recent={zzRecOf(zzExFor(Q))}
-          muscles={zzMuFor(Q)}
-          onAddMuscle={(o) => zzAddMuFor(o, Q)}
-          equips={zzEqFor(Q)}
-          onAddEquip={(o) => zzAddEqFor(o, Q)}
+          recent={zzRecOf(zzExFor(currentProgram))}
+          muscles={zzMuFor(currentProgram)}
+          onAddMuscle={(o) => zzAddMuFor(o, currentProgram)}
+          equips={zzEqFor(currentProgram)}
+          onAddEquip={(o) => zzAddEqFor(o, currentProgram)}
           showRpe={settings.showRpe}
           onPick={(o, u, c, p) => {
             if (c) {
-              zzAddExFor(o, Q);
+              zzAddExFor(o, currentProgram);
             }
             let m =
               o.kind === 'strength' && p && (p.repLo || p.repHi || p.rpe)
@@ -632,7 +639,7 @@ export function RoutineScreen({
                     rpe: p.rpe || '',
                   }
                 : null;
-            Dt(Q.id, ve.id, (x) => ({
+            updateRoutine(currentProgram.id, currentRoutine.id, (x) => ({
               ...x,
               exercises: [
                 ...x.exercises,
@@ -662,7 +669,7 @@ export function RoutineScreen({
               return;
             }
             setExercises((c) => [...c, o]);
-            Dt(Q.id, ve.id, (c) => ({
+            updateRoutine(currentProgram.id, currentRoutine.id, (c) => ({
               ...c,
               exercises: [
                 ...c.exercises,
@@ -694,8 +701,10 @@ export function RoutineScreen({
         </button>
       )}
       <button
-        onClick={() => Wn(ve, Q.solo ? null : Q.name)}
-        disabled={ve.exercises.length === 0}
+        onClick={() =>
+          startSession(currentRoutine, currentProgram.solo ? null : currentProgram.name)
+        }
+        disabled={currentRoutine.exercises.length === 0}
         className="btn-ac w-full flex items-center justify-center gap-2 py-3.5 mt-7 text-[15px] disabled:opacity-40"
       >
         <PlayIcon size={16} fill="currentColor" />

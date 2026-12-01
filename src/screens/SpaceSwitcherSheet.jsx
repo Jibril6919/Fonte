@@ -8,7 +8,7 @@ export function SpaceSwitcherSheet({
   athletes,
   setSpaceSwitcherOpen,
   myProfile,
-  Se,
+  badges,
   setSpace,
   setTab,
   space,
@@ -128,7 +128,7 @@ export function SpaceSwitcherSheet({
               }
             >
               COACHING
-              {Se.coaching > 0 && (
+              {badges.coaching > 0 && (
                 <span
                   className="min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center text-[10px] font-bold"
                   style={{
@@ -136,7 +136,7 @@ export function SpaceSwitcherSheet({
                     color: 'var(--onac)',
                   }}
                 >
-                  {Se.coaching}
+                  {badges.coaching}
                 </span>
               )}
             </div>

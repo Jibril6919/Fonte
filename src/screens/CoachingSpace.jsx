@@ -30,27 +30,27 @@ import { locale } from '../i18n/index';
 import { AthleteLibrary } from '../components/AthleteLibrary';
 
 export function CoachingSpace({
-  _k,
+  sendDietPlan,
   athleteSearchResults,
   $k,
   setProgramNav,
   setCoachOfferSheet,
   chatMessages,
   sentCoachingOffers,
-  Ck,
+  sendProgramToAthlete,
   dietPlanSending,
-  Cx,
+  removeProgramFromAthlete,
   athleteDataLoading,
-  Dx,
+  searchAthletes,
   setChatDraft,
   unreadCoachMessages,
-  Ft,
+  myPrograms,
   expandedAthleteWorkoutId,
   Gg,
-  Gu,
+  declineCoaching,
   setProfilePage,
   setCoachingTab,
-  Hu,
+  loadChatMessages,
   coachingTab,
   coachReviewView,
   athletes,
@@ -59,8 +59,8 @@ export function CoachingSpace({
   setSpaceSwitcherOpen,
   athleteDataUpdatedAt,
   chatDraft,
-  Kn,
-  Ku,
+  sendSettingsToAthlete,
+  athletePrograms,
   athleteTab,
   selectedAthlete,
   Lk,
@@ -70,18 +70,18 @@ export function CoachingSpace({
   setCoachReviewView,
   coachingBusy,
   newAthleteProgramName,
-  os,
-  Pk,
+  coachManages,
+  openAthlete,
   setSelectedAthlete,
   setAthleteSearch,
   setExpandedAthleteWorkoutId,
-  qk,
+  acceptCoaching,
   coachOfferSheet,
   reviews,
   setAthleteTab,
   myProfile,
   Rw,
-  Se,
+  badges,
   setPrograms,
   setSpace,
   setTab,
@@ -97,13 +97,13 @@ export function CoachingSpace({
   Uk,
   user,
   chatSending,
-  Vk,
+  coachingView,
   W,
   athleteData,
-  wx,
+  sendChatMessage,
   myCoach,
   setLibraryTab,
-  zk,
+  proposeCoaching,
   coachingOffers,
   zzBk,
   zzChat,
@@ -127,7 +127,7 @@ export function CoachingSpace({
     <div className="pb-32">
       <ScreenHeader
         onMenu={() => setSpaceSwitcherOpen(true)}
-        badge={Se.coaching}
+        badge={badges.coaching}
         title={tab === 'mycoach' ? 'Mon coach' : 'Mes coachés'}
         sub={
           tab === 'mycoach'
@@ -170,7 +170,7 @@ export function CoachingSpace({
                 {coachingMessage.text}
               </p>
             )}
-            {Vk === 'athletes' ? (
+            {coachingView === 'athletes' ? (
               <>
                 <div className="lbl mb-1.5">Proposer un coaching</div>
                 <div className="flex gap-2 mb-4">
@@ -179,7 +179,7 @@ export function CoachingSpace({
                     onChange={(o) => setAthleteSearch(o.target.value)}
                     onKeyDown={(o) => {
                       if (o.key === 'Enter') {
-                        Dx();
+                        searchAthletes();
                       }
                     }}
                     placeholder="Pseudo de l'athlète"
@@ -188,7 +188,7 @@ export function CoachingSpace({
                     className="tinput flex-1 min-w-0"
                   />
                   <button
-                    onClick={Dx}
+                    onClick={searchAthletes}
                     disabled={coachingBusy}
                     className="btn-ac px-4 disabled:opacity-50"
                   >
@@ -205,7 +205,7 @@ export function CoachingSpace({
                           <span className="text-[11px] faint shrink-0">Déjà lié</span>
                         ) : (
                           <button
-                            onClick={() => zk(o.id)}
+                            onClick={() => proposeCoaching(o.id)}
                             disabled={coachingBusy}
                             className="btn-ac px-3 py-1.5 text-[12.5px] shrink-0 disabled:opacity-50"
                           >
@@ -225,7 +225,7 @@ export function CoachingSpace({
                           <Avatar src={o.avatar} name={o.username} size={34} />
                           <span className="text-[14px] flex-1 truncate">@{o.username}</span>
                           <button
-                            onClick={() => Gu(o.linkId)}
+                            onClick={() => declineCoaching(o.linkId)}
                             className="text-[12px] shrink-0"
                             style={{
                               color: '#E5484D',
@@ -254,7 +254,7 @@ export function CoachingSpace({
                       return (
                         <button
                           key={o.linkId}
-                          onClick={() => Pk(o)}
+                          onClick={() => openAthlete(o)}
                           className="card w-full flex items-center gap-3 p-3.5 text-left active-dim"
                         >
                           <Avatar src={o.avatar} name={o.username} size={44} />
@@ -343,7 +343,7 @@ export function CoachingSpace({
                         mensurations et photos · ta nutrition · ton assiduité et tes bilans.
                       </div>
                     </div>
-                    {Object.keys(os).filter((o) => os[o]).length > 0 && (
+                    {Object.keys(coachManages).filter((o) => coachManages[o]).length > 0 && (
                       <div
                         className="rounded-xl p-3 mt-2"
                         style={{
@@ -360,10 +360,10 @@ export function CoachingSpace({
                           }}
                         >
                           {[
-                            os.reviews && 'tes bilans',
-                            os.body && 'ton suivi du corps',
-                            os.rpe && "l'affichage du RPE",
-                            os.kcal && 'ton suivi des calories',
+                            coachManages.reviews && 'tes bilans',
+                            coachManages.body && 'ton suivi du corps',
+                            coachManages.rpe && "l'affichage du RPE",
+                            coachManages.kcal && 'ton suivi des calories',
                           ]
                             .filter(Boolean)
                             .join(' · ')}
@@ -372,7 +372,7 @@ export function CoachingSpace({
                       </div>
                     )}
                     <ConfirmButton
-                      onConfirm={() => Gu(myCoach.linkId)}
+                      onConfirm={() => declineCoaching(myCoach.linkId)}
                       className="w-full mt-3 py-2.5 rounded-xl text-[13px] font-medium"
                       label="Mettre fin au coaching ?"
                       style={{
@@ -449,7 +449,7 @@ export function CoachingSpace({
                           name: myCoach.username,
                           avatar: myCoach.avatar,
                         });
-                        Hu(myCoach.id, user.id);
+                        loadChatMessages(myCoach.id, user.id);
                         setUnreadCoachMessages(0);
                       }}
                       className="card w-full flex items-center gap-3 p-3.5 text-left active-dim"
@@ -698,7 +698,7 @@ export function CoachingSpace({
               <button
                 onClick={() => {
                   zzStick.current = true;
-                  wx(zzChat.coach, zzChat.athlete);
+                  sendChatMessage(zzChat.coach, zzChat.athlete);
                 }}
                 disabled={chatSending || !chatDraft.trim()}
                 className="btn-ac shrink-0 disabled:opacity-40 rounded-xl"
@@ -862,7 +862,7 @@ export function CoachingSpace({
                           onClick={() => {
                             setAthleteTab(v);
                             if (v === 'msg') {
-                              Hu(user.id, selectedAthlete.id);
+                              loadChatMessages(user.id, selectedAthlete.id);
                               setUnreadAthleteMessages((P) => ({
                                 ...P,
                                 [selectedAthlete.id]: 0,
@@ -1650,7 +1650,7 @@ export function CoachingSpace({
                               </div>
                               <button
                                 onClick={() =>
-                                  _k(selectedAthlete.id, {
+                                  sendDietPlan(selectedAthlete.id, {
                                     tdee: k.tdee,
                                     plan: {
                                       meals: k.meals.filter(
@@ -1745,7 +1745,7 @@ export function CoachingSpace({
                                   <Toggle
                                     value={P.reviewsOn !== false}
                                     onChange={(A) =>
-                                      Kn(
+                                      sendSettingsToAthlete(
                                         selectedAthlete.id,
                                         {
                                           reviewsOn: A,
@@ -1802,7 +1802,7 @@ export function CoachingSpace({
                                   <Toggle
                                     value={P.bodyTracking !== false}
                                     onChange={(A) =>
-                                      Kn(
+                                      sendSettingsToAthlete(
                                         selectedAthlete.id,
                                         {
                                           bodyTracking: A,
@@ -1818,7 +1818,7 @@ export function CoachingSpace({
                                     <div className="flex gap-1.5">
                                       <button
                                         onClick={() =>
-                                          Kn(
+                                          sendSettingsToAthlete(
                                             selectedAthlete.id,
                                             {
                                               bodyMode: 'day',
@@ -1842,7 +1842,7 @@ export function CoachingSpace({
                                       </button>
                                       <button
                                         onClick={() =>
-                                          Kn(
+                                          sendSettingsToAthlete(
                                             selectedAthlete.id,
                                             {
                                               bodyMode: 'week',
@@ -1885,7 +1885,7 @@ export function CoachingSpace({
                                   <Toggle
                                     value={!!P.showRpe}
                                     onChange={(A) =>
-                                      Kn(
+                                      sendSettingsToAthlete(
                                         selectedAthlete.id,
                                         {
                                           showRpe: A,
@@ -1915,7 +1915,7 @@ export function CoachingSpace({
                                   <Toggle
                                     value={P.kcalOn === true}
                                     onChange={(A) =>
-                                      Kn(
+                                      sendSettingsToAthlete(
                                         selectedAthlete.id,
                                         A
                                           ? {
@@ -1936,7 +1936,7 @@ export function CoachingSpace({
                             )}
                             <ConfirmButton
                               onConfirm={() => {
-                                Gu(v.linkId);
+                                declineCoaching(v.linkId);
                                 setSelectedAthlete(null);
                               }}
                               className="w-full py-3 rounded-2xl text-[13.5px] font-medium"
@@ -1979,7 +1979,9 @@ export function CoachingSpace({
                                       </div>
                                     </div>
                                     <ConfirmButton
-                                      onConfirm={() => Cx(selectedAthlete.id, v.id, v.name)}
+                                      onConfirm={() =>
+                                        removeProgramFromAthlete(selectedAthlete.id, v.id, v.name)
+                                      }
                                       className="text-[12px] py-1 px-2 shrink-0"
                                       label="Retirer ce programme ?"
                                     >
@@ -2000,54 +2002,57 @@ export function CoachingSpace({
                           </div>
                         )}
                         <div className="lbl mb-2">Programmes que je lui construis</div>
-                        {Ku.filter((v) => v.forAthlete === selectedAthlete.id).length === 0 ? (
+                        {athletePrograms.filter((v) => v.forAthlete === selectedAthlete.id)
+                          .length === 0 ? (
                           <p className="text-[12.5px] faint py-1 mb-2">
                             Aucun. Crée-lui un programme ci-dessous : tu l'édites comme les tiens,
                             et chaque modification lui est envoyée automatiquement.
                           </p>
                         ) : (
                           <div className="space-y-2 mb-2">
-                            {Ku.filter((v) => v.forAthlete === selectedAthlete.id).map((v) => (
-                              <div key={v.id} className="card flex items-center gap-2 p-3">
-                                <button
-                                  onClick={() => {
-                                    setProfilePage(null);
-                                    setSelectedAthlete(null);
-                                    setProgramNav({
-                                      programId: v.id,
-                                    });
-                                    setLibraryTab('programs');
-                                    setSpace('carnet');
-                                    setTab('programs');
-                                  }}
-                                  className="min-w-0 flex-1 text-left active-dim"
-                                >
-                                  <div className="text-[14px] font-medium truncate">{v.name}</div>
-                                  <div className="text-[11px] sub">
-                                    {v.routines.length}
-                                    {' séance'}
-                                    {v.routines.length > 1 ? 's' : ''}
-                                    {' · synchronisé · toucher pour éditer'}
-                                  </div>
-                                </button>
-                                <ConfirmButton
-                                  onConfirm={() => {
-                                    Cx(selectedAthlete.id, v.id, v.name);
-                                    setPrograms((k) => k.filter((P) => P.id !== v.id));
-                                  }}
-                                  className="text-[12px] py-1 px-2 shrink-0"
-                                  label="Retirer des deux côtés ?"
-                                >
-                                  <span
-                                    style={{
-                                      color: '#E5484D',
+                            {athletePrograms
+                              .filter((v) => v.forAthlete === selectedAthlete.id)
+                              .map((v) => (
+                                <div key={v.id} className="card flex items-center gap-2 p-3">
+                                  <button
+                                    onClick={() => {
+                                      setProfilePage(null);
+                                      setSelectedAthlete(null);
+                                      setProgramNav({
+                                        programId: v.id,
+                                      });
+                                      setLibraryTab('programs');
+                                      setSpace('carnet');
+                                      setTab('programs');
                                     }}
+                                    className="min-w-0 flex-1 text-left active-dim"
                                   >
-                                    Retirer
-                                  </span>
-                                </ConfirmButton>
-                              </div>
-                            ))}
+                                    <div className="text-[14px] font-medium truncate">{v.name}</div>
+                                    <div className="text-[11px] sub">
+                                      {v.routines.length}
+                                      {' séance'}
+                                      {v.routines.length > 1 ? 's' : ''}
+                                      {' · synchronisé · toucher pour éditer'}
+                                    </div>
+                                  </button>
+                                  <ConfirmButton
+                                    onConfirm={() => {
+                                      removeProgramFromAthlete(selectedAthlete.id, v.id, v.name);
+                                      setPrograms((k) => k.filter((P) => P.id !== v.id));
+                                    }}
+                                    className="text-[12px] py-1 px-2 shrink-0"
+                                    label="Retirer des deux côtés ?"
+                                  >
+                                    <span
+                                      style={{
+                                        color: '#E5484D',
+                                      }}
+                                    >
+                                      Retirer
+                                    </span>
+                                  </ConfirmButton>
+                                </div>
+                              ))}
                           </div>
                         )}
                         {newAthleteProgramName !== null ? (
@@ -2119,13 +2124,13 @@ export function CoachingSpace({
                           onDel={(v, k) => zzDelLib(selectedAthlete.id, v, k)}
                         />
                         <div className="lbl mb-2">Ou lui envoyer un de mes programmes</div>
-                        {Ft.length === 0 ? (
+                        {myPrograms.length === 0 ? (
                           <p className="text-[13px] faint py-2">
                             Tu n'as aucun programme à envoyer.
                           </p>
                         ) : (
                           <div className="space-y-2">
-                            {Ft.map((v) => (
+                            {myPrograms.map((v) => (
                               <div key={v.id} className="card flex items-center gap-2 p-3">
                                 <div className="min-w-0 flex-1">
                                   <div className="text-[14px] font-medium truncate">{v.name}</div>
@@ -2136,7 +2141,7 @@ export function CoachingSpace({
                                   </div>
                                 </div>
                                 <button
-                                  onClick={() => Ck(selectedAthlete.id, v)}
+                                  onClick={() => sendProgramToAthlete(selectedAthlete.id, v)}
                                   disabled={dietPlanSending}
                                   className="btn-ac px-3 py-1.5 text-[12.5px] shrink-0 disabled:opacity-50"
                                 >
@@ -2162,7 +2167,7 @@ export function CoachingSpace({
                               name: selectedAthlete.username,
                               avatar: selectedAthlete.avatar,
                             });
-                            Hu(user.id, selectedAthlete.id);
+                            loadChatMessages(user.id, selectedAthlete.id);
                             setUnreadAthleteMessages((zo) => ({
                               ...zo,
                               [selectedAthlete.id]: 0,
@@ -2356,14 +2361,14 @@ export function CoachingSpace({
               aussitôt le contrôle de tous tes réglages.
             </p>
             <button
-              onClick={() => qk(coachOfferSheet.linkId)}
+              onClick={() => acceptCoaching(coachOfferSheet.linkId)}
               disabled={coachingBusy}
               className="btn-ac w-full py-3.5 mb-2 disabled:opacity-50"
             >
               J'accepte
             </button>
             <button
-              onClick={() => Gu(coachOfferSheet.linkId)}
+              onClick={() => declineCoaching(coachOfferSheet.linkId)}
               className="w-full py-3 rounded-xl text-[14px] font-medium"
               style={{
                 background: 'var(--surface2)',

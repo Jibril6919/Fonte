@@ -9,22 +9,22 @@ import { formatSeconds } from '../lib/format';
 import { PushSettings } from '../components/PushSettings';
 
 export function SettingsScreen({
-  Bf,
+  starterExerciseCount,
   equipments,
-  Ft,
+  myPrograms,
   setRestMinutesDraft,
   muscleInputOpen,
   newMuscleName,
   setSpaceSwitcherOpen,
-  Kw,
+  removeStarterExercises,
   muscles,
   restSecondsDraft,
-  oe,
-  os,
+  connectSupabase,
+  coachManages,
   restMinutesDraft,
   addMuscle,
-  rx,
-  Se,
+  restoreStarterExercises,
+  badges,
   setEquipments,
   setExercises,
   setMuscles,
@@ -36,7 +36,7 @@ export function SettingsScreen({
   myCoach,
   setRestSecondsDraft,
   setMuscleInputOpen,
-  yt,
+  followedProgram,
   zzAddEq,
   zzAlimOn,
   zzCtySelect,
@@ -56,7 +56,7 @@ export function SettingsScreen({
       <ScreenHeader
         title="Réglages"
         onMenu={user ? () => setSpaceSwitcherOpen(true) : null}
-        badge={Se.coaching}
+        badge={badges.coaching}
       />
       <div className="px-5">
         <div className="mb-7">
@@ -419,7 +419,9 @@ export function SettingsScreen({
                   target: u.goal?.target || 4,
                   programId:
                     o === 'program'
-                      ? settings.followedProgramId || u.goal?.programId || (Ft[0]?.id ?? null)
+                      ? settings.followedProgramId ||
+                        u.goal?.programId ||
+                        (myPrograms[0]?.id ?? null)
                       : u.goal?.programId || null,
                 },
               }))
@@ -464,9 +466,9 @@ export function SettingsScreen({
           )}
           {weeklyGoal.type === 'program' && (
             <div className="mt-3">
-              {Ft.length === 0 ? (
+              {myPrograms.length === 0 ? (
                 <p className="text-[12px] faint">Crée d'abord un programme pour le suivre.</p>
-              ) : yt ? (
+              ) : followedProgram ? (
                 <>
                   <div className="lbl mb-1.5">Programme à tenir</div>
                   <div
@@ -477,7 +479,9 @@ export function SettingsScreen({
                     }}
                   >
                     <PinIcon size={14} className="acc shrink-0" />
-                    <span className="text-[13.5px] font-semibold truncate">{yt.name}</span>
+                    <span className="text-[13.5px] font-semibold truncate">
+                      {followedProgram.name}
+                    </span>
                     <span className="text-[10px] faint ml-auto shrink-0">Programme suivi</span>
                   </div>
                   <p className="text-[10.5px] faint mt-2">
@@ -489,7 +493,7 @@ export function SettingsScreen({
                 <>
                   <div className="lbl mb-1.5">Programme à tenir</div>
                   <div className="flex flex-wrap gap-1.5">
-                    {Ft.map((o) => (
+                    {myPrograms.map((o) => (
                       <button
                         key={o.id}
                         onClick={() =>
@@ -533,11 +537,11 @@ export function SettingsScreen({
           </p>
           <div className="flex items-center justify-between mb-3">
             <span className="text-[13px] sub">Exercices pré-remplis présents</span>
-            <span className="data text-[20px]">{Bf}</span>
+            <span className="data text-[20px]">{starterExerciseCount}</span>
           </div>
-          {Bf > 0 ? (
+          {starterExerciseCount > 0 ? (
             <ConfirmButton
-              onConfirm={Kw}
+              onConfirm={removeStarterExercises}
               className="w-full py-2.5 text-[14px] font-medium"
               label="Retirer tous les exercices pré-remplis ?"
             >
@@ -551,15 +555,18 @@ export function SettingsScreen({
             </ConfirmButton>
           ) : (
             <button
-              onClick={rx}
+              onClick={restoreStarterExercises}
               className="btn-ac w-full py-2.5 text-[14px] flex items-center justify-center gap-1.5"
             >
               <PlusIcon size={15} />
               {' Ajouter les exercices pré-remplis'}
             </button>
           )}
-          {Bf > 0 && (
-            <button onClick={rx} className="w-full py-2.5 mt-1.5 text-[13px] font-medium acc">
+          {starterExerciseCount > 0 && (
+            <button
+              onClick={restoreStarterExercises}
+              className="w-full py-2.5 mt-1.5 text-[13px] font-medium acc"
+            >
               Compléter ceux qui manquent
             </button>
           )}
@@ -590,7 +597,7 @@ export function SettingsScreen({
           </div>
           <div className="flex items-center justify-between px-4 py-3.5 hl-b">
             <span className="text-[14px]">Afficher le RPE</span>
-            {os.rpe ? (
+            {coachManages.rpe ? (
               <span className="text-[10px] acc font-semibold shrink-0 text-right leading-tight">
                 Géré par
                 <br />@{myCoach.username}
@@ -693,7 +700,7 @@ export function SettingsScreen({
             )}
           </div>
         </div>
-        <PushSettings user={user} getSupabase={oe} />
+        <PushSettings user={user} getSupabase={connectSupabase} />
         <div className="lbl mb-2">Modules</div>
         <div className="card mb-7">
           <div className="flex items-center justify-between px-4 py-3.5 hl-b">
@@ -703,7 +710,7 @@ export function SettingsScreen({
                 Poids, photos et mensurations groupés par date dans un onglet Mesures.
               </div>
             </div>
-            {os.body ? (
+            {coachManages.body ? (
               <span className="text-[10px] acc font-semibold shrink-0 text-right leading-tight">
                 Géré par
                 <br />@{myCoach.username}
@@ -727,7 +734,7 @@ export function SettingsScreen({
                 En hebdomadaire, un relevé regroupe plusieurs pesées de la semaine et affiche leur
                 moyenne (plus fiable que le poids d'un seul jour).
               </div>
-              {os.body ? (
+              {coachManages.body ? (
                 <p className="text-[12px] acc font-medium">
                   {(settings.bodyMode || 'day') === 'week' ? 'Moyenne hebdomadaire' : 'Par jour'}
                   {' — choisi par @'}
@@ -769,7 +776,7 @@ export function SettingsScreen({
                 semaine. Désactiver le masque sans supprimer tes saisies.
               </div>
             </div>
-            {os.kcal ? (
+            {coachManages.kcal ? (
               <span className="text-[10px] acc font-semibold shrink-0 text-right leading-tight">
                 Géré par
                 <br />@{myCoach && myCoach.username}
@@ -795,7 +802,7 @@ export function SettingsScreen({
                   ton besoin selon ton objectif. Un jour non noté compte comme ce besoin.
                 </div>
               </div>
-              {os.kcal ? (
+              {coachManages.kcal ? (
                 <span className="text-[10px] acc font-semibold shrink-0 text-right leading-tight">
                   Géré par
                   <br />@{myCoach && myCoach.username}
@@ -841,7 +848,7 @@ export function SettingsScreen({
                 supprimer tes bilans existants.
               </div>
             </div>
-            {os.reviews ? (
+            {coachManages.reviews ? (
               <span className="text-[10px] acc font-semibold shrink-0 text-right leading-tight">
                 Géré par
                 <br />@{myCoach.username}

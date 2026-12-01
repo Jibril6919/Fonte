@@ -13,15 +13,15 @@ export function ProfileScreen({
   setProfilePage,
   history,
   setProfileDraft,
-  Ju,
+  thisWeekReview,
   setSpaceSwitcherOpen,
   ku,
-  Kx,
+  thisWeekStart,
   weightUnit,
-  qf,
+  openWeekReview,
   Qu,
   myProfile,
-  Se,
+  badges,
   setTab,
   settings,
   calorieTarget,
@@ -49,7 +49,7 @@ export function ProfileScreen({
                 aria-label="Changer d'espace"
               >
                 <MenuIcon size={20} />
-                {Se.coaching > 0 && (
+                {badges.coaching > 0 && (
                   <span
                     className="absolute top-0.5 right-0.5 min-w-[15px] h-[15px] px-1 rounded-full flex items-center justify-center text-[9px] font-bold"
                     style={{
@@ -57,7 +57,7 @@ export function ProfileScreen({
                       color: 'var(--onac)',
                     }}
                   >
-                    {Se.coaching}
+                    {badges.coaching}
                   </span>
                 )}
               </button>
@@ -169,12 +169,12 @@ export function ProfileScreen({
           {settings.reviewsOn && (
             <button
               onClick={() => {
-                if (!Ju) {
-                  qf(Kx);
+                if (!thisWeekReview) {
+                  openWeekReview(thisWeekStart);
                 }
                 setProfilePage('reviews');
               }}
-              className={`w-full flex items-center gap-3 px-3.5 py-3 text-left active-dim ${Ju ? '' : 'hot'}`}
+              className={`w-full flex items-center gap-3 px-3.5 py-3 text-left active-dim ${thisWeekReview ? '' : 'hot'}`}
             >
               <span
                 className="tile"
@@ -188,10 +188,10 @@ export function ProfileScreen({
               <span className="min-w-0 flex-1">
                 <span className="block text-[14.5px] font-semibold tracking-tight">Bilans</span>
                 <span className="block text-[11.5px] sub truncate mt-0.5">
-                  {Ju ? 'Bilan de la semaine rédigé' : 'Bilan de la semaine à rédiger'}
+                  {thisWeekReview ? 'Bilan de la semaine rédigé' : 'Bilan de la semaine à rédiger'}
                 </span>
               </span>
-              {!Ju && (
+              {!thisWeekReview && (
                 <span
                   className="w-[19px] h-[19px] rounded-full flex items-center justify-center text-[10px] font-bold shrink-0"
                   style={{

@@ -9,7 +9,7 @@ import { GapPicker } from '../components/GapPicker';
 
 export function CaloriesSheet({
   weightUnit,
-  mg,
+  applyCalorieTarget,
   setSettings,
   settings,
   calorieTarget,
@@ -388,7 +388,7 @@ export function CaloriesSheet({
                         </div>
                       ))}
                       <button
-                        onClick={mg}
+                        onClick={applyCalorieTarget}
                         className="w-full mt-2 rounded-lg py-2 text-[11.5px] font-semibold"
                         style={{
                           background: 'var(--hl-b)',
@@ -546,7 +546,7 @@ export function CaloriesSheet({
                                     </div>
                                   ))}
                                   <button
-                                    onClick={mg}
+                                    onClick={applyCalorieTarget}
                                     className="w-full mt-2 rounded-lg py-2 text-[11.5px] font-semibold"
                                     style={{
                                       background: 'var(--hl-b)',

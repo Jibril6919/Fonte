@@ -444,7 +444,7 @@ export function App() {
       },
     };
   }, [settings.tdee, settings.unit, settings.adaptMod, settings.kcalOn, settings.alimOn]);
-  let mg = () => {
+  let applyCalorieTarget = () => {
     let o = calorieTarget;
     if (!o) {
       return;
@@ -529,7 +529,7 @@ export function App() {
       },
     }));
   };
-  let hg = () => {
+  let openCaloriesSheet = () => {
     if (!settings.tdee?.weight) {
       let o = (body.entries || [])
         .filter((u) => u.weight != null && u.weight !== '')
@@ -566,7 +566,7 @@ export function App() {
   let [newExerciseFormOpen, setNewExerciseFormOpen] = useState(false);
   let [rotationEditorOpen, setRotationEditorOpen] = useState(false);
   let [photoCache, setPhotoCache] = useState({});
-  let [Fn, Su] = useState(null);
+  let [photoToDelete, setPhotoToDelete] = useState(null);
   let [bodyFormOpen, setBodyFormOpen] = useState(false);
   let [bodyEntryDraft, setBodyEntryDraft] = useState(null);
   let [photosToDelete, setPhotosToDelete] = useState([]);
@@ -699,7 +699,7 @@ export function App() {
     onMouseLeave: () => clearTimeout(longPressTimerRef.current),
     onContextMenu: (u) => u.preventDefault(),
   });
-  let Nl = (o) => ({
+  let swipeProps = (o) => ({
     open: openSwipeRow === o,
     onOpenChange: (u) => setOpenSwipeRow(u ? o : null),
   });
@@ -763,11 +763,11 @@ export function App() {
       }
       let zt = zzChatR.current;
       if (zt && zt.coach === zo.coach_id && zt.athlete === zo.athlete_id) {
-        await Hu(zo.coach_id, zo.athlete_id);
-        Lx();
+        await loadChatMessages(zo.coach_id, zo.athlete_id);
+        loadUnreadCounts();
         return;
       }
-      Lx();
+      loadUnreadCounts();
       let zn =
         zo.athlete_id === user.id
           ? myCoach
@@ -791,7 +791,7 @@ export function App() {
             name: String(zn).replace('@', ''),
             avatar: null,
           });
-          Hu(zo.coach_id, zo.athlete_id);
+          loadChatMessages(zo.coach_id, zo.athlete_id);
         },
       });
       if (zzToastT.current) {
@@ -807,7 +807,7 @@ export function App() {
       let ze = zp.eventType;
       let zw = async (zi) => {
         try {
-          let zc = await oe();
+          let zc = await connectSupabase();
           let { data } = await zc.from('profiles').select('username').eq('id', zi).maybeSingle();
           if (data?.username) {
             return '@' + data.username;
@@ -896,7 +896,7 @@ export function App() {
     let zo = null;
     let zu = true;
     (async () => {
-      let zc = await oe();
+      let zc = await connectSupabase();
       if (!zu) {
         return;
       }
@@ -932,7 +932,7 @@ export function App() {
       if (zc) {
         (async () => {
           try {
-            (await oe()).removeChannel(zc);
+            (await connectSupabase()).removeChannel(zc);
           } catch {}
         })();
       }
@@ -1052,7 +1052,7 @@ export function App() {
       setEquipments(await loadStored('gymlog-equips', []));
       setCoachLibrary(await loadStored('gymlog-coachlib', {}));
       setIsLoaded(true);
-      Tk();
+      initAuth();
       try {
         if (!(await loadStored('gymlog-onboarded', false))) {
           if ((u || []).length === 0 && (o || []).length === 0) {
@@ -1113,7 +1113,7 @@ export function App() {
         return;
       }
       let o = settings.tdee;
-      if (!o || !o.adaptOn || !(settings.adaptMod ?? true) || os.kcal) {
+      if (!o || !o.adaptOn || !(settings.adaptMod ?? true) || coachManages.kcal) {
         return;
       }
       let w0 = startOfWeek(Date.now());
@@ -1137,15 +1137,20 @@ export function App() {
     } catch {}
   }, [isLoaded, settings.tdee?.adaptOn, settings.adaptMod, kcalLog, body]);
   useEffect(() => {
-    if (!!syncReady && !!syncLoadedRef.current && !!user && Wu() !== lastSyncedHashRef.current) {
+    if (
+      !!syncReady &&
+      !!syncLoadedRef.current &&
+      !!user &&
+      dataHash() !== lastSyncedHashRef.current
+    ) {
       if (syncTimerRef.current) {
         clearTimeout(syncTimerRef.current);
       }
       setSyncStatus('syncing');
       syncTimerRef.current = setTimeout(() => {
         syncTimerRef.current = null;
-        lastSyncedHashRef.current = Wu();
-        Rx();
+        lastSyncedHashRef.current = dataHash();
+        pushCloudData();
       }, 3000);
       return () => {
         if (syncTimerRef.current) {
@@ -1422,7 +1427,7 @@ export function App() {
     }
     let o = () => {
       let q = liveSync;
-      if (q && q.d && q.d.id === activeSession.id && Date.now() > zf(q.d)) {
+      if (q && q.d && q.d.id === activeSession.id && Date.now() > autoCloseAt(q.d)) {
         q.dx();
       }
     };
@@ -1512,7 +1517,7 @@ export function App() {
     w(140, 380, 88, 264, 40);
     w(796, 380, 88, 264, 40);
   };
-  let Bw = () => {
+  let updateAppIcons = () => {
     let o = settings.logoBg || '#0B0B0C';
     let u = settings.logoFg || '#FF4F33';
     [
@@ -2702,7 +2707,7 @@ export function App() {
       </p>
     );
     let tg = (nt) =>
-      os.kcal ? (
+      coachManages.kcal ? (
         <p className="text-[11.5px] acc mt-3">
           Tes calories sont gérées par @{myCoach && myCoach.username}.
         </p>
@@ -3209,7 +3214,7 @@ export function App() {
         t: 'Calculer tes besoins caloriques',
         d: 'Ton maintien et ta cible selon ton objectif',
         done: !!calorieTarget,
-        go: () => hg(),
+        go: () => openCaloriesSheet(),
       },
     ];
     if (settings.bodyTracking) {
@@ -3221,7 +3226,7 @@ export function App() {
         go: () => {
           setTab('profile');
           setProfilePage('body');
-          hx();
+          openNewBodyEntry();
         },
       });
     }
@@ -3579,7 +3584,7 @@ export function App() {
       </div>
     );
   };
-  let qw = useMemo(() => {
+  let exerciseUseCount = useMemo(() => {
     let o = new Map();
     history.forEach((u) => {
       let c = new Set();
@@ -3726,7 +3731,7 @@ export function App() {
       };
     }
   };
-  let Il = useMemo(() => {
+  let thisWeekStats = useMemo(() => {
     let o = startOfWeek(Date.now());
     let u = history.filter((m) => m.date >= o);
     let c = u.reduce((m, x) => m + x.exercises.reduce((w, N) => w + N.sets.length, 0), 0);
@@ -3750,13 +3755,13 @@ export function App() {
         )
       : 0;
     return {
-      count: Il.count + (lv ? 1 : 0),
+      count: thisWeekStats.count + (lv ? 1 : 0),
       live: !!lv,
-      sets: Il.sets + ls,
-      dur: Il.dur + (lv ? Math.max(0, Date.now() - lv.startTime) : 0),
+      sets: thisWeekStats.sets + ls,
+      dur: thisWeekStats.dur + (lv ? Math.max(0, Date.now() - lv.startTime) : 0),
     };
   })();
-  let Hw = (o) => {
+  let statsForWeek = (o) => {
     let u = o + 604800000;
     let c = history.filter((p) => p.date >= o && p.date < u);
     return {
@@ -3785,7 +3790,7 @@ export function App() {
       }));
     }
   }, [settings.followedProgramId, weeklyGoal.type]);
-  let Ff = (o) => {
+  let goalDoneForWeek = (o) => {
     let u = o + 604800000;
     let c = history.filter((p) => p.date >= o && p.date < u);
     if (weeklyGoal.type === 'count') {
@@ -3822,7 +3827,7 @@ export function App() {
     return null;
   };
   let weekProgress = useMemo(
-    () => (weeklyGoal.type === 'none' ? null : Ff(startOfWeek(Date.now()))),
+    () => (weeklyGoal.type === 'none' ? null : goalDoneForWeek(startOfWeek(Date.now()))),
     [history, settings.goal, programs],
   );
   let $n = useMemo(() => {
@@ -3832,12 +3837,12 @@ export function App() {
     let o = startOfWeek(Date.now());
     let u = 0;
     let c = o;
-    let p = Ff(o);
+    let p = goalDoneForWeek(o);
     if (!p || !p.met) {
       c = o - 604800000;
     }
     for (let m = 0; m < 260; m++) {
-      let x = Ff(c);
+      let x = goalDoneForWeek(c);
       if (x && x.met) {
         u++;
         c -= 604800000;
@@ -3914,7 +3919,7 @@ export function App() {
             rpe: '',
             done: false,
           };
-  let Of = (o, u) =>
+  let setHasData = (o, u) =>
     o
       ? u === 'cardio'
         ? [o.min, o.sec, o.speed].some((c) => c !== '' && c != null)
@@ -3922,7 +3927,7 @@ export function App() {
           ? [o.min, o.sec].some((c) => c !== '' && c != null)
           : o.weight !== '' && o.weight != null && o.reps !== '' && o.reps != null
       : false;
-  let Vw = (o, u) => ({
+  let buildSession = (o, u) => ({
     id: uid(),
     name: o ? o.name : 'Séance libre',
     program: u || null,
@@ -4019,8 +4024,8 @@ export function App() {
         })
       : [],
   });
-  let Wn = (o, u) => {
-    let c = Vw(o, u);
+  let startSession = (o, u) => {
+    let c = buildSession(o, u);
     if (activeSession) {
       setSessionConflict(c);
     } else {
@@ -4032,7 +4037,7 @@ export function App() {
       setTab('workout');
     }
   };
-  let ax = () => {
+  let createSoloSession = () => {
     let o = (newSoloSessionName || '').trim();
     if (!o) {
       setNewSoloSessionName(null);
@@ -4063,7 +4068,7 @@ export function App() {
     });
     setTab('programs');
   };
-  let sx = (o) => {
+  let shareProgram = (o) => {
     let u = new Set();
     o.routines.forEach((w) =>
       w.exercises.forEach((N) => {
@@ -4096,7 +4101,7 @@ export function App() {
       setShareCode(x);
     }
   };
-  let Ww = () => {
+  let importSharedProgram = () => {
     let o = decodeShareCode(importCode);
     if (!o || o.t !== 'program' || !o.program) {
       setProgramToast({
@@ -4208,7 +4213,7 @@ export function App() {
       text: `\xAB ${w} \xBB import\xE9${v > 1 ? ` \xB7 ${v} s\xE9ances` : ''}${k > 0 ? ` \xB7 ${k} nouvel${k > 1 ? 's' : ''} exercice${k > 1 ? 's' : ''}` : ''}.`,
     });
   };
-  let Gw = async () => {
+  let copyShareCode = async () => {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(shareCode);
@@ -4221,18 +4226,18 @@ export function App() {
     }
     setTimeout(() => setCopyFeedback(null), 2000);
   };
-  let Kw = () => {
+  let removeStarterExercises = () => {
     zzFreeze(exercises.filter(isStarterExercise).map((u) => u.id));
     setExercises((o) => o.filter((u) => !isStarterExercise(u)));
   };
-  let rx = () => {
+  let restoreStarterExercises = () => {
     setExercises((o) => {
       let c = buildStarterExercises().filter((p) => !zzClash(p, o));
       return [...o, ...c];
     });
   };
-  let Bf = exercises.filter((o) => isStarterExercise(o)).length;
-  let Mt = (o) => setActiveSession((u) => u && o(structuredClone(u)));
+  let starterExerciseCount = exercises.filter((o) => isStarterExercise(o)).length;
+  let updateActiveSession = (o) => setActiveSession((u) => u && o(structuredClone(u)));
   let zzRecOf = (L0) => {
     let sn = new Set();
     let out = [];
@@ -4293,13 +4298,13 @@ export function App() {
       return r(t.v) + ' ' + U + ' (+' + r(t.d) + ')';
     }
   };
-  let Xw = (o, u, c) =>
-    Mt((p) => {
+  let updateSet = (o, u, c) =>
+    updateActiveSession((p) => {
       Object.assign(p.exercises[o].sets[u], c);
       return p;
     });
   let Jw = (o, u) =>
-    Mt((c) => {
+    updateActiveSession((c) => {
       Object.assign(c.exercises[o], u);
       return c;
     });
@@ -4348,9 +4353,9 @@ export function App() {
       zzToastT.current = setTimeout(() => setToast(null), 6000);
     } catch (_) {}
   };
-  let Qw = (o, u) => {
+  let toggleSetDone = (o, u) => {
     zzRg(o, u);
-    return Mt((c) => {
+    return updateActiveSession((c) => {
       let p = c.exercises[o].sets[u];
       p.done = !p.done;
       if (p.done) {
@@ -4370,21 +4375,21 @@ export function App() {
       return c;
     });
   };
-  let nx = (o) =>
-    Mt((u) => {
+  let adjustRest = (o) =>
+    updateActiveSession((u) => {
       if (u.rest) {
         u.rest.duration = Math.max(5, u.rest.duration + o);
         u.rest.buzzed = false;
       }
       return u;
     });
-  let Yw = () =>
-    Mt((o) => {
+  let stopRest = () =>
+    updateActiveSession((o) => {
       o.rest = null;
       return o;
     });
   let Zw = (o) =>
-    Mt((u) => {
+    updateActiveSession((u) => {
       let c = u.exercises[o];
       let p = exerciseInfoByName(c.name).kind;
       let m = c.sets[c.sets.length - 1];
@@ -4406,20 +4411,20 @@ export function App() {
       return u;
     });
   let ek = (o) =>
-    Mt((u) => {
+    updateActiveSession((u) => {
       if (u.exercises[o].sets.length > 1) {
         u.exercises[o].sets.pop();
       }
       return u;
     });
   let tk = (o) => {
-    Mt((u) => {
+    updateActiveSession((u) => {
       u.exercises.splice(o, 1);
       return u;
     });
     setExerciseSheet(null);
   };
-  let ox = (o, u, c, p) => {
+  let addPickedExercise = (o, u, c, p) => {
     if (c) {
       setExercises((x) => [...x, o]);
     }
@@ -4435,7 +4440,7 @@ export function App() {
       let x = ex(o);
       let w = x.kind === 'cardio' ? 'cardio' : x.kind === 'timed' ? 'timed' : 'strength';
       let N = zzLib(x);
-      Mt((_) => {
+      updateActiveSession((_) => {
         _.exercises.push({
           id: uid(),
           exId: N ? N.id : null,
@@ -4462,7 +4467,7 @@ export function App() {
       setAddExerciseOpen(false);
       return;
     }
-    Mt((x) => {
+    updateActiveSession((x) => {
       x.exercises.push({
         id: uid(),
         exId: o.id,
@@ -4486,7 +4491,7 @@ export function App() {
     });
     setAddExerciseOpen(false);
   };
-  let ak = (o, u, c, p) => {
+  let swapExercise = (o, u, c, p) => {
     if (c) {
       setExercises((x) => [...x, o]);
     }
@@ -4500,7 +4505,7 @@ export function App() {
         : null;
     if (swapTarget) {
       if (swapTarget.type === 'workout') {
-        Mt((x) => {
+        updateActiveSession((x) => {
           let w = x.exercises[swapTarget.index];
           if (w) {
             x.exercises[swapTarget.index] = {
@@ -4525,8 +4530,8 @@ export function App() {
           }
           return x;
         });
-      } else if (swapTarget.type === 'routine' && Q && ve) {
-        Dt(Q.id, ve.id, (x) => ({
+      } else if (swapTarget.type === 'routine' && currentProgram && currentRoutine) {
+        updateRoutine(currentProgram.id, currentRoutine.id, (x) => ({
           ...x,
           exercises: x.exercises.map((w, N) =>
             N === swapTarget.index
@@ -4555,23 +4560,23 @@ export function App() {
   };
   let jf = (o) => {
     if (reorderMode === 'workout') {
-      Mt((u) => {
+      updateActiveSession((u) => {
         u.exercises = o.map((c) => u.exercises[c]);
         return u;
       });
-    } else if (reorderMode === 'routine' && Q && ve) {
-      Dt(Q.id, ve.id, (u) => ({
+    } else if (reorderMode === 'routine' && currentProgram && currentRoutine) {
+      updateRoutine(currentProgram.id, currentRoutine.id, (u) => ({
         ...u,
         exercises: o.map((c) => u.exercises[c]),
       }));
-    } else if (reorderMode === 'routines' && Q) {
-      Ar(Q.id, (u) => ({
+    } else if (reorderMode === 'routines' && currentProgram) {
+      updateProgram(currentProgram.id, (u) => ({
         ...u,
         routines: o.map((c) => u.routines[c]),
       }));
     }
   };
-  let Gn = useMemo(() => {
+  let sessionStats = useMemo(() => {
     if (!activeSession) {
       return null;
     }
@@ -4761,9 +4766,9 @@ export function App() {
     }
     return w;
   };
-  let ok = () => {
+  let finishSession = () => {
     if (saveToProgram && Ms) {
-      Dt(Ms.src.program.id, Ms.src.routine.id, (x) => ({
+      updateRoutine(Ms.src.program.id, Ms.src.routine.id, (x) => ({
         ...x,
         exercises: Ms.shape,
       }));
@@ -4783,7 +4788,7 @@ export function App() {
           equip: (w && w.equip) || x.equip || null,
           sessionNote: x.sessionNote || null,
           sets: x.sets
-            .filter((_) => _.done || (keepUnvalidatedSets && Of(_, N.kind)))
+            .filter((_) => _.done || (keepUnvalidatedSets && setHasData(_, N.kind)))
             .map((_) =>
               N.kind === 'cardio'
                 ? {
@@ -4914,12 +4919,12 @@ export function App() {
     setSessionReviewDraft('');
     setSessionMinimized(false);
   };
-  let lk = 10800000;
-  let ik = 1800000;
-  let ix = 7200000;
-  let ux = (o) => (o?.snoozeUntil ? o.snoozeUntil : (o?.startTime || 0) + lk);
-  let zf = (o) => ux(o) + ik;
-  let dx = () => {
+  let staleAfterMs = 10800000;
+  let staleGraceMs = 1800000;
+  let snoozeMs = 7200000;
+  let staleSince = (o) => (o?.snoozeUntil ? o.snoozeUntil : (o?.startTime || 0) + staleAfterMs);
+  let autoCloseAt = (o) => staleSince(o) + staleGraceMs;
+  let autoCloseSession = () => {
     if (!activeSession) {
       return;
     }
@@ -5003,13 +5008,13 @@ export function App() {
     setSessionMinimized(false);
     setFinishSheetOpen(false);
   };
-  let uk = () => {
-    Mt((o) => {
-      o.snoozeUntil = Date.now() + ix;
+  let keepTraining = () => {
+    updateActiveSession((o) => {
+      o.snoozeUntil = Date.now() + snoozeMs;
       return o;
     });
   };
-  let cx = () => {
+  let cancelSession = () => {
     setActiveSession(null);
     setFinishSheetOpen(false);
     setSessionReviewDraft('');
@@ -5099,7 +5104,7 @@ export function App() {
   };
   setLiveSync({
     d: activeSession,
-    dx: dx,
+    dx: autoCloseSession,
     sync: (q) => {
       if (!syncReady || !syncLoadedRef.current || !user) {
         return;
@@ -5112,16 +5117,17 @@ export function App() {
       } else if (syncTimerRef.current) {
         return;
       }
-      if (Wu() !== lastSyncedHashRef.current) {
-        lastSyncedHashRef.current = Wu();
-        Rx();
+      if (dataHash() !== lastSyncedHashRef.current) {
+        lastSyncedHashRef.current = dataHash();
+        pushCloudData();
       }
     },
   });
   let zzLiveSet = 0;
-  let Ar = (o, u) => setPrograms((c) => c.map((p) => (p.id === o ? u(structuredClone(p)) : p)));
-  let Dt = (o, u, c) =>
-    Ar(o, (p) => {
+  let updateProgram = (o, u) =>
+    setPrograms((c) => c.map((p) => (p.id === o ? u(structuredClone(p)) : p)));
+  let updateRoutine = (o, u, c) =>
+    updateProgram(o, (p) => {
       p.routines = p.routines.map((m) => (m.id === u ? c(m) : m));
       return p;
     });
@@ -5137,7 +5143,7 @@ export function App() {
       days: (u.days || []).slice(),
       exercises: structuredClone(u.exercises || []),
     };
-    Ar(c, (N) => {
+    updateProgram(c, (N) => {
       N.routines.push(w);
       return N;
     });
@@ -5229,7 +5235,7 @@ export function App() {
       return zc;
     });
   };
-  let dk = (o) => {
+  let supersetBlocks = (o) => {
     let u = [];
     o.forEach((c, p) => {
       if (c.linked && u.length) {
@@ -5253,7 +5259,7 @@ export function App() {
     reviews.forEach((u) => o.add(u.weekStart));
     return [...o].sort((u, c) => c - u);
   }, [reviews]);
-  let qf = (o) => {
+  let openWeekReview = (o) => {
     let u = reviews.find((c) => c.weekStart === o);
     setWeekReviewDraft(
       u
@@ -5264,7 +5270,7 @@ export function App() {
     );
     setEditingWeekReview(o);
   };
-  let ck = () => {
+  let saveWeekReview = () => {
     let o = {};
     WEEK_REVIEW_FIELDS.forEach((u) => {
       let c = (weekReviewDraft[u.id] || '').trim();
@@ -5316,11 +5322,11 @@ export function App() {
   }, [exerciseSheet?.index, exerciseSheet?.type, exerciseSheet == null]);
   let mx = useRef({});
   useEffect(() => {
-    if (!user || !Ku.length) {
+    if (!user || !athletePrograms.length) {
       return;
     }
     let o = setTimeout(() => {
-      Ku.forEach((u) => {
+      athletePrograms.forEach((u) => {
         let c = JSON.stringify([u.name, u.routines]);
         if (mx.current[u.id] !== c) {
           mx.current[u.id] = c;
@@ -5336,9 +5342,9 @@ export function App() {
     }
     let o = () => {
       if (document.visibilityState === 'visible') {
-        Vu(user.id);
-        ns(user.id);
-        Lx();
+        applyCoachAssignments(user.id);
+        loadCoaching(user.id);
+        loadUnreadCounts();
       }
     };
     document.addEventListener('visibilitychange', o);
@@ -5350,8 +5356,8 @@ export function App() {
   }, [user?.id, myCoach?.id]);
   useEffect(() => {
     if (user) {
-      Lx();
-      Vu(user.id);
+      loadUnreadCounts();
+      applyCoachAssignments(user.id);
     }
   }, [myCoach?.id, user?.id]);
   // Images d'exercices retirées (déc. 2026) : on efface une fois celles encore rangées sur le téléphone
@@ -5363,13 +5369,13 @@ export function App() {
   }, []);
   useEffect(() => {
     if (tab === 'friends' && user && friendsView === 'list') {
-      Er(user.id);
+      loadFriends(user.id);
     }
     if (tab === 'profile' && user && friendsList.length > 0) {
-      Ox(friendsList);
+      loadFriendActivity(friendsList);
     }
   }, [tab]);
-  let Uu = () => {
+  let finishOnboarding = () => {
     setOnboardingStep(null);
     window.storage.set('gymlog-onboarded', JSON.stringify(true)).catch(() => {});
   };
@@ -5384,23 +5390,23 @@ export function App() {
       onboardingStep >= 2 &&
       (history.length > 0 || programs.length > 0)
     ) {
-      Uu();
+      finishOnboarding();
     }
   }, [history, programs]);
-  let hx = () => {
+  let openNewBodyEntry = () => {
     if (settings.bodyMode === 'week') {
       let o = startOfWeek(Date.now());
       let u = body.entries.find(
         (c) => Array.isArray(c.weighins) && c.weighins.length > 0 && startOfWeek(c.date) === o,
       );
       if (u) {
-        Uf(u);
+        openBodyEntry(u);
         return;
       }
     }
-    Uf(null);
+    openBodyEntry(null);
   };
-  let Uf = (o) => {
+  let openBodyEntry = (o) => {
     if (o) {
       let u = Array.isArray(o.weighins) && o.weighins.length > 0;
       setBodyEntryDraft({
@@ -5466,7 +5472,7 @@ export function App() {
     setNewPhotoKeys([]);
     setBodyFormOpen(true);
   };
-  let fk = async (o) => {
+  let addBodyPhoto = async (o) => {
     if (o) {
       setPhotoUploading(true);
       try {
@@ -5486,7 +5492,7 @@ export function App() {
       setPhotoUploading(false);
     }
   };
-  let pk = (o) => {
+  let removeDraftPhoto = (o) => {
     setBodyEntryDraft((u) => ({
       ...u,
       photoKeys: u.photoKeys.filter((c) => c !== o),
@@ -5498,12 +5504,12 @@ export function App() {
       setNewPhotoKeys((u) => [...u, o]);
     }
   };
-  let gx = () => {
+  let cancelBodyEntry = () => {
     photosToDelete.forEach((o) => window.storage.delete(o).catch(() => {}));
     setBodyFormOpen(false);
     setBodyEntryDraft(null);
   };
-  let mk = () => {
+  let saveBodyEntry = () => {
     let o = {};
     BODY_MEASURES.forEach((A) => {
       let R = parseFloat(bodyEntryDraft.vals[A.id]);
@@ -5550,7 +5556,7 @@ export function App() {
     let v = Object.keys(m).length > 0;
     let k = (bodyEntryDraft.note || '').trim();
     if (u == null && !Object.keys(o).length && !bodyEntryDraft.photoKeys.length && !v && !k) {
-      gx();
+      cancelBodyEntry();
       return;
     }
     newPhotoKeys.forEach((A) => window.storage.delete(A).catch(() => {}));
@@ -5582,7 +5588,7 @@ export function App() {
     setBodyFormOpen(false);
     setBodyEntryDraft(null);
   };
-  let hk = (o) => {
+  let deleteEditedBodyEntry = (o) => {
     if (o) {
       (o.photoKeys || []).forEach((u) => window.storage.delete(u).catch(() => {}));
       setBody((u) => ({
@@ -5604,9 +5610,9 @@ export function App() {
     });
     return o;
   }, [body.entries]);
-  let $f = useMemo(() => body.entries.filter((o) => o.weight != null), [body.entries]);
-  let gk = (o) => body.entries.find((u) => (u.photoKeys || []).includes(o));
-  let xk = (o) => {
+  let weightEntries = useMemo(() => body.entries.filter((o) => o.weight != null), [body.entries]);
+  let bodyEntryOfPhoto = (o) => body.entries.find((u) => (u.photoKeys || []).includes(o));
+  let deleteBodyPhoto = (o) => {
     window.storage.delete(o).catch(() => {});
     setBody((u) => ({
       entries: u.entries.map((c) => ({
@@ -5614,7 +5620,7 @@ export function App() {
         photoKeys: (c.photoKeys || []).filter((p) => p !== o),
       })),
     }));
-    Su(null);
+    setPhotoToDelete(null);
   };
   let xx = (o) => {
     let u = zzM(o);
@@ -5754,7 +5760,12 @@ export function App() {
     let x = u && u.ex === c ? u : null;
     let d = x ? x.progId : null;
     if (!d || (d !== '__all' && !m.some((z) => z.id === d))) {
-      d = yt && m.some((z) => z.id === yt.id) ? yt.id : p[0] ? p[0].pid : null;
+      d =
+        followedProgram && m.some((z) => z.id === followedProgram.id)
+          ? followedProgram.id
+          : p[0]
+            ? p[0].pid
+            : null;
     }
     let _ = p.filter((z) => d === '__all' || z.pid === d);
     let v = [];
@@ -5820,8 +5831,8 @@ export function App() {
       noFloor: q === 0,
     };
   };
-  let yk = (o) => exerciseStats(history, zzM(o));
-  let oe = async () => {
+  let exerciseStatsOf = (o) => exerciseStats(history, zzM(o));
+  let connectSupabase = async () => {
     supabaseRef.current ||= createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: {
         persistSession: true,
@@ -5832,7 +5843,7 @@ export function App() {
     });
     return supabaseRef.current;
   };
-  let vx = async () => {
+  let buildBackup = async () => {
     let o = {};
     for (let u of body.entries) {
       for (let c of u.photoKeys || []) {
@@ -6156,10 +6167,10 @@ export function App() {
       updatedAt: new Date().toISOString(),
     };
   };
-  let bx = async (o) => {
+  let pushCoachData = async (o) => {
     if (!!o && !!myCoach) {
       try {
-        let u = await oe();
+        let u = await connectSupabase();
         let c = await kk();
         await u.from('coach_data').upsert(
           {
@@ -6174,9 +6185,9 @@ export function App() {
       } catch {}
     }
   };
-  let Hu = async (o, u) => {
+  let loadChatMessages = async (o, u) => {
     try {
-      let c = await oe();
+      let c = await connectSupabase();
       let { data } = await c
         .from('coach_messages')
         .select('*')
@@ -6209,7 +6220,7 @@ export function App() {
     }
     zzSetOlder(true);
     try {
-      let c = await oe();
+      let c = await connectSupabase();
       let p = chatMessages[0]?.created_at;
       let m = c
         .from('coach_messages')
@@ -6237,7 +6248,7 @@ export function App() {
     if (!!c && !!user) {
       zzSetUp(true);
       try {
-        let p = await oe();
+        let p = await connectSupabase();
         // photo réduite avant l'envoi (comme l'optimisation d'images de Next.js)
         c = await compressForUpload(c);
         let m =
@@ -6267,7 +6278,7 @@ export function App() {
         if (P) {
           throw P;
         }
-        await Hu(o, u);
+        await loadChatMessages(o, u);
       } catch (p) {
         setCoachingMessage({
           ok: false,
@@ -6277,12 +6288,12 @@ export function App() {
       zzSetUp(false);
     }
   };
-  let wx = async (o, u) => {
+  let sendChatMessage = async (o, u) => {
     let c = chatDraft.trim();
     if (!!c && !!user) {
       setChatSending(true);
       try {
-        let p = await oe();
+        let p = await connectSupabase();
         let { error } = await p.from('coach_messages').insert({
           coach_id: o,
           athlete_id: u,
@@ -6293,7 +6304,7 @@ export function App() {
           throw error;
         }
         setChatDraft('');
-        await Hu(o, u);
+        await loadChatMessages(o, u);
       } catch (p) {
         setCoachingMessage({
           ok: false,
@@ -6303,9 +6314,9 @@ export function App() {
       setChatSending(false);
     }
   };
-  let kx = async (o, u) => {
+  let subscribeChat = async (o, u) => {
     try {
-      let c = await oe();
+      let c = await connectSupabase();
       if (Ir.current) {
         try {
           c.removeChannel(Ir.current);
@@ -6322,7 +6333,7 @@ export function App() {
             table: 'coach_messages',
             filter: `athlete_id=eq.${u}`,
           },
-          () => Hu(o, u),
+          () => loadChatMessages(o, u),
         )
         .subscribe();
       Ir.current = p;
@@ -6331,19 +6342,19 @@ export function App() {
   let Lk = async () => {
     if (Ir.current) {
       try {
-        (await oe()).removeChannel(Ir.current);
+        (await connectSupabase()).removeChannel(Ir.current);
       } catch {}
       Ir.current = null;
     }
   };
-  let Lx = async () => {
+  let loadUnreadCounts = async () => {
     if (!user) {
       setUnreadCoachMessages(0);
       setUnreadAthleteMessages({});
       return;
     }
     try {
-      let o = await oe();
+      let o = await connectSupabase();
       if (myCoach) {
         let { data } = await o
           .from('coach_messages')
@@ -6373,12 +6384,12 @@ export function App() {
       }
     } catch {}
   };
-  let Ck = async (o, u) => {
+  let sendProgramToAthlete = async (o, u) => {
     if (user) {
       setDietPlanSending(true);
       setCoachingMessage(null);
       try {
-        let c = await oe();
+        let c = await connectSupabase();
         let p = {
           name: u.name,
           routines: (u.routines || []).map((x) => ({
@@ -6420,12 +6431,12 @@ export function App() {
       setDietPlanSending(false);
     }
   };
-  let Cx = async (o, u, c) => {
+  let removeProgramFromAthlete = async (o, u, c) => {
     if (user) {
       setDietPlanSending(true);
       setCoachingMessage(null);
       try {
-        let p = await oe();
+        let p = await connectSupabase();
         let { error } = await p.from('coach_assignments').insert({
           coach_id: user.id,
           athlete_id: o,
@@ -6451,7 +6462,7 @@ export function App() {
   let Sk = async (o) => {
     if (!!user && !!o?.forAthlete) {
       try {
-        let u = await oe();
+        let u = await connectSupabase();
         let c = {};
         (o.routines || []).forEach((m) =>
           (m.exercises || []).forEach((x) => {
@@ -6509,12 +6520,12 @@ export function App() {
       } catch {}
     }
   };
-  let Kn = async (o, u, c) => {
+  let sendSettingsToAthlete = async (o, u, c) => {
     if (user) {
       setDietPlanSending(true);
       setCoachingMessage(null);
       try {
-        let p = await oe();
+        let p = await connectSupabase();
         let { error } = await p.from('coach_assignments').insert({
           coach_id: user.id,
           athlete_id: o,
@@ -6548,16 +6559,16 @@ export function App() {
     }
   };
   let LI = (o, u) =>
-    Kn(
+    sendSettingsToAthlete(
       o,
       {
         [u]: true,
       },
       u === 'reviewsOn' ? 'Bilans activés' : 'Suivi du corps activé',
     );
-  let Nk = async (o) => {
+  let subscribeAssignments = async (o) => {
     try {
-      let u = await oe();
+      let u = await connectSupabase();
       if (_r.current) {
         try {
           u.removeChannel(_r.current);
@@ -6575,7 +6586,7 @@ export function App() {
             filter: `athlete_id=eq.${o}`,
           },
           (zp) => {
-            Vu(o);
+            applyCoachAssignments(o);
             if (zzNotifR.current) {
               zzNotifR.current('assign', zp);
             }
@@ -6588,17 +6599,17 @@ export function App() {
   let Ik = async () => {
     if (_r.current) {
       try {
-        (await oe()).removeChannel(_r.current);
+        (await connectSupabase()).removeChannel(_r.current);
       } catch {}
       _r.current = null;
     }
   };
-  let _k = async (o, u) => {
+  let sendDietPlan = async (o, u) => {
     if (user) {
       setDietPlanSending(true);
       setCoachingMessage(null);
       try {
-        let c = await oe();
+        let c = await connectSupabase();
         let { error } = await c.from('coach_assignments').insert({
           coach_id: user.id,
           athlete_id: o,
@@ -6632,7 +6643,7 @@ export function App() {
       setDietPlanSending(false);
     }
   };
-  let Vu = async (o) => {
+  let applyCoachAssignments = async (o) => {
     if (o && syncBusy) {
       setSyncAgain(o);
       return;
@@ -6640,7 +6651,7 @@ export function App() {
     if (o) {
       setSyncBusy(true);
       try {
-        let u = await oe();
+        let u = await connectSupabase();
         let { data } = await u
           .from('coach_assignments')
           .select('id, action, program, program_ref, coach_id, created_at')
@@ -6838,12 +6849,12 @@ export function App() {
         if (syncAgain) {
           let a = syncAgain;
           setSyncAgain(null);
-          Vu(a);
+          applyCoachAssignments(a);
         }
       }
     }
   };
-  let Pk = async (o) => {
+  let openAthlete = async (o) => {
     Gg(null);
     setSelectedAthlete(o);
     setAthleteData(null);
@@ -6852,7 +6863,7 @@ export function App() {
     setAthletePeriod('all');
     setExpandedAthleteWorkoutId(null);
     try {
-      let u = await oe();
+      let u = await connectSupabase();
       let { data } = await u
         .from('coach_data')
         .select('payload, updated_at')
@@ -6865,9 +6876,9 @@ export function App() {
     }
     setAthleteDataLoading(false);
   };
-  let Sx = async (o, u) => {
+  let pushSharedData = async (o, u) => {
     try {
-      let c = await oe();
+      let c = await connectSupabase();
       let p = await bk();
       let { error } = await c.from('shared_data').upsert(
         {
@@ -6901,8 +6912,8 @@ export function App() {
       };
     }
   };
-  let Nx = async (o) => Sx(o, myProfile);
-  let Ix = async (o) => {
+  let pushMySharedData = async (o) => pushSharedData(o, myProfile);
+  let restoreFromData = async (o) => {
     if (!o || typeof o != 'object') {
       return false;
     }
@@ -6960,9 +6971,9 @@ export function App() {
     }
     return true;
   };
-  let Tk = async () => {
+  let initAuth = async () => {
     try {
-      let o = await oe();
+      let o = await connectSupabase();
       let u = typeof location !== 'undefined' && location.hash ? location.hash : '';
       let c = typeof location !== 'undefined' && location.search ? location.search : '';
       let p = u + c;
@@ -7022,11 +7033,11 @@ export function App() {
           id: _.id,
           email: _.email,
         });
-        Hf(_.id);
+        pullCloudData(_.id);
       }
     } catch {}
   };
-  let _x = async () => {
+  let saveNewPassword = async () => {
     if (newPassword.length < 6) {
       setAuthMessage({
         ok: false,
@@ -7037,7 +7048,7 @@ export function App() {
     setAuthBusy(true);
     setAuthMessage(null);
     try {
-      let o = await oe();
+      let o = await connectSupabase();
       let { error } = await o.auth.updateUser({
         password: newPassword,
       });
@@ -7056,7 +7067,7 @@ export function App() {
           id: data.session.user.id,
           email: data.session.user.email,
         });
-        Hf(data.session.user.id);
+        pullCloudData(data.session.user.id);
       }
     } catch (o) {
       setAuthMessage({
@@ -7066,7 +7077,7 @@ export function App() {
     }
     setAuthBusy(false);
   };
-  let CI = async (o, u) => {
+  let loadLastBackupInfo = async (o, u) => {
     try {
       let { data } = await o.from('backups').select('updated_at').eq('user_id', u).maybeSingle();
       if (data) {
@@ -7076,7 +7087,7 @@ export function App() {
       }
     } catch {}
   };
-  let Px = async () => {
+  let signUpWithEmail = async () => {
     let o = authEmail.trim();
     let u = authPassword;
     if (!o || !u) {
@@ -7103,7 +7114,7 @@ export function App() {
     setAuthBusy(true);
     setAuthMessage(null);
     try {
-      let c = await oe();
+      let c = await connectSupabase();
       let { data, error } = await c.auth.signUp({
         email: o,
         password: u,
@@ -7132,7 +7143,7 @@ export function App() {
         lastSyncedHashRef.current = '';
         setSyncReady(true);
         setSyncStatus('syncing');
-        Rx();
+        pushCloudData();
         setAuthMessage({
           ok: true,
           text: 'Compte créé. Tes données se synchronisent automatiquement.',
@@ -7152,7 +7163,7 @@ export function App() {
     }
     setAuthBusy(false);
   };
-  let Tx = async () => {
+  let signIn = async () => {
     let o = authEmail.trim();
     let u = authPassword;
     if (!o || !u) {
@@ -7165,7 +7176,7 @@ export function App() {
     setAuthBusy(true);
     setAuthMessage(null);
     try {
-      let c = await oe();
+      let c = await connectSupabase();
       let { data, error } = await c.auth.signInWithPassword({
         email: o,
         password: u,
@@ -7178,7 +7189,7 @@ export function App() {
         email: data.user.email,
       });
       setAuthPassword('');
-      Hf(data.user.id);
+      pullCloudData(data.user.id);
       setAuthMessage({
         ok: true,
         text: 'Connecté.',
@@ -7191,7 +7202,7 @@ export function App() {
     }
     setAuthBusy(false);
   };
-  let Ax = async () => {
+  let sendPasswordReset = async () => {
     let o = authEmail.trim();
     if (!o) {
       setAuthMessage({
@@ -7210,7 +7221,7 @@ export function App() {
     setAuthBusy(true);
     setAuthMessage(null);
     try {
-      let u = await oe();
+      let u = await connectSupabase();
       let { error } = await u.auth.resetPasswordForEmail(o, {
         redirectTo: APP_URL,
       });
@@ -7229,7 +7240,7 @@ export function App() {
     }
     setAuthBusy(false);
   };
-  let SI = async () => {
+  let resendConfirmation = async () => {
     let o = authEmail.trim();
     if (!o) {
       setAuthMessage({
@@ -7241,7 +7252,7 @@ export function App() {
     setAuthBusy(true);
     setAuthMessage(null);
     try {
-      let u = await oe();
+      let u = await connectSupabase();
       let { error } = await u.auth.resend({
         type: 'signup',
         email: o,
@@ -7264,9 +7275,9 @@ export function App() {
     }
     setAuthBusy(false);
   };
-  let Ex = async () => {
+  let signOutUser = async () => {
     try {
-      await (await oe()).auth.signOut();
+      await (await connectSupabase()).auth.signOut();
     } catch {}
     setUser(null);
     setLastBackup(null);
@@ -7299,8 +7310,8 @@ export function App() {
     Lk();
     Ik();
   };
-  let Ak = async () => {
-    await Ex();
+  let resetLocalData = async () => {
+    await signOutUser();
     try {
       let { keys } = await window.storage.list('gymlog-');
       let u = new Set(['gymlog-onboarded']);
@@ -7338,12 +7349,12 @@ export function App() {
     }));
     wl(false);
   };
-  let NI = async () => {
+  let backupNow = async () => {
     if (user) {
       setAuthBusy(true);
       setAuthMessage(null);
       try {
-        let o = await oe();
+        let o = await connectSupabase();
         let { data } = await o.auth.getSession();
         let c = data?.session?.user?.id;
         if (!c) {
@@ -7354,7 +7365,7 @@ export function App() {
           setAuthBusy(false);
           return;
         }
-        let p = await vx();
+        let p = await buildBackup();
         let { error } = await o.from('backups').upsert(
           {
             user_id: c,
@@ -7384,12 +7395,12 @@ export function App() {
       setAuthBusy(false);
     }
   };
-  let II = async () => {
+  let restoreBackup = async () => {
     if (user) {
       setAuthBusy(true);
       setAuthMessage(null);
       try {
-        let o = await oe();
+        let o = await connectSupabase();
         let { data, error } = await o
           .from('backups')
           .select('data, updated_at')
@@ -7406,7 +7417,7 @@ export function App() {
           setAuthBusy(false);
           return;
         }
-        await Ix(data.data);
+        await restoreFromData(data.data);
         setLastBackup({
           updated_at: data.updated_at,
         });
@@ -7423,7 +7434,7 @@ export function App() {
       setAuthBusy(false);
     }
   };
-  let Wu = () => {
+  let dataHash = () => {
     try {
       return hashString(
         JSON.stringify([
@@ -7445,11 +7456,11 @@ export function App() {
       return String(Date.now());
     }
   };
-  let Hf = async (o) => {
+  let pullCloudData = async (o) => {
     let zzPulled = false;
     try {
       setSyncStatus('syncing');
-      let u = await oe();
+      let u = await connectSupabase();
       let { data, error } = await u
         .from('backups')
         .select('data, updated_at')
@@ -7462,7 +7473,7 @@ export function App() {
       if (data && data.data) {
         let x = data.updated_at;
         if (!m || new Date(x) > new Date(m)) {
-          await Ix(data.data);
+          await restoreFromData(data.data);
           await window.storage.set('gymlog-synced-at', JSON.stringify(x)).catch(() => {});
           setLastBackup({
             updated_at: x,
@@ -7475,21 +7486,21 @@ export function App() {
       lastSyncedHashRef.current = zzFp;
       setSyncReady(true);
       setSyncStatus('synced');
-      Ek(o);
+      loadMyProfile(o);
     } catch {
       let zzFp = await loadStored('gymlog-sync-fp', null);
       syncLoadedRef.current = true;
-      lastSyncedHashRef.current = zzFp ?? Wu();
+      lastSyncedHashRef.current = zzFp ?? dataHash();
       setSyncReady(true);
       setSyncStatus('offline');
     }
   };
-  let Rx = async () => {
+  let pushCloudData = async () => {
     if (user) {
       try {
         setSyncStatus('syncing');
-        let zfp = Wu();
-        let o = await oe();
+        let zfp = dataHash();
+        let o = await connectSupabase();
         let { data } = await o.auth.getSession();
         let c = data?.session?.user?.id;
         if (!c) {
@@ -7497,7 +7508,7 @@ export function App() {
           setSyncStatus('offline');
           return;
         }
-        let p = await vx();
+        let p = await buildBackup();
         let m = new Date().toISOString();
         let { error } = await o.from('backups').upsert(
           {
@@ -7518,10 +7529,10 @@ export function App() {
           updated_at: m,
         });
         if (myProfile) {
-          Nx(c);
+          pushMySharedData(c);
         }
         if (myCoach) {
-          bx(c);
+          pushCoachData(c);
         }
         setSyncStatus('synced');
       } catch {
@@ -7530,9 +7541,9 @@ export function App() {
       }
     }
   };
-  let Ek = async (o) => {
+  let loadMyProfile = async (o) => {
     try {
-      let u = await oe();
+      let u = await connectSupabase();
       let { data } = await u.from('profiles').select('username, avatar').eq('id', o).maybeSingle();
       if (data) {
         setMyProfile(data);
@@ -7540,21 +7551,21 @@ export function App() {
           username: data.username || '',
           avatar: data.avatar || '',
         });
-        setTimeout(() => Sx(o, data), 2500);
+        setTimeout(() => pushSharedData(o, data), 2500);
       } else {
         setMyProfile(null);
       }
-      await Er(o);
-      Rk(o);
-      ns(o);
-      Bk(o);
-      Nk(o);
-      Vu(o);
+      await loadFriends(o);
+      subscribeFriendships(o);
+      loadCoaching(o);
+      subscribeCoaching(o);
+      subscribeAssignments(o);
+      applyCoachAssignments(o);
     } catch {}
   };
-  let Er = async (o) => {
+  let loadFriends = async (o) => {
     try {
-      let u = await oe();
+      let u = await connectSupabase();
       let { data } = await u.from('friendships').select('id, requester, addressee, status');
       if (!data) {
         return;
@@ -7607,12 +7618,12 @@ export function App() {
       setFriendsList(x);
       setIncomingRequests(w);
       setOutgoingRequests(N);
-      Ox(x);
+      loadFriendActivity(x);
     } catch {}
   };
-  let Rk = async (o) => {
+  let subscribeFriendships = async (o) => {
     try {
-      let u = await oe();
+      let u = await connectSupabase();
       if (Sr.current) {
         try {
           u.removeChannel(Sr.current);
@@ -7630,7 +7641,7 @@ export function App() {
             filter: `addressee=eq.${o}`,
           },
           (zp) => {
-            Er(o);
+            loadFriends(o);
             if (zzNotifR.current) {
               zzNotifR.current('friend', zp);
             }
@@ -7645,7 +7656,7 @@ export function App() {
             filter: `requester=eq.${o}`,
           },
           (zp) => {
-            Er(o);
+            loadFriends(o);
             if (zzNotifR.current) {
               zzNotifR.current('friend', zp);
             }
@@ -7658,12 +7669,12 @@ export function App() {
   let Mk = async () => {
     if (Sr.current) {
       try {
-        (await oe()).removeChannel(Sr.current);
+        (await connectSupabase()).removeChannel(Sr.current);
       } catch {}
       Sr.current = null;
     }
   };
-  let Dk = async () => {
+  let saveProfile = async () => {
     if (!user) {
       return;
     }
@@ -7678,7 +7689,7 @@ export function App() {
     setSocialBusy(true);
     setFriendsMessage(null);
     try {
-      let u = await oe();
+      let u = await connectSupabase();
       let { error } = await u.from('profiles').upsert(
         {
           id: user.id,
@@ -7712,7 +7723,7 @@ export function App() {
       });
       setFriendsView('list');
       setTab('profile');
-      Nx(user.id);
+      pushMySharedData(user.id);
     } catch (u) {
       setFriendsMessage({
         ok: false,
@@ -7721,7 +7732,7 @@ export function App() {
     }
     setSocialBusy(false);
   };
-  let Mx = async () => {
+  let searchUsers = async () => {
     let o = friendSearch.trim().toLowerCase().replace(/^@/, '');
     if (o.length < 2) {
       setFriendSearchResults([]);
@@ -7729,7 +7740,7 @@ export function App() {
     }
     setSocialBusy(true);
     try {
-      let u = await oe();
+      let u = await connectSupabase();
       let { data } = await u
         .from('profiles')
         .select('id, username, avatar')
@@ -7748,12 +7759,12 @@ export function App() {
     } catch {}
     setSocialBusy(false);
   };
-  let Fk = async (o) => {
+  let sendFriendRequest = async (o) => {
     if (user) {
       setSocialBusy(true);
       setFriendsMessage(null);
       try {
-        let u = await oe();
+        let u = await connectSupabase();
         let { error } = await u.from('friendships').insert({
           requester: user.id,
           addressee: o,
@@ -7774,7 +7785,7 @@ export function App() {
           ok: true,
           text: 'Demande envoyée.',
         });
-        await Er(user.id);
+        await loadFriends(user.id);
         setFriendSearchResults((p) =>
           p.map((m) =>
             m.id === o
@@ -7794,11 +7805,11 @@ export function App() {
       setSocialBusy(false);
     }
   };
-  let Ok = async (o) => {
+  let acceptFriendRequest = async (o) => {
     setSocialBusy(true);
     setFriendsMessage(null);
     try {
-      let u = await oe();
+      let u = await connectSupabase();
       let { error } = await u
         .from('friendships')
         .update({
@@ -7808,7 +7819,7 @@ export function App() {
       if (error) {
         throw error;
       }
-      await Er(user.id);
+      await loadFriends(user.id);
     } catch (u) {
       setFriendsMessage({
         ok: false,
@@ -7817,16 +7828,16 @@ export function App() {
     }
     setSocialBusy(false);
   };
-  let Vf = async (o) => {
+  let removeFriendship = async (o) => {
     setSocialBusy(true);
     setFriendsMessage(null);
     try {
-      let u = await oe();
+      let u = await connectSupabase();
       let { error } = await u.from('friendships').delete().eq('id', o);
       if (error) {
         throw error;
       }
-      await Er(user.id);
+      await loadFriends(user.id);
     } catch (u) {
       setFriendsMessage({
         ok: false,
@@ -7837,7 +7848,7 @@ export function App() {
   };
   let zzLoadBl = async (o) => {
     try {
-      let u = await oe();
+      let u = await connectSupabase();
       let { data, error } = await u.from('blocks').select('blocked').eq('blocker', o);
       if (error || !data) {
         return [...zzBlR.current];
@@ -7873,7 +7884,7 @@ export function App() {
     setSocialBusy(true);
     setFriendsMessage(null);
     try {
-      let u = await oe();
+      let u = await connectSupabase();
       let { error } = await u.from('blocks').insert({
         blocker: user.id,
         blocked: o.id,
@@ -7907,8 +7918,8 @@ export function App() {
         ok: true,
         text: 'Utilisateur bloqué.',
       });
-      await Er(user.id);
-      await ns(user.id);
+      await loadFriends(user.id);
+      await loadCoaching(user.id);
       setSocialBusy(false);
       return true;
     } catch (u) {
@@ -7927,7 +7938,7 @@ export function App() {
     setSocialBusy(true);
     setFriendsMessage(null);
     try {
-      let u = await oe();
+      let u = await connectSupabase();
       let { error } = await u.from('blocks').delete().eq('blocker', user.id).eq('blocked', id);
       if (error) {
         throw error;
@@ -7957,7 +7968,7 @@ export function App() {
     setSocialBusy(true);
     setFriendsMessage(null);
     try {
-      let u = await oe();
+      let u = await connectSupabase();
       let { error } = await u.from('reports').insert({
         reporter: user.id,
         reported: o.id,
@@ -7991,9 +8002,9 @@ export function App() {
       setSocialBusy(false);
     }
   };
-  let ns = async (o) => {
+  let loadCoaching = async (o) => {
     try {
-      let u = await oe();
+      let u = await connectSupabase();
       let { data } = await u
         .from('coaching')
         .select('id, coach_id, athlete_id, status, cadence, manages');
@@ -8051,9 +8062,9 @@ export function App() {
       setSentCoachingOffers(N);
     } catch {}
   };
-  let Bk = async (o) => {
+  let subscribeCoaching = async (o) => {
     try {
-      let u = await oe();
+      let u = await connectSupabase();
       if (Nr.current) {
         try {
           u.removeChannel(Nr.current);
@@ -8071,7 +8082,7 @@ export function App() {
             filter: `coach_id=eq.${o}`,
           },
           (zp) => {
-            ns(o);
+            loadCoaching(o);
             if (zzNotifR.current) {
               zzNotifR.current('coaching', zp);
             }
@@ -8086,7 +8097,7 @@ export function App() {
             filter: `athlete_id=eq.${o}`,
           },
           (zp) => {
-            ns(o);
+            loadCoaching(o);
             if (zzNotifR.current) {
               zzNotifR.current('coaching', zp);
             }
@@ -8099,12 +8110,12 @@ export function App() {
   let jk = async () => {
     if (Nr.current) {
       try {
-        (await oe()).removeChannel(Nr.current);
+        (await connectSupabase()).removeChannel(Nr.current);
       } catch {}
       Nr.current = null;
     }
   };
-  let Dx = async () => {
+  let searchAthletes = async () => {
     let o = athleteSearch.trim().toLowerCase().replace(/^@/, '');
     if (o.length < 2) {
       setAthleteSearchResults([]);
@@ -8112,7 +8123,7 @@ export function App() {
     }
     setCoachingBusy(true);
     try {
-      let u = await oe();
+      let u = await connectSupabase();
       let { data } = await u
         .from('profiles')
         .select('id, username, avatar')
@@ -8131,12 +8142,12 @@ export function App() {
     } catch {}
     setCoachingBusy(false);
   };
-  let zk = async (o) => {
+  let proposeCoaching = async (o) => {
     if (user) {
       setCoachingBusy(true);
       setCoachingMessage(null);
       try {
-        let u = await oe();
+        let u = await connectSupabase();
         let { error } = await u.from('coaching').insert({
           coach_id: user.id,
           athlete_id: o,
@@ -8150,7 +8161,7 @@ export function App() {
           ok: true,
           text: 'Proposition envoyée. En attente de son accord.',
         });
-        await ns(user.id);
+        await loadCoaching(user.id);
         setAthleteSearchResults((p) =>
           p.map((m) =>
             m.id === o
@@ -8170,11 +8181,11 @@ export function App() {
       setCoachingBusy(false);
     }
   };
-  let qk = async (o) => {
+  let acceptCoaching = async (o) => {
     setCoachingBusy(true);
     setCoachingMessage(null);
     try {
-      let u = await oe();
+      let u = await connectSupabase();
       let { error } = await u
         .from('coaching')
         .update({
@@ -8185,8 +8196,8 @@ export function App() {
         throw error;
       }
       setCoachOfferSheet(null);
-      await ns(user.id);
-      setTimeout(() => bx(user.id), 800);
+      await loadCoaching(user.id);
+      setTimeout(() => pushCoachData(user.id), 800);
     } catch (u) {
       setCoachingMessage({
         ok: false,
@@ -8195,17 +8206,17 @@ export function App() {
     }
     setCoachingBusy(false);
   };
-  let Gu = async (o) => {
+  let declineCoaching = async (o) => {
     setCoachingBusy(true);
     setCoachingMessage(null);
     try {
-      let u = await oe();
+      let u = await connectSupabase();
       let { error } = await u.from('coaching').delete().eq('id', o);
       if (error) {
         throw error;
       }
       setCoachOfferSheet(null);
-      await ns(user.id);
+      await loadCoaching(user.id);
     } catch (u) {
       setCoachingMessage({
         ok: false,
@@ -8216,7 +8227,7 @@ export function App() {
   };
   let Uk = async (o, u, c) => {
     try {
-      let p = await oe();
+      let p = await connectSupabase();
       let x = {
         ...(athletes.find((w) => w.linkId === o)?.manages || {}),
         [u]: c,
@@ -8243,23 +8254,23 @@ export function App() {
           throw error;
         }
       }
-      await ns(user.id);
+      await loadCoaching(user.id);
     } catch {}
   };
   let $k = async (o, u) => {
     try {
       await (
-        await oe()
+        await connectSupabase()
       )
         .from('coaching')
         .update({
           cadence: u,
         })
         .eq('id', o);
-      await ns(user.id);
+      await loadCoaching(user.id);
     } catch {}
   };
-  let Fx = async (o) => {
+  let openFriend = async (o) => {
     setSelectedFriend(o);
     setFriendData(null);
     setFriendDataLoading(true);
@@ -8269,7 +8280,7 @@ export function App() {
     setExpandedFriendWorkoutId(null);
     setFriendsView('friend');
     try {
-      let u = await oe();
+      let u = await connectSupabase();
       let { data } = await u
         .from('shared_data')
         .select('payload, username, avatar, updated_at')
@@ -8292,14 +8303,14 @@ export function App() {
     }
     setFriendDataLoading(false);
   };
-  let Ox = async (o) => {
+  let loadFriendActivity = async (o) => {
     try {
       let u = o || friendsList;
       if (!u.length) {
         setFriendActivity([]);
         return;
       }
-      let c = await oe();
+      let c = await connectSupabase();
       let p = u.map((w) => w.id);
       let { data } = await c
         .from('shared_data')
@@ -8320,7 +8331,7 @@ export function App() {
       setFriendActivity(x);
     } catch {}
   };
-  let Hk = (o) => {
+  let copyFriendProgram = (o) => {
     let u = o.name;
     if (programs.some((p) => norm(p.name) === norm(u))) {
       u = u + ' ' + Math.floor(Math.random() * 90 + 10);
@@ -8353,7 +8364,7 @@ export function App() {
       text: `Programme \xAB ${o.name} \xBB copi\xE9 dans tes programmes.${zzNE.length ? ` Mat\xE9riel ajout\xE9 : ${zzNE.map((p) => p.l).join(', ')}.` : ''}`,
     });
   };
-  let _I = async () => {
+  let exportData = async () => {
     try {
       let o = {};
       for (let m of body.entries) {
@@ -8404,7 +8415,7 @@ export function App() {
       setTimeout(() => URL.revokeObjectURL(c), 1500);
     } catch {}
   };
-  let PI = (o) => {
+  let importDataFile = (o) => {
     if (!o) {
       return;
     }
@@ -8515,25 +8526,26 @@ export function App() {
       </div>
     );
   }
-  let Q = programs.find((o) => o.id === programNav.programId);
-  let ve = Q?.routines.find((o) => o.id === programNav.routineId);
-  let Vk = space === 'coaching' ? (tab === 'mycoach' ? 'coach' : 'athletes') : coachingTab;
-  let os = myCoach?.manages || {};
-  let Wk = programs.filter(
+  let currentProgram = programs.find((o) => o.id === programNav.programId);
+  let currentRoutine = currentProgram?.routines.find((o) => o.id === programNav.routineId);
+  let coachingView =
+    space === 'coaching' ? (tab === 'mycoach' ? 'coach' : 'athletes') : coachingTab;
+  let coachManages = myCoach?.manages || {};
+  let updatedCoachPrograms = programs.filter(
     (o) => o.fromCoach && o.coachUpdatedAt && o.coachUpdatedAt > ((seen.progs || {})[o.id] || 0),
   );
-  let Gk = Object.values(unreadAthleteMessages).reduce((o, u) => o + u, 0);
-  let Se = {
+  let unreadAthleteTotal = Object.values(unreadAthleteMessages).reduce((o, u) => o + u, 0);
+  let badges = {
     msgs: unreadCoachMessages,
-    athMsgs: Gk,
-    progs: Wk.length,
+    athMsgs: unreadAthleteTotal,
+    progs: updatedCoachPrograms.length,
     requests: coachingOffers.length,
     friends: incomingRequests.length,
   };
-  Se.coaching = Se.msgs + Se.athMsgs + Se.requests;
-  Se.profile = Se.friends;
-  Se.total = Se.coaching + Se.progs + Se.friends;
-  let Kk = (o) =>
+  badges.coaching = badges.msgs + badges.athMsgs + badges.requests;
+  badges.profile = badges.friends;
+  badges.total = badges.coaching + badges.progs + badges.friends;
+  let markSeen = (o) =>
     setSeen((u) => ({
       ...u,
       progs: {
@@ -8541,12 +8553,12 @@ export function App() {
         [o]: Date.now(),
       },
     }));
-  let Ft = programs.filter((o) => !o.solo && !o.forAthlete);
-  let Ku = programs.filter((o) => !o.solo && o.forAthlete);
-  let yt = Ft.find((o) => o.id === settings.followedProgramId) || null;
-  let Xk = yt ? [yt] : Ft;
+  let myPrograms = programs.filter((o) => !o.solo && !o.forAthlete);
+  let athletePrograms = programs.filter((o) => !o.solo && o.forAthlete);
+  let followedProgram = myPrograms.find((o) => o.id === settings.followedProgramId) || null;
+  let homePrograms = followedProgram ? [followedProgram] : myPrograms;
   let Xu = (() => {
-    let o = yt;
+    let o = followedProgram;
     if (!o || o.routines.length === 0) {
       return null;
     }
@@ -8588,7 +8600,7 @@ export function App() {
       return null;
     }
   };
-  let Bx = ({ ex: o, i: u }) => {
+  let renderExerciseCard = ({ ex: o, i: u }) => {
     let c = libraryExerciseOf(o);
     let p = c
       ? {
@@ -8631,8 +8643,8 @@ export function App() {
             focus: 'note',
           })
         }
-        onUpdateSet={(x, w) => Xw(u, x, w)}
-        onToggleSet={(x) => Qw(u, x)}
+        onUpdateSet={(x, w) => updateSet(u, x, w)}
+        onToggleSet={(x) => toggleSetDone(u, x)}
         onAddSet={() => Zw(u)}
         onRemoveLastSet={() => ek(u)}
       />
@@ -8640,8 +8652,8 @@ export function App() {
   };
 
   let Pl;
-  let nt = exerciseDraft;
-  let jx = (o) => {
+  let exerciseView = exerciseDraft;
+  let openExercise = (o) => {
     let u = exercises.find((c) => c.id === o);
     if (u) {
       setExerciseDraft({
@@ -8654,14 +8666,14 @@ export function App() {
       setLastOpenedExerciseId(o);
     }
   };
-  let ls = (o) => {
+  let updateExerciseDraft = (o) => {
     setExerciseDraft((u) => ({
       ...u,
       ...(typeof o == 'function' ? o(u) : o),
     }));
     setExerciseDirty(true);
   };
-  let zx = () => {
+  let saveExerciseDraft = () => {
     if (exerciseDraft) {
       if (
         zzRelink(exerciseDraft.id, {
@@ -8682,7 +8694,7 @@ export function App() {
       }
     }
   };
-  let Yk = () => {
+  let closeExercise = () => {
     if (exerciseDirty) {
       ll(true);
       return;
@@ -8690,20 +8702,22 @@ export function App() {
     setLastOpenedExerciseId(null);
     setExerciseDraft(null);
   };
-  if (nt) {
-    let o = yk(exercises.some((zq) => zq.id === nt.id) ? '#' + nt.id : nt);
-    let u = nt.kind === 'cardio';
-    let c = nt.kind === 'timed';
+  if (exerciseView) {
+    let o = exerciseStatsOf(
+      exercises.some((zq) => zq.id === exerciseView.id) ? '#' + exerciseView.id : exerciseView,
+    );
+    let u = exerciseView.kind === 'cardio';
+    let c = exerciseView.kind === 'timed';
     let zzDup =
-      !String(nt.name || '').trim() ||
+      !String(exerciseView.name || '').trim() ||
       (() => {
-        let zo = exercises.find((zq) => zq.id === nt.id);
+        let zo = exercises.find((zq) => zq.id === exerciseView.id);
         return (
           (!zo ||
-            norm(String(zo.name || '')) !== norm(String(nt.name || '')) ||
-            (zo.equip || null) !== (nt.equip || null) ||
-            (zo.kind || 'strength') !== (nt.kind || 'strength')) &&
-          !!zzClash(nt)
+            norm(String(zo.name || '')) !== norm(String(exerciseView.name || '')) ||
+            (zo.equip || null) !== (exerciseView.equip || null) ||
+            (zo.kind || 'strength') !== (exerciseView.kind || 'strength')) &&
+          !!zzClash(exerciseView)
         );
       })();
     Pl = (
@@ -8716,11 +8730,11 @@ export function App() {
         history={history}
         kw={kw}
         ll={ll}
-        ls={ls}
+        updateExerciseDraft={updateExerciseDraft}
         setExerciseHistoryFilter={setExerciseHistoryFilter}
         weightUnit={weightUnit}
         setExerciseDirty={setExerciseDirty}
-        nt={nt}
+        exerciseView={exerciseView}
         o={o}
         muscleOptions={muscleOptions}
         setExerciseDraft={setExerciseDraft}
@@ -8732,8 +8746,8 @@ export function App() {
         setLastOpenedExerciseId={setLastOpenedExerciseId}
         setExerciseHistoryLimit={setExerciseHistoryLimit}
         setExerciseNoteDraft={setExerciseNoteDraft}
-        Yk={Yk}
-        zx={zx}
+        closeExercise={closeExercise}
+        saveExerciseDraft={saveExerciseDraft}
         zzAddEq={zzAddEq}
         zzChart={zzChart}
         zzClash={zzClash}
@@ -8746,24 +8760,24 @@ export function App() {
         zzSetSel={zzSetSel}
       />
     );
-  } else if (ve && Q) {
+  } else if (currentRoutine && currentProgram) {
     Pl = (
       <RoutineScreen
-        Ar={Ar}
+        updateProgram={updateProgram}
         setProgramNav={setProgramNav}
         setReorderMode={setReorderMode}
-        Dt={Dt}
-        Nl={Nl}
-        Q={Q}
+        updateRoutine={updateRoutine}
+        swipeProps={swipeProps}
+        currentProgram={currentProgram}
         exerciseInfoByName={exerciseInfoByName}
         addExerciseOpen={addExerciseOpen}
         setExercises={setExercises}
         settings={settings}
-        sx={sx}
+        shareProgram={shareProgram}
         muscleBreakdownOf={muscleBreakdownOf}
         setAddExerciseOpen={setAddExerciseOpen}
-        ve={ve}
-        Wn={Wn}
+        currentRoutine={currentRoutine}
+        startSession={startSession}
         setExerciseSheet={setExerciseSheet}
         longPressProps={longPressProps}
         zzAddEqFor={zzAddEqFor}
@@ -8780,11 +8794,11 @@ export function App() {
         zzSetRtEd={zzSetRtEd}
       />
     );
-  } else if (Q) {
+  } else if (currentProgram) {
     Pl = (
       <ProgramScreen
         setNewRoutineDay={setNewRoutineDay}
-        Ar={Ar}
+        updateProgram={updateProgram}
         setProgramNav={setProgramNav}
         newRoutineName={newRoutineName}
         setReorderMode={setReorderMode}
@@ -8794,16 +8808,16 @@ export function App() {
         newRoutineDay={newRoutineDay}
         athletes={athletes}
         setProgramNameDraft={setProgramNameDraft}
-        Nl={Nl}
-        Pk={Pk}
-        Q={Q}
+        swipeProps={swipeProps}
+        openAthlete={openAthlete}
+        currentProgram={currentProgram}
         setPrograms={setPrograms}
         setSettings={setSettings}
         setSpace={setSpace}
         setTab={setTab}
         settings={settings}
         setNewRoutineName={setNewRoutineName}
-        sx={sx}
+        shareProgram={shareProgram}
         muscleBreakdownOf={muscleBreakdownOf}
         longPressProps={longPressProps}
         setLibraryTab={setLibraryTab}
@@ -8852,18 +8866,18 @@ export function App() {
       }
     }
     let p = (m) => {
-      let x = qw.get(zzKeyOf(m)) || 0;
+      let x = exerciseUseCount.get(zzKeyOf(m)) || 0;
       return (
         <SwipeToDelete
           key={m.id}
-          {...Nl('exo-' + m.id)}
+          {...swipeProps('exo-' + m.id)}
           onDelete={() => {
             zzFreeze([m.id]);
             setExercises((w) => w.filter((N) => N.id !== m.id));
           }}
         >
           <button
-            onClick={() => jx(m.id)}
+            onClick={() => openExercise(m.id)}
             className="w-full flex items-center justify-between py-3 hl-b text-left active-dim"
           >
             <div className="min-w-0 pr-2 flex-1">
@@ -8892,27 +8906,27 @@ export function App() {
     Pl = (
       <ProgramsListScreen
         setProgramNav={setProgramNav}
-        ax={ax}
+        createSoloSession={createSoloSession}
         setProgramToast={setProgramToast}
         c={c}
         libraryTab={libraryTab}
         exercises={exercises}
-        Ft={Ft}
-        jx={jx}
+        myPrograms={myPrograms}
+        openExercise={openExercise}
         setSpaceSwitcherOpen={setSpaceSwitcherOpen}
         newExerciseFormOpen={newExerciseFormOpen}
-        Kk={Kk}
+        markSeen={markSeen}
         newProgramName={newProgramName}
         rotationEditorOpen={rotationEditorOpen}
         setRotationEditorOpen={setRotationEditorOpen}
-        Nl={Nl}
+        swipeProps={swipeProps}
         muscleOptions={muscleOptions}
         p={p}
         setImportCode={setImportCode}
         setNewProgramName={setNewProgramName}
         Rr={Rr}
         addMuscle={addMuscle}
-        Se={Se}
+        badges={badges}
         seen={seen}
         setExercises={setExercises}
         setPrograms={setPrograms}
@@ -8934,14 +8948,17 @@ export function App() {
       />
     );
   }
-  let Tl = $f[0];
-  let qx = $f[1];
-  let Al = Tl && qx ? Tl.weight - qx.weight : null;
-  let Zk = new Set(body.entries.map((o) => startOfDay(o.date)));
-  let Ux = bodySelectedDay
+  let lastWeightEntry = weightEntries[0];
+  let previousWeightEntry = weightEntries[1];
+  let weightChange =
+    lastWeightEntry && previousWeightEntry
+      ? lastWeightEntry.weight - previousWeightEntry.weight
+      : null;
+  let bodyEntryDays = new Set(body.entries.map((o) => startOfDay(o.date)));
+  let visibleBodyEntries = bodySelectedDay
     ? body.entries.filter((o) => startOfDay(o.date) === bodySelectedDay)
     : body.entries;
-  let eL = (
+  let bodyPage = (
     <div className="pb-32">
       <ScreenHeader
         title="Mesures"
@@ -8962,29 +8979,29 @@ export function App() {
             onMonth={setBodyCalendarMonth}
             selected={bodySelectedDay}
             onSelect={setBodySelectedDay}
-            marks={Zk}
+            marks={bodyEntryDays}
           />
         )}
         <div className="card p-4 mb-5">
-          {Tl ? (
+          {lastWeightEntry ? (
             <div className="flex items-end justify-between mb-1">
               <div>
-                <span className="data text-4xl leading-none">{Tl.weight}</span>
+                <span className="data text-4xl leading-none">{lastWeightEntry.weight}</span>
                 <span className="data text-lg sub ml-1">{weightUnit}</span>
-                {Al != null && Al !== 0 && (
-                  <span className={`text-xs ml-2 ${Al > 0 ? 'sub' : 'acc'}`}>
-                    {Al > 0 ? '+' : ''}
-                    {Math.round(Al * 10) / 10}
+                {weightChange != null && weightChange !== 0 && (
+                  <span className={`text-xs ml-2 ${weightChange > 0 ? 'sub' : 'acc'}`}>
+                    {weightChange > 0 ? '+' : ''}
+                    {Math.round(weightChange * 10) / 10}
                   </span>
                 )}
               </div>
-              <span className="text-[11px] faint">{formatShortDate(Tl.date)}</span>
+              <span className="text-[11px] faint">{formatShortDate(lastWeightEntry.date)}</span>
             </div>
           ) : (
             <p className="text-[13px] sub">Aucun relevé pour l'instant.</p>
           )}
           <Sparkline
-            values={[...$f]
+            values={[...weightEntries]
               .slice(0, 24)
               .reverse()
               .map((o) => o.weight)}
@@ -9005,7 +9022,7 @@ export function App() {
         </div>
         {!bodyFormOpen && (
           <button
-            onClick={() => hx()}
+            onClick={() => openNewBodyEntry()}
             className="card w-full py-3.5 text-[14px] font-medium acc active-dim mb-5"
           >
             + Nouveau relevé
@@ -9283,7 +9300,7 @@ export function App() {
                     accept="image/*"
                     className="hidden"
                     onChange={(o) => {
-                      fk(o.target.files?.[0]);
+                      addBodyPhoto(o.target.files?.[0]);
                       o.target.value = '';
                     }}
                   />
@@ -9300,7 +9317,7 @@ export function App() {
                       <img src={photoCache[o]} alt="" className="w-full h-full object-cover" />
                     )}
                     <button
-                      onClick={() => pk(o)}
+                      onClick={() => removeDraftPhoto(o)}
                       className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full flex items-center justify-center"
                       style={{
                         background: 'rgba(0,0,0,0.6)',
@@ -9316,17 +9333,19 @@ export function App() {
             <div className="flex items-center justify-end gap-2 pt-1">
               {bodyEntryDraft.editId && (
                 <ConfirmButton
-                  onConfirm={() => hk(body.entries.find((o) => o.id === bodyEntryDraft.editId))}
+                  onConfirm={() =>
+                    deleteEditedBodyEntry(body.entries.find((o) => o.id === bodyEntryDraft.editId))
+                  }
                   className="text-[12px] faint px-2 py-2 mr-auto"
                   label="Supprimer ce relevé ?"
                 >
                   Supprimer
                 </ConfirmButton>
               )}
-              <button onClick={gx} className="text-[13px] sub px-3 py-2">
+              <button onClick={cancelBodyEntry} className="text-[13px] sub px-3 py-2">
                 Annuler
               </button>
-              <button onClick={mk} className="btn-ac px-5 py-2.5">
+              <button onClick={saveBodyEntry} className="btn-ac px-5 py-2.5">
                 Enregistrer
               </button>
             </div>
@@ -9344,14 +9363,14 @@ export function App() {
           </div>
         )}
         <div className="space-y-3">
-          {Ux.length === 0 && (
+          {visibleBodyEntries.length === 0 && (
             <p className="text-[13px] faint text-center py-6">
               {bodySelectedDay
                 ? 'Aucun relevé ce jour-là.'
                 : 'Tes relevés (poids, photos, mensurations) apparaîtront ici, groupés par date.'}
             </p>
           )}
-          {Ux.map((o) => (
+          {visibleBodyEntries.map((o) => (
             <div key={o.id} className="card p-4">
               <div className="flex items-start justify-between">
                 <div>
@@ -9371,7 +9390,7 @@ export function App() {
                   )}
                 </div>
                 <button
-                  onClick={() => Uf(o)}
+                  onClick={() => openBodyEntry(o)}
                   className="text-[12px] acc font-medium py-1 px-1 shrink-0"
                 >
                   Modifier
@@ -9459,7 +9478,7 @@ export function App() {
                   {o.photoKeys.map((u) => (
                     <button
                       key={u}
-                      onClick={() => Su(u)}
+                      onClick={() => setPhotoToDelete(u)}
                       className="w-16 h-16 rounded-xl overflow-hidden"
                       style={{
                         background: 'var(--surface2)',
@@ -9482,24 +9501,24 @@ export function App() {
       </div>
     </div>
   );
-  let tL = new Set(history.map((o) => startOfDay(o.date)));
-  let EI = new Set(reviews.map((o) => o.weekStart));
-  let $x = historyDayFilter
+  let workoutDays = new Set(history.map((o) => startOfDay(o.date)));
+  let reviewedWeeks = new Set(reviews.map((o) => o.weekStart));
+  let filteredHistory = historyDayFilter
     ? history.filter((o) => startOfDay(o.date) === historyDayFilter)
     : historyWeekFilter != null
       ? history.filter((o) => startOfWeek(o.date) === historyWeekFilter)
       : history;
   let Hx = historyDayFilter ? px.filter((o) => o === startOfWeek(historyDayFilter)) : px;
-  let aL = (
+  let historyList = (
     <div>
-      {$x.length === 0 && (
+      {filteredHistory.length === 0 && (
         <p className="text-[13px] faint text-center mt-10 leading-relaxed">
           {historyDayFilter
             ? 'Aucune séance ce jour-là.'
             : "Aucune séance enregistrée pour l'instant."}
         </p>
       )}
-      {$x.map((o) => {
+      {filteredHistory.map((o) => {
         let u = o.exercises.reduce((p, m) => p + m.sets.length, 0);
         let c = sessionVolume(o);
         return (
@@ -9544,11 +9563,11 @@ export function App() {
       })}
     </div>
   );
-  let Vx = openedHistoryId ? history.find((o) => o.id === openedHistoryId) : null;
-  let Wx =
-    Vx &&
+  let openedHistorySession = openedHistoryId ? history.find((o) => o.id === openedHistoryId) : null;
+  let historySessionPage =
+    openedHistorySession &&
     (() => {
-      let o = Vx;
+      let o = openedHistorySession;
       let u = o.exercises.reduce((m, x) => m + x.sets.length, 0);
       let c = sessionVolume(o);
       let p = editingHistoryReviewId === o.id;
@@ -9706,7 +9725,7 @@ export function App() {
         </div>
       );
     })();
-  let sL = () => {
+  let saveMonthReview = () => {
     let o = {};
     MONTH_REVIEW_FIELDS.forEach((u) => {
       let c = (monthReviewDraft[u.id] || '').trim();
@@ -9748,7 +9767,7 @@ export function App() {
     monthReviews.forEach((u) => o.add(u.monthStart));
     return [...o].sort((u, c) => c - u);
   })();
-  let oL = (
+  let monthReviewPage = (
     <div className="space-y-3">
       {nL.map((o) => {
         let u = monthReviews.find((v) => v.monthStart === o);
@@ -9797,7 +9816,7 @@ export function App() {
                   </div>
                 ))}
                 <div className="flex gap-2 pt-1">
-                  <button onClick={sL} className="btn-ac flex-1 py-2.5">
+                  <button onClick={saveMonthReview} className="btn-ac flex-1 py-2.5">
                     Enregistrer
                   </button>
                   <button
@@ -9833,14 +9852,14 @@ export function App() {
       })}
     </div>
   );
-  let Gx = (
+  let weekReviewsPage = (
     <div className="space-y-3">
       {Hx.length === 0 && (
         <p className="text-[13px] faint text-center py-6">Aucun bilan pour cette période.</p>
       )}
       {Hx.map((o) => {
         let u = reviews.find((x) => x.weekStart === o);
-        let c = Hw(o);
+        let c = statsForWeek(o);
         let p = editingWeekReview === o;
         let m = o === startOfWeek(Date.now());
         return (
@@ -9870,7 +9889,10 @@ export function App() {
                 </div>
               </div>
               {!p && (u || m) && (
-                <button onClick={() => qf(o)} className="text-[13px] font-medium acc shrink-0 py-1">
+                <button
+                  onClick={() => openWeekReview(o)}
+                  className="text-[13px] font-medium acc shrink-0 py-1"
+                >
                   {u ? 'Modifier' : 'Rédiger'}
                 </button>
               )}
@@ -9916,7 +9938,7 @@ export function App() {
                   >
                     Annuler
                   </button>
-                  <button onClick={ck} className="btn-ac px-5 py-2.5">
+                  <button onClick={saveWeekReview} className="btn-ac px-5 py-2.5">
                     Enregistrer
                   </button>
                 </div>
@@ -9940,7 +9962,7 @@ export function App() {
       })}
     </div>
   );
-  let lL = Wx || (
+  let historyPage = historySessionPage || (
     <div className="pb-32">
       <ScreenHeader
         title="Historique"
@@ -9973,7 +9995,7 @@ export function App() {
                 setHistoryWeekFilter(null);
               }
             }}
-            marks={tL}
+            marks={workoutDays}
           />
         )}
         {historyDayFilter && (
@@ -10001,11 +10023,11 @@ export function App() {
             </button>
           </div>
         )}
-        {aL}
+        {historyList}
       </div>
     </div>
   );
-  let iL = async (o) => {
+  let pickAvatar = async (o) => {
     if (o) {
       try {
         let u = await cropSquareImage(o);
@@ -10017,7 +10039,7 @@ export function App() {
     }
   };
 
-  let dL = (
+  let accountPage = (
     <>
       <div className="lbl mb-2 flex items-center gap-1.5">
         <CloudIcon size={13} className="acc" />
@@ -10048,7 +10070,7 @@ export function App() {
             )}
             <div className="flex gap-2">
               <button
-                onClick={_x}
+                onClick={saveNewPassword}
                 disabled={authBusy}
                 className="btn-ac flex-1 py-2.5 disabled:opacity-50"
               >
@@ -10172,7 +10194,7 @@ export function App() {
               className="tinput w-full mb-1"
             />
             <button
-              onClick={Ax}
+              onClick={sendPasswordReset}
               disabled={authBusy}
               className="text-[12px] sub active-dim py-1 mb-2"
             >
@@ -10189,7 +10211,7 @@ export function App() {
               </p>
             )}
             <button
-              onClick={Tx}
+              onClick={signIn}
               disabled={authBusy}
               className="btn-ac w-full py-3 disabled:opacity-50 mb-3"
             >
@@ -10245,7 +10267,7 @@ export function App() {
               </p>
             )}
             <button
-              onClick={Px}
+              onClick={signUpWithEmail}
               disabled={authBusy}
               className="btn-ac w-full py-3 disabled:opacity-50 mb-3"
             >
@@ -10269,14 +10291,16 @@ export function App() {
       </div>
     </>
   );
-  let Kx = startOfWeek(Date.now());
-  let Ju = reviews.find((o) => o.weekStart === Kx);
+  let thisWeekStart = startOfWeek(Date.now());
+  let thisWeekReview = reviews.find((o) => o.weekStart === thisWeekStart);
   let Qu = history[0];
 
   let Xx = null;
   if (exerciseSheet) {
     let o = exerciseSheet.type === 'workout';
-    let u = o ? activeSession?.exercises[exerciseSheet.index] : ve?.exercises[exerciseSheet.index];
+    let u = o
+      ? activeSession?.exercises[exerciseSheet.index]
+      : currentRoutine?.exercises[exerciseSheet.index];
     if (u) {
       let c = exerciseInfoByName(u.name).kind === 'cardio';
       let p = exerciseInfoByName(u.name).kind === 'timed';
@@ -10284,7 +10308,7 @@ export function App() {
         if (o) {
           Jw(exerciseSheet.index, N);
         } else {
-          Dt(Q.id, ve.id, (_) => ({
+          updateRoutine(currentProgram.id, currentRoutine.id, (_) => ({
             ..._,
             exercises: _.exercises.map((v, k) =>
               k === exerciseSheet.index
@@ -10301,14 +10325,14 @@ export function App() {
         if (o) {
           tk(exerciseSheet.index);
         } else {
-          Dt(Q.id, ve.id, (N) => ({
+          updateRoutine(currentProgram.id, currentRoutine.id, (N) => ({
             ...N,
             exercises: N.exercises.filter((_, v) => v !== exerciseSheet.index),
           }));
           setExerciseSheet(null);
         }
       };
-      let w = o ? activeSession.exercises.length : ve.exercises.length;
+      let w = o ? activeSession.exercises.length : currentRoutine.exercises.length;
       Xx = (
         <div
           className="fixed inset-0 z-40 flex items-end justify-center"
@@ -10867,7 +10891,7 @@ export function App() {
       );
     }
   }
-  let pL =
+  let navItems =
     space === 'coaching'
       ? [
           {
@@ -10921,25 +10945,25 @@ export function App() {
             icon: IconSettings,
           },
         ];
-  let Ds = Fn ? gk(Fn) : null;
+  let bodyEntryForPhoto = photoToDelete ? bodyEntryOfPhoto(photoToDelete) : null;
   let fL = (
     <SettingsScreen
-      Bf={Bf}
+      starterExerciseCount={starterExerciseCount}
       equipments={equipments}
-      Ft={Ft}
+      myPrograms={myPrograms}
       setRestMinutesDraft={setRestMinutesDraft}
       muscleInputOpen={muscleInputOpen}
       newMuscleName={newMuscleName}
       setSpaceSwitcherOpen={setSpaceSwitcherOpen}
-      Kw={Kw}
+      removeStarterExercises={removeStarterExercises}
       muscles={muscles}
       restSecondsDraft={restSecondsDraft}
-      oe={oe}
-      os={os}
+      connectSupabase={connectSupabase}
+      coachManages={coachManages}
       restMinutesDraft={restMinutesDraft}
       addMuscle={addMuscle}
-      rx={rx}
-      Se={Se}
+      restoreStarterExercises={restoreStarterExercises}
+      badges={badges}
       setEquipments={setEquipments}
       setExercises={setExercises}
       setMuscles={setMuscles}
@@ -10951,7 +10975,7 @@ export function App() {
       myCoach={myCoach}
       setRestSecondsDraft={setRestSecondsDraft}
       setMuscleInputOpen={setMuscleInputOpen}
-      yt={yt}
+      followedProgram={followedProgram}
       zzAddEq={zzAddEq}
       zzAlimOn={zzAlimOn}
       zzCtySelect={zzCtySelect}
@@ -10975,15 +10999,15 @@ export function App() {
       setProfilePage={setProfilePage}
       history={history}
       setProfileDraft={setProfileDraft}
-      Ju={Ju}
+      thisWeekReview={thisWeekReview}
       setSpaceSwitcherOpen={setSpaceSwitcherOpen}
       ku={ku}
-      Kx={Kx}
+      thisWeekStart={thisWeekStart}
       weightUnit={weightUnit}
-      qf={qf}
+      openWeekReview={openWeekReview}
       Qu={Qu}
       myProfile={myProfile}
-      Se={Se}
+      badges={badges}
       setTab={setTab}
       settings={settings}
       calorieTarget={calorieTarget}
@@ -11001,17 +11025,17 @@ export function App() {
       blockedUsers={blockedUsers}
       setFriendsView={setFriendsView}
       setFriendPeriod={setFriendPeriod}
-      Dk={Dk}
+      saveProfile={saveProfile}
       selectedFriend={selectedFriend}
       friendSearchResults={friendSearchResults}
       incomingRequests={incomingRequests}
       Fg={Fg}
-      Fk={Fk}
+      sendFriendRequest={sendFriendRequest}
       setFriendDataTab={setFriendDataTab}
-      Fx={Fx}
+      openFriend={openFriend}
       setFriendsMessage={setFriendsMessage}
-      Hk={Hk}
-      iL={iL}
+      copyFriendProgram={copyFriendProgram}
+      pickAvatar={pickAvatar}
       profileDraft={profileDraft}
       friendDataLoading={friendDataLoading}
       setProfileDraft={setProfileDraft}
@@ -11019,17 +11043,17 @@ export function App() {
       kf={kf}
       socialBusy={socialBusy}
       friendsView={friendsView}
-      Mx={Mx}
+      searchUsers={searchUsers}
       setFriendSearch={setFriendSearch}
       setExpandedFriendWorkoutId={setExpandedFriendWorkoutId}
-      Ok={Ok}
+      acceptFriendRequest={acceptFriendRequest}
       setSelectedFriend={setSelectedFriend}
       myProfile={myProfile}
-      Se={Se}
+      badges={badges}
       settings={settings}
       friendsList={friendsList}
       user={user}
-      Vf={Vf}
+      removeFriendship={removeFriendship}
       friendPeriod={friendPeriod}
       outgoingRequests={outgoingRequests}
       setFriendData={setFriendData}
@@ -11044,31 +11068,31 @@ export function App() {
       activeSession={activeSession}
       setKeepUnvalidatedSets={setKeepUnvalidatedSets}
       setProgramNav={setProgramNav}
-      Bx={Bx}
-      cx={cx}
-      dk={dk}
+      renderExerciseCard={renderExerciseCard}
+      cancelSession={cancelSession}
+      supersetBlocks={supersetBlocks}
       weekProgress={weekProgress}
       exercises={exercises}
-      Ft={Ft}
+      myPrograms={myPrograms}
       setOpenedHistoryId={setOpenedHistoryId}
       setProfilePage={setProfilePage}
       history={history}
       Hn={Hn}
       setSessionMinimized={setSessionMinimized}
-      Hw={Hw}
-      hx={hx}
+      statsForWeek={statsForWeek}
+      openNewBodyEntry={openNewBodyEntry}
       setSpaceSwitcherOpen={setSpaceSwitcherOpen}
       ku={ku}
       setExpandedProgramId={setExpandedProgramId}
       weightUnit={weightUnit}
       setHistoryWeekFilter={setHistoryWeekFilter}
-      nx={nx}
+      adjustRest={adjustRest}
       muscleOptions={muscleOptions}
       expandedProgramId={expandedProgramId}
-      ox={ox}
+      addPickedExercise={addPickedExercise}
       setHistoryFilterOpen={setHistoryFilterOpen}
       setFinishSheetOpen={setFinishSheetOpen}
-      qf={qf}
+      openWeekReview={openWeekReview}
       addExerciseOpen={addExerciseOpen}
       restLeft={restLeft}
       reviews={reviews}
@@ -11076,7 +11100,7 @@ export function App() {
       Rr={Rr}
       addMuscle={addMuscle}
       lastWorkout={lastWorkout}
-      Se={Se}
+      badges={badges}
       setExercises={setExercises}
       setSpace={setSpace}
       setTab={setTab}
@@ -11087,12 +11111,12 @@ export function App() {
       user={user}
       setAddExerciseOpen={setAddExerciseOpen}
       weeklyGoal={weeklyGoal}
-      Wn={Wn}
+      startSession={startSession}
       setHistoryDayFilter={setHistoryDayFilter}
-      Xk={Xk}
+      homePrograms={homePrograms}
       Xu={Xu}
-      yt={yt}
-      Yw={Yw}
+      followedProgram={followedProgram}
+      stopRest={stopRest}
       setLibraryTab={setLibraryTab}
       zzAddEq={zzAddEq}
       zzAlimShow={zzAlimShow}
@@ -11242,7 +11266,7 @@ export function App() {
           <NutritionScreen
             setSpaceSwitcherOpen={setSpaceSwitcherOpen}
             ku={ku}
-            Se={Se}
+            badges={badges}
             settings={settings}
             calorieTarget={calorieTarget}
             user={user}
@@ -11254,27 +11278,27 @@ export function App() {
         )}
         {space === 'coaching' && (
           <CoachingSpace
-            _k={_k}
+            sendDietPlan={sendDietPlan}
             athleteSearchResults={athleteSearchResults}
             $k={$k}
             setProgramNav={setProgramNav}
             setCoachOfferSheet={setCoachOfferSheet}
             chatMessages={chatMessages}
             sentCoachingOffers={sentCoachingOffers}
-            Ck={Ck}
+            sendProgramToAthlete={sendProgramToAthlete}
             dietPlanSending={dietPlanSending}
-            Cx={Cx}
+            removeProgramFromAthlete={removeProgramFromAthlete}
             athleteDataLoading={athleteDataLoading}
-            Dx={Dx}
+            searchAthletes={searchAthletes}
             setChatDraft={setChatDraft}
             unreadCoachMessages={unreadCoachMessages}
-            Ft={Ft}
+            myPrograms={myPrograms}
             expandedAthleteWorkoutId={expandedAthleteWorkoutId}
             Gg={Gg}
-            Gu={Gu}
+            declineCoaching={declineCoaching}
             setProfilePage={setProfilePage}
             setCoachingTab={setCoachingTab}
-            Hu={Hu}
+            loadChatMessages={loadChatMessages}
             coachingTab={coachingTab}
             coachReviewView={coachReviewView}
             athletes={athletes}
@@ -11283,8 +11307,8 @@ export function App() {
             setSpaceSwitcherOpen={setSpaceSwitcherOpen}
             athleteDataUpdatedAt={athleteDataUpdatedAt}
             chatDraft={chatDraft}
-            Kn={Kn}
-            Ku={Ku}
+            sendSettingsToAthlete={sendSettingsToAthlete}
+            athletePrograms={athletePrograms}
             athleteTab={athleteTab}
             selectedAthlete={selectedAthlete}
             Lk={Lk}
@@ -11294,18 +11318,18 @@ export function App() {
             setCoachReviewView={setCoachReviewView}
             coachingBusy={coachingBusy}
             newAthleteProgramName={newAthleteProgramName}
-            os={os}
-            Pk={Pk}
+            coachManages={coachManages}
+            openAthlete={openAthlete}
             setSelectedAthlete={setSelectedAthlete}
             setAthleteSearch={setAthleteSearch}
             setExpandedAthleteWorkoutId={setExpandedAthleteWorkoutId}
-            qk={qk}
+            acceptCoaching={acceptCoaching}
             coachOfferSheet={coachOfferSheet}
             reviews={reviews}
             setAthleteTab={setAthleteTab}
             myProfile={myProfile}
             Rw={Rw}
-            Se={Se}
+            badges={badges}
             setPrograms={setPrograms}
             setSpace={setSpace}
             setTab={setTab}
@@ -11321,13 +11345,13 @@ export function App() {
             Uk={Uk}
             user={user}
             chatSending={chatSending}
-            Vk={Vk}
+            coachingView={coachingView}
             W={W}
             athleteData={athleteData}
-            wx={wx}
+            sendChatMessage={sendChatMessage}
             myCoach={myCoach}
             setLibraryTab={setLibraryTab}
-            zk={zk}
+            proposeCoaching={proposeCoaching}
             coachingOffers={coachingOffers}
             zzBk={zzBk}
             zzChat={zzChat}
@@ -11375,7 +11399,7 @@ export function App() {
                 {' Profil'}
               </button>
             </div>
-            {lL}
+            {historyPage}
           </div>
         </div>
       )}
@@ -11401,7 +11425,7 @@ export function App() {
                 {' Profil'}
               </button>
             </div>
-            {eL}
+            {bodyPage}
           </div>
         </div>
       )}
@@ -11450,11 +11474,11 @@ export function App() {
                         Mensuel
                       </button>
                     </div>
-                    {V === 'month' ? oL : Gx}
+                    {V === 'month' ? monthReviewPage : weekReviewsPage}
                   </>
                 );
               } else {
-                return Gx;
+                return weekReviewsPage;
               }
             })()}
           </div>
@@ -11490,8 +11514,8 @@ export function App() {
       {activeSession && (
         <Tick>
           {(Fa) =>
-            Fa >= ux(activeSession) &&
-            Fa <= zf(activeSession) && (
+            Fa >= staleSince(activeSession) &&
+            Fa <= autoCloseAt(activeSession) && (
               <div
                 className="fixed inset-0 z-[64] flex items-end justify-center"
                 style={{
@@ -11520,18 +11544,18 @@ export function App() {
                   </p>
                   <p className="text-[11px] faint mb-4 leading-relaxed">
                     {"Sans réponse d'ici "}
-                    {Math.max(1, Math.round((zf(activeSession) - Fa) / 60000))}
+                    {Math.max(1, Math.round((autoCloseAt(activeSession) - Fa) / 60000))}
                     {
                       ' minutes, elle sera enregistrée automatiquement avec les séries déjà validées. Ton programme ne sera pas modifié.'
                     }
                   </p>
-                  <button onClick={uk} className="btn-ac w-full py-3.5 mb-2">
+                  <button onClick={keepTraining} className="btn-ac w-full py-3.5 mb-2">
                     Je m'entraîne encore
                   </button>
                   <button
                     onClick={() => {
-                      Mt((o) => {
-                        o.snoozeUntil = Date.now() + ix;
+                      updateActiveSession((o) => {
+                        o.snoozeUntil = Date.now() + snoozeMs;
                         return o;
                       });
                       setSessionMinimized(false);
@@ -11548,7 +11572,7 @@ export function App() {
                   >
                     Terminer maintenant
                   </button>
-                  <button onClick={dx} className="w-full py-2.5 text-[12.5px] sub">
+                  <button onClick={autoCloseSession} className="w-full py-2.5 text-[12.5px] sub">
                     Enregistrer avec la durée réelle
                   </button>
                 </div>
@@ -11580,7 +11604,7 @@ export function App() {
             </p>
             <button
               onClick={async () => {
-                await Ex();
+                await signOutUser();
                 wl(false);
               }}
               className="w-full rounded-2xl p-4 mb-2.5 text-left active-dim"
@@ -11595,7 +11619,7 @@ export function App() {
               </div>
             </button>
             <ConfirmButton
-              onConfirm={Ak}
+              onConfirm={resetLocalData}
               className="w-full rounded-2xl p-4 text-left"
               label="Effacer les données de cet appareil et changer de compte ?"
               style={{
@@ -11633,7 +11657,7 @@ export function App() {
           athletes={athletes}
           setSpaceSwitcherOpen={setSpaceSwitcherOpen}
           myProfile={myProfile}
-          Se={Se}
+          badges={badges}
           setSpace={setSpace}
           setTab={setTab}
           space={space}
@@ -11674,7 +11698,7 @@ export function App() {
                       if (c) {
                         setProfilePage(null);
                         setTab('friends');
-                        Fx(c);
+                        openFriend(c);
                       }
                     }}
                     className="card w-full p-3 flex items-center gap-3 text-left active-dim"
@@ -11728,7 +11752,7 @@ export function App() {
               </button>
             </div>
             <h1 className="data text-[34px] leading-none font-bold mt-2 mb-4">COMPTE</h1>
-            {dL}
+            {accountPage}
           </div>
         </div>
       )}
@@ -11777,14 +11801,17 @@ export function App() {
                       {Math.round(calorieTarget.bmi * 10) / 10}
                     </div>
                   </div>
-                  <button onClick={hg} className="text-[12px] acc font-medium py-1 shrink-0">
+                  <button
+                    onClick={openCaloriesSheet}
+                    className="text-[12px] acc font-medium py-1 shrink-0"
+                  >
                     Modifier
                   </button>
                 </div>
               </div>
             ) : (
               <button
-                onClick={hg}
+                onClick={openCaloriesSheet}
                 className="card w-full py-4 text-[14px] font-medium acc active-dim mb-2.5 flex items-center justify-center gap-2"
               >
                 <TargetIcon size={16} />
@@ -11853,7 +11880,7 @@ export function App() {
       {caloriesSheetOpen && (
         <CaloriesSheet
           weightUnit={weightUnit}
-          mg={mg}
+          applyCalorieTarget={applyCalorieTarget}
           setSettings={setSettings}
           settings={settings}
           calorieTarget={calorieTarget}
@@ -11953,9 +11980,9 @@ export function App() {
       {onboardingStep != null && (
         <OnboardingFlow
           newPassword={newPassword}
-          _x={_x}
+          saveNewPassword={saveNewPassword}
           setProgramNav={setProgramNav}
-          Ax={Ax}
+          sendPasswordReset={sendPasswordReset}
           setProgramToast={setProgramToast}
           authMode={authMode}
           setAuthMessage={setAuthMessage}
@@ -11968,14 +11995,14 @@ export function App() {
           setAuthPassword={setAuthPassword}
           setImportCode={setImportCode}
           setAuthMode={setAuthMode}
-          Px={Px}
+          signUpWithEmail={signUpWithEmail}
           authBusy={authBusy}
           setSettings={setSettings}
           setTab={setTab}
           settings={settings}
           authMessage={authMessage}
-          Tx={Tx}
-          Uu={Uu}
+          signIn={signIn}
+          finishOnboarding={finishOnboarding}
           setAuthEmail={setAuthEmail}
           passwordRecovery={passwordRecovery}
           setLibraryTab={setLibraryTab}
@@ -12051,7 +12078,7 @@ export function App() {
               }}
             />
             <button
-              onClick={Gw}
+              onClick={copyShareCode}
               className="btn-ac w-full py-3 mt-3 flex items-center justify-center gap-2"
             >
               <ClipboardListIcon size={15} /> {copyFeedback || 'Copier le code'}
@@ -12115,7 +12142,7 @@ export function App() {
               </p>
             )}
             <button
-              onClick={Ww}
+              onClick={importSharedProgram}
               disabled={!importCode.trim()}
               className="btn-ac w-full py-3 mt-3 disabled:opacity-40"
             >
@@ -12183,7 +12210,7 @@ export function App() {
                 onAddEquip={zzAddEq}
                 showRpe={settings.showRpe}
                 recent={zzRecOf(exercises)}
-                onPick={(o, u, c, p) => ak(o, u, c, p)}
+                onPick={(o, u, c, p) => swapExercise(o, u, c, p)}
                 onCancel={() => setSwapTarget(null)}
               />
             </div>
@@ -12207,10 +12234,10 @@ export function App() {
           onClose={() => setReorderMode(null)}
         />
       )}
-      {reorderMode === 'routine' && ve && Q && (
+      {reorderMode === 'routine' && currentRoutine && currentProgram && (
         <ReorderList
           title="Réorganiser"
-          initial={ve.exercises.map((o, u) => ({
+          initial={currentRoutine.exercises.map((o, u) => ({
             id: 'r' + u,
             name: o.name,
             sub:
@@ -12224,10 +12251,10 @@ export function App() {
           onClose={() => setReorderMode(null)}
         />
       )}
-      {reorderMode === 'routines' && Q && (
+      {reorderMode === 'routines' && currentProgram && (
         <ReorderList
           title="Ordre des séances"
-          initial={Q.routines.map((o, u) => ({
+          initial={currentProgram.routines.map((o, u) => ({
             id: 'rt' + u,
             name: o.name,
             sub: `${o.exercises.length} exo${o.exercises.length > 1 ? 's' : ''}`,
@@ -12236,13 +12263,13 @@ export function App() {
           onClose={() => setReorderMode(null)}
         />
       )}
-      {Fn && (
+      {photoToDelete && (
         <div
           className="fixed inset-0 z-50 flex flex-col"
           style={{
             background: 'rgba(0,0,0,0.93)',
           }}
-          onClick={() => Su(null)}
+          onClick={() => setPhotoToDelete(null)}
         >
           <div
             className="flex items-center justify-between px-5 py-4"
@@ -12254,10 +12281,10 @@ export function App() {
                 color: '#fff',
               }}
             >
-              {Ds ? formatLongDate(Ds.date) : ''}
+              {bodyEntryForPhoto ? formatLongDate(bodyEntryForPhoto.date) : ''}
             </span>
             <button
-              onClick={() => Su(null)}
+              onClick={() => setPhotoToDelete(null)}
               style={{
                 color: '#fff',
               }}
@@ -12266,9 +12293,9 @@ export function App() {
             </button>
           </div>
           <div className="flex-1 flex items-center justify-center px-3 min-h-0">
-            {photoCache[Fn] && (
+            {photoCache[photoToDelete] && (
               <img
-                src={photoCache[Fn]}
+                src={photoCache[photoToDelete]}
                 alt=""
                 className="max-w-full max-h-full object-contain rounded-xl"
                 onClick={(o) => o.stopPropagation()}
@@ -12276,16 +12303,16 @@ export function App() {
             )}
           </div>
           <div className="py-4 px-5 text-center" onClick={(o) => o.stopPropagation()}>
-            {Ds && (
+            {bodyEntryForPhoto && (
               <div className="mb-3">
-                {Ds.weight != null && (
+                {bodyEntryForPhoto.weight != null && (
                   <div
                     className="data text-2xl"
                     style={{
                       color: '#fff',
                     }}
                   >
-                    {Ds.weight}{' '}
+                    {bodyEntryForPhoto.weight}{' '}
                     <span
                       className="text-sm"
                       style={{
@@ -12296,22 +12323,22 @@ export function App() {
                     </span>
                   </div>
                 )}
-                {Object.keys(Ds.vals || {}).length > 0 && (
+                {Object.keys(bodyEntryForPhoto.vals || {}).length > 0 && (
                   <div
                     className="text-[12px] mt-1"
                     style={{
                       color: '#bbb',
                     }}
                   >
-                    {BODY_MEASURES.filter((o) => Ds.vals[o.id] != null)
-                      .map((o) => `${o.l} ${Ds.vals[o.id]}`)
+                    {BODY_MEASURES.filter((o) => bodyEntryForPhoto.vals[o.id] != null)
+                      .map((o) => `${o.l} ${bodyEntryForPhoto.vals[o.id]}`)
                       .join(' · ')}
                   </div>
                 )}
               </div>
             )}
             <ConfirmButton
-              onConfirm={() => xk(Fn)}
+              onConfirm={() => deleteBodyPhoto(photoToDelete)}
               className="text-[13px]"
               label="Supprimer cette photo ?"
             >
@@ -12331,14 +12358,14 @@ export function App() {
           activeSession={activeSession}
           setKeepUnvalidatedSets={setKeepUnvalidatedSets}
           sessionReviewDraft={sessionReviewDraft}
-          cx={cx}
+          cancelSession={cancelSession}
           renderNow={renderNow}
-          Gn={Gn}
+          sessionStats={sessionStats}
           weightUnit={weightUnit}
           Ms={Ms}
           nk={nk}
-          Of={Of}
-          ok={ok}
+          setHasData={setHasData}
+          finishSession={finishSession}
           setFinishSheetOpen={setFinishSheetOpen}
           setSaveToProgram={setSaveToProgram}
           settings={settings}
@@ -12450,7 +12477,7 @@ export function App() {
             <div className="nav-brand" aria-hidden="true">
               FONTE
             </div>
-            {pL.map((o) => {
+            {navItems.map((o) => {
               let U_ = o.icon;
               let c = tab === o.id;
               return (
@@ -12491,13 +12518,13 @@ export function App() {
                     {(() => {
                       let p =
                         o.id === 'profile'
-                          ? Se.friends
+                          ? badges.friends
                           : o.id === 'programs'
-                            ? Se.progs
+                            ? badges.progs
                             : o.id === 'athletes'
-                              ? Se.athMsgs
+                              ? badges.athMsgs
                               : o.id === 'mycoach'
-                                ? Se.msgs + Se.requests
+                                ? badges.msgs + badges.requests
                                 : 0;
                       if (p <= 0) {
                         return null;

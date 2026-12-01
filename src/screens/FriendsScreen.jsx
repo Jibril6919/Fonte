@@ -16,17 +16,17 @@ export function FriendsScreen({
   blockedUsers,
   setFriendsView,
   setFriendPeriod,
-  Dk,
+  saveProfile,
   selectedFriend,
   friendSearchResults,
   incomingRequests,
   Fg,
-  Fk,
+  sendFriendRequest,
   setFriendDataTab,
-  Fx,
+  openFriend,
   setFriendsMessage,
-  Hk,
-  iL,
+  copyFriendProgram,
+  pickAvatar,
   profileDraft,
   friendDataLoading,
   setProfileDraft,
@@ -34,17 +34,17 @@ export function FriendsScreen({
   kf,
   socialBusy,
   friendsView,
-  Mx,
+  searchUsers,
   setFriendSearch,
   setExpandedFriendWorkoutId,
-  Ok,
+  acceptFriendRequest,
   setSelectedFriend,
   myProfile,
-  Se,
+  badges,
   settings,
   friendsList,
   user,
-  Vf,
+  removeFriendship,
   friendPeriod,
   outgoingRequests,
   setFriendData,
@@ -57,7 +57,7 @@ export function FriendsScreen({
       <ScreenHeader
         title="Amis"
         onMenu={user ? () => setSpaceSwitcherOpen(true) : null}
-        badge={Se.coaching}
+        badge={badges.coaching}
       />
       <div className="px-5">
         {friendsView === 'friend' && selectedFriend ? (
@@ -421,7 +421,7 @@ export function FriendsScreen({
                                   </div>
                                 </div>
                                 <button
-                                  onClick={() => Hk(v)}
+                                  onClick={() => copyFriendProgram(v)}
                                   className="btn-ac px-3 py-1.5 text-[13px] shrink-0"
                                 >
                                   Copier
@@ -467,7 +467,7 @@ export function FriendsScreen({
                     type="file"
                     accept="image/*"
                     className="hidden"
-                    onChange={(o) => iL(o.target.files?.[0])}
+                    onChange={(o) => pickAvatar(o.target.files?.[0])}
                   />
                 </label>
                 {profileDraft.avatar && (
@@ -517,7 +517,7 @@ export function FriendsScreen({
             )}
             <div className="flex gap-2">
               <button
-                onClick={Dk}
+                onClick={saveProfile}
                 disabled={socialBusy}
                 className="btn-ac flex-1 py-2.5 disabled:opacity-50"
               >
@@ -553,7 +553,7 @@ export function FriendsScreen({
                   onChange={(o) => setFriendSearch(o.target.value)}
                   onKeyDown={(o) => {
                     if (o.key === 'Enter') {
-                      Mx();
+                      searchUsers();
                     }
                   }}
                   placeholder="Pseudo de ton ami"
@@ -562,7 +562,7 @@ export function FriendsScreen({
                   className="tinput flex-1 min-w-0"
                 />
                 <button
-                  onClick={Mx}
+                  onClick={searchUsers}
                   disabled={socialBusy}
                   className="btn-ac px-4 disabled:opacity-50"
                 >
@@ -584,7 +584,7 @@ export function FriendsScreen({
                         <span className="text-[11px] faint px-2">Déjà en lien</span>
                       ) : (
                         <button
-                          onClick={() => Fk(o.id)}
+                          onClick={() => sendFriendRequest(o.id)}
                           disabled={socialBusy}
                           className="text-[12px] font-medium acc px-2 py-1 active-dim disabled:opacity-50"
                         >
@@ -622,14 +622,14 @@ export function FriendsScreen({
                       <Avatar src={o.avatar} name={o.username} size={40} />
                       <span className="text-[14px] flex-1 truncate">@{o.username}</span>
                       <button
-                        onClick={() => Ok(o.friendshipId)}
+                        onClick={() => acceptFriendRequest(o.friendshipId)}
                         disabled={socialBusy}
                         className="btn-ac px-3 py-1.5 text-[13px] disabled:opacity-50"
                       >
                         Accepter
                       </button>
                       <button
-                        onClick={() => Vf(o.friendshipId)}
+                        onClick={() => removeFriendship(o.friendshipId)}
                         disabled={socialBusy}
                         className="text-[12px] sub px-1.5 disabled:opacity-50"
                       >
@@ -657,7 +657,7 @@ export function FriendsScreen({
                 {friendsList.map((o) => (
                   <div key={o.friendshipId} className="card flex items-center gap-3 p-3">
                     <button
-                      onClick={() => Fx(o)}
+                      onClick={() => openFriend(o)}
                       className="flex items-center gap-3 flex-1 min-w-0 text-left active-dim"
                     >
                       <Avatar src={o.avatar} name={o.username} size={44} />
@@ -668,7 +668,7 @@ export function FriendsScreen({
                       <ChevronRightIcon size={15} className="faint shrink-0" />
                     </button>
                     <ConfirmButton
-                      onConfirm={() => Vf(o.friendshipId)}
+                      onConfirm={() => removeFriendship(o.friendshipId)}
                       className="text-[11px] faint px-2 py-1 shrink-0"
                       label="Retirer ?"
                     >
@@ -691,7 +691,7 @@ export function FriendsScreen({
                       <span className="text-[14px] flex-1 truncate">@{o.username}</span>
                       <span className="text-[11px] faint">En attente</span>
                       <button
-                        onClick={() => Vf(o.friendshipId)}
+                        onClick={() => removeFriendship(o.friendshipId)}
                         disabled={socialBusy}
                         className="text-[12px] sub px-1.5 disabled:opacity-50"
                       >

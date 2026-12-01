@@ -18,11 +18,11 @@ export function ExerciseDetailScreen({
   history,
   kw,
   ll,
-  ls,
+  updateExerciseDraft,
   setExerciseHistoryFilter,
   weightUnit,
   setExerciseDirty,
-  nt,
+  exerciseView,
   o,
   muscleOptions,
   setExerciseDraft,
@@ -34,8 +34,8 @@ export function ExerciseDetailScreen({
   setLastOpenedExerciseId,
   setExerciseHistoryLimit,
   setExerciseNoteDraft,
-  Yk,
-  zx,
+  closeExercise,
+  saveExerciseDraft,
   zzAddEq,
   zzChart,
   zzClash,
@@ -49,7 +49,7 @@ export function ExerciseDetailScreen({
 }) {
   return (
     <div className="px-5 pt-5 pb-32">
-      <button onClick={Yk} className="flex items-center gap-1 text-[13px] sub mb-4">
+      <button onClick={closeExercise} className="flex items-center gap-1 text-[13px] sub mb-4">
         <ChevronLeftIcon size={15} />
         {' Exercices'}
       </button>
@@ -61,7 +61,7 @@ export function ExerciseDetailScreen({
       >
         {u && <HeartPulseIcon size={20} className="acc" />}
         {c && <TimerIcon size={20} className="acc" />}
-        {nt.name}
+        {exerciseView.name}
       </h1>
       <p className="text-xs sub mb-5">
         {o.sessions}
@@ -77,9 +77,9 @@ export function ExerciseDetailScreen({
       <div className="lbl mb-2">Nom</div>
       <div className="card p-4 mb-5">
         <input
-          value={nt.name || ''}
+          value={exerciseView.name || ''}
           onChange={(zq) =>
-            ls({
+            updateExerciseDraft({
               name: zq.target.value,
             })
           }
@@ -93,9 +93,9 @@ export function ExerciseDetailScreen({
               color: '#E5484D',
             }}
           >
-            {!String(nt.name || '').trim()
+            {!String(exerciseView.name || '').trim()
               ? 'Le nom ne peut pas être vide.'
-              : zzIsS(nt) && zzIsS(zzClash(nt))
+              : zzIsS(exerciseView) && zzIsS(zzClash(exerciseView))
                 ? 'Un autre exercice porte déjà ce nom avec ce matériel.'
                 : 'Un autre exercice porte déjà ce nom.'}
           </p>
@@ -122,9 +122,15 @@ export function ExerciseDetailScreen({
                 l: 'Durée',
               },
             ]}
-            value={nt.kind === 'cardio' ? 'cardio' : nt.kind === 'timed' ? 'timed' : 'strength'}
+            value={
+              exerciseView.kind === 'cardio'
+                ? 'cardio'
+                : exerciseView.kind === 'timed'
+                  ? 'timed'
+                  : 'strength'
+            }
             onChange={(p) =>
-              ls((m) => ({
+              updateExerciseDraft((m) => ({
                 kind: p,
                 cardioType: p === 'cardio' ? m.cardioType || 'tapis' : null,
                 muscle: p === 'cardio' ? m.muscle : m.muscle || 'autre',
@@ -146,13 +152,13 @@ export function ExerciseDetailScreen({
                 <button
                   key={p.id}
                   onClick={() =>
-                    ls({
+                    updateExerciseDraft({
                       cardioType: p.id,
                     })
                   }
                   className="pill"
                   style={
-                    nt.cardioType === p.id
+                    exerciseView.cardioType === p.id
                       ? {
                           background: 'var(--ac)',
                           color: 'var(--onac)',
@@ -170,9 +176,9 @@ export function ExerciseDetailScreen({
             <div className="lbl mb-1.5">Muscle (optionnel)</div>
             <MusclePicker
               muscles={muscleOptions}
-              value={nt.muscle}
+              value={exerciseView.muscle}
               onChange={(p) =>
-                ls({
+                updateExerciseDraft({
                   muscle: p,
                 })
               }
@@ -193,9 +199,9 @@ export function ExerciseDetailScreen({
               <div className="lbl mb-1.5">Groupe musculaire</div>
               <MusclePicker
                 muscles={muscleOptions}
-                value={nt.muscle}
+                value={exerciseView.muscle}
                 onChange={(p) =>
-                  ls({
+                  updateExerciseDraft({
                     muscle: p,
                   })
                 }
@@ -211,9 +217,9 @@ export function ExerciseDetailScreen({
               <div className="lbl mb-1.5">Équipement</div>
               <EquipmentPicker
                 equips={zzEqAll}
-                value={nt.equip}
+                value={exerciseView.equip}
                 onChange={(p) =>
-                  ls({
+                  updateExerciseDraft({
                     equip: p,
                   })
                 }
@@ -254,9 +260,11 @@ export function ExerciseDetailScreen({
         ) : (
           (() => {
             let zc = zzChart(
-              exercises.some((zq) => zq.id === nt.id) ? '#' + nt.id : nt,
+              exercises.some((zq) => zq.id === exerciseView.id)
+                ? '#' + exerciseView.id
+                : exerciseView,
               zzSel,
-              nt.id,
+              exerciseView.id,
             );
             let zp = (zq) =>
               zzSetSel({
@@ -479,7 +487,9 @@ export function ExerciseDetailScreen({
         )}
       </div>
       {(() => {
-        let p = zzM(exercises.some((zq) => zq.id === nt.id) ? '#' + nt.id : nt);
+        let p = zzM(
+          exercises.some((zq) => zq.id === exerciseView.id) ? '#' + exerciseView.id : exerciseView,
+        );
         let m = history
           .map((_) => {
             let v = _.exercises.find((k) => p(k));
@@ -634,9 +644,9 @@ export function ExerciseDetailScreen({
           <input
             type="url"
             inputMode="url"
-            value={nt.video || ''}
+            value={exerciseView.video || ''}
             onChange={(p) =>
-              ls({
+              updateExerciseDraft({
                 video: p.target.value,
               })
             }
@@ -647,10 +657,12 @@ export function ExerciseDetailScreen({
             }}
           />
         </div>
-        {nt.video && nt.video.trim() && (
+        {exerciseView.video && exerciseView.video.trim() && (
           <a
             href={
-              nt.video.trim().match(/^https?:\/\//) ? nt.video.trim() : 'https://' + nt.video.trim()
+              exerciseView.video.trim().match(/^https?:\/\//)
+                ? exerciseView.video.trim()
+                : 'https://' + exerciseView.video.trim()
             }
             target="_blank"
             rel="noopener noreferrer"
@@ -708,7 +720,7 @@ export function ExerciseDetailScreen({
       >
         <div className="max-w-md mx-auto">
           <button
-            onClick={zx}
+            onClick={saveExerciseDraft}
             disabled={!exerciseDirty || zzDup}
             className="btn-ac w-full py-3.5 disabled:opacity-45"
           >
@@ -740,7 +752,7 @@ export function ExerciseDetailScreen({
             <button
               onClick={() => {
                 ll(false);
-                zx();
+                saveExerciseDraft();
               }}
               className="btn-ac w-full py-3 mb-2"
             >
