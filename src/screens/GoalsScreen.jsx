@@ -324,6 +324,16 @@ export function GoalsScreen({
     if (g.auto === 'review') onOpenReview();
   };
 
+  // coche d'un objectif en quantité : met d'un coup la cible (ex : 10 000 pas) ; si c'est déjà
+  // atteint, remet le jour à zéro. Par semaine : complète ce qui manque sur la semaine.
+  const fillQty = (g, p) => {
+    const todayVal = Number((log[k] && log[k].v && log[k].v[g.id]) || 0);
+    setLog((l) =>
+      p.done
+        ? addToLog(l, k, g.id, 0, true)
+        : addToLog(l, k, g.id, todayVal + (p.target - p.value), true),
+    );
+  };
   const checkedOn = (g) => !!(log[k] && log[k].v && log[k].v[g.id] > 0);
   const row = (g) => {
     const p = goalProgress(g, ctx);
@@ -394,6 +404,33 @@ export function GoalsScreen({
               <CheckIcon size={16} strokeWidth={3} />
             </button>
           ) : g.kind === 'qty' ? (
+            <button
+              onClick={() => fillQty(g, p)}
+              className="chk shrink-0"
+              style={
+                p.done
+                  ? { background: 'var(--ac)', borderColor: 'var(--ac)', color: 'var(--onac)' }
+                  : {}
+              }
+              aria-label={p.done ? 'Remettre à zéro' : 'Objectif atteint'}
+            >
+              <CheckIcon size={16} strokeWidth={3} />
+            </button>
+          ) : (
+            <span
+              className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+              style={
+                p.done
+                  ? { background: 'var(--ac)', color: 'var(--onac)' }
+                  : { border: '1.5px dashed var(--hairline2)', color: 'var(--faint)' }
+              }
+            >
+              {p.done ? <CheckIcon size={16} strokeWidth={3} /> : <ChevronRightIcon size={15} />}
+            </span>
+          )}
+        </div>
+        {!manage && g.kind === 'qty' && (
+          <div className="flex items-center gap-3 mt-2.5">
             <div className="flex items-center gap-1 shrink-0">
               <button
                 onClick={() => setLog((l) => addToLog(l, k, g.id, -(g.step || 1)))}
@@ -440,32 +477,36 @@ export function GoalsScreen({
                 <PlusIcon size={14} />
               </button>
             </div>
-          ) : (
-            <span
-              className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
-              style={
-                p.done
-                  ? { background: 'var(--ac)', color: 'var(--onac)' }
-                  : { border: '1.5px dashed var(--hairline2)', color: 'var(--faint)' }
-              }
-            >
-              {p.done ? <CheckIcon size={16} strokeWidth={3} /> : <ChevronRightIcon size={15} />}
-            </span>
-          )}
-        </div>
-        {!manage && (g.kind === 'qty' || (g.kind === 'check' && p.target > 1)) && (
-          <div
-            className="h-1.5 rounded-full overflow-hidden mt-2.5"
-            style={{ background: 'var(--surface2)' }}
-          >
             <div
-              className="h-full rounded-full"
-              style={{
-                width: Math.round(ratio * 100) + '%',
-                background: 'var(--ac)',
-                transition: 'width .25s ease',
-              }}
-            />
+              className="h-1.5 rounded-full overflow-hidden flex-1"
+              style={{ background: 'var(--surface2)' }}
+            >
+              <div
+                className="h-full rounded-full"
+                style={{
+                  width: Math.round(ratio * 100) + '%',
+                  background: 'var(--ac)',
+                  transition: 'width .25s ease',
+                }}
+              />
+            </div>
+          </div>
+        )}
+        {!manage && g.kind === 'check' && p.target > 1 && (
+          <div className="flex mt-2.5">
+            <div
+              className="h-1.5 rounded-full overflow-hidden flex-1"
+              style={{ background: 'var(--surface2)' }}
+            >
+              <div
+                className="h-full rounded-full"
+                style={{
+                  width: Math.round(ratio * 100) + '%',
+                  background: 'var(--ac)',
+                  transition: 'width .25s ease',
+                }}
+              />
+            </div>
           </div>
         )}
       </div>

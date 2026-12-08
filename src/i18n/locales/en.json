@@ -1357,7 +1357,9 @@
   "La cible au-dessus vaut pour les jours on (entraînement). Active ceci pour en mettre une autre les jours off (repos). Ex : 3 L les jours on, 2,5 L les jours off.": "The target above is for on days (training). Turn this on to set another one for off days (rest). E.g. 3 L on on days, 2.5 L on off days.",
   "Créer mon propre objectif": "Create my own goal",
   "Ton nom, ta cible, chaque jour ou chaque semaine": "Your name, your target, every day or every week",
-  "{0} / {1} fois cette semaine": "{0} / {1} times this week"
+  "{0} / {1} fois cette semaine": "{0} / {1} times this week",
+  "Remettre à zéro": "Reset to zero",
+  "Objectif atteint": "Goal reached"
  },
  "pat": {
   ": ta cible ne descend jamais sous {0}": ": your target never goes below {0}",
