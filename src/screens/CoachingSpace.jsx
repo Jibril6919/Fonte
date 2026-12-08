@@ -1,5 +1,6 @@
 // Écran sorti de App.jsx par scripts/extract-screen.cjs : même rendu qu'avant.
 // Les props sont les variables de App dont l'écran a besoin (noms d'origine, à renommer petit à petit).
+import { GoalsReport } from '../components/GoalsReport';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { Avatar, ConfirmButton, NumberInput, Toggle } from '../components/ui';
 import { ChevronLeftIcon, ChevronRightIcon, PencilIcon, PlusIcon, XIcon } from 'lucide-react';
@@ -2266,6 +2267,11 @@ export function CoachingSpace({
                                           ? formatMonthYear(F.monthStart)
                                           : capitalize(weekLabel(F.weekStart))}
                                       </div>
+                                      {F.goalsSnap && (
+                                        <div className="mb-2.5">
+                                          <GoalsReport snap={F.goalsSnap} month={we} />
+                                        </div>
+                                      )}
                                       {fe
                                         .filter((Z) => (F.fields || {})[Z.id])
                                         .map((Z) => (

@@ -137,3 +137,27 @@ describe('objectifs : case à cocher plusieurs fois par semaine', () => {
     expect(goalProgress(g, { k: TUE, mode: 'on', log }).done).toBe(true);
   });
 });
+
+describe('objectifs : rapport pour le bilan', () => {
+  it('compte les jours atteints, les jours parfaits et le point faible', async () => {
+    const { goalsReport, weekKeys: wk } = await import('../../src/lib/goals');
+    let log = {};
+    for (const k of ['2026-12-07', '2026-12-08', '2026-12-09']) log = addToLog(log, k, 'w', 3);
+    const history = [{ date: at('2026-12-07') }]; // séance lundi seulement
+    const ctxOf = (k) => ({
+      k,
+      mode: dayMode(k, { log, history, program: prog }).mode,
+      log,
+      history,
+      reviews: [],
+    });
+    const r = goalsReport([water, sess, review], ctxOf, wk(at(TUE)), '2026-12-10');
+    expect(r.days).toBe(4); // lundi → jeudi
+    expect(r.daily.find((x) => x.id === 'w')).toMatchObject({ hit: 3, of: 4 });
+    // séance : jours on = lundi, mardi, jeudi (programme) → 1 / 3
+    expect(r.daily.find((x) => x.id === 's')).toMatchObject({ hit: 1, of: 3 });
+    expect(r.weekly[0]).toMatchObject({ hit: 0, of: 1 });
+    expect(r.perfect).toBe(2); // lundi (eau + séance) et mercredi (jour off : eau seule)
+    expect(r.worst).toBe('r'); // bilan pas fait = 0 / 1
+  });
+});

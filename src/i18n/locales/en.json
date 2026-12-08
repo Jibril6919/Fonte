@@ -1359,7 +1359,17 @@
   "Ton nom, ta cible, chaque jour ou chaque semaine": "Your name, your target, every day or every week",
   "{0} / {1} fois cette semaine": "{0} / {1} times this week",
   "Remettre à zéro": "Reset to zero",
-  "Objectif atteint": "Goal reached"
+  "Objectif atteint": "Goal reached",
+  "Objectifs de la semaine": "Goals of the week",
+  "Objectifs du mois": "Goals of the month",
+  "Mettre à jour": "Update",
+  "Pas atteint": "Not reached",
+  "Ces chiffres seront enregistrés avec ton bilan, puis figés.": "These numbers will be saved with your review, then frozen.",
+  "{0} / {1} sem.": "{0} / {1} wk",
+  "{0} jour parfait sur {1} · {2} on · {3} off": "{0} perfect day out of {1} · {2} on · {3} off",
+  "{0} jours parfaits sur {1} · {2} on · {3} off": "{0} perfect days out of {1} · {2} on · {3} off",
+  "jour parfait": "perfect day",
+  "jours parfaits": "perfect days"
  },
  "pat": {
   ": ta cible ne descend jamais sous {0}": ": your target never goes below {0}",
@@ -1454,6 +1464,8 @@
   "formule {0} kcal": "formula {0} kcal",
   "{0} kcal répartis / {1}": "{0} kcal allocated / {1}",
   "{0} kcal répartis": "{0} kcal allocated",
-  "{0} de {1} pas effectué": "{0} ({1}) not done"
+  "{0} de {1} pas effectué": "{0} ({1}) not done",
+  "Figé le {0}": "Frozen on {0}",
+  "À travailler : {0} ({1})": "To work on: {0} ({1})"
  }
 }

@@ -1,7 +1,7 @@
 {
   "name": "fonte",
   "private": true,
-  "version": "178.0.0",
+  "version": "179.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

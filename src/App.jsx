@@ -167,6 +167,13 @@ import { ProfileScreen } from './screens/ProfileScreen';
 import { FriendsScreen } from './screens/FriendsScreen';
 import { WorkoutScreen } from './screens/WorkoutScreen';
 import { GoalsScreen } from './screens/GoalsScreen';
+import { GoalsReport } from './components/GoalsReport';
+import {
+  dayMode as zzGoalDayMode,
+  goalsReport,
+  monthKeys,
+  weekKeys as zzGoalWeekKeys,
+} from './lib/goals';
 import { ExerciseDetailScreen } from './screens/ExerciseDetailScreen';
 import { RoutineScreen } from './screens/RoutineScreen';
 import { ProgramScreen } from './screens/ProgramScreen';
@@ -5287,6 +5294,29 @@ export function App() {
     reviews.forEach((u) => o.add(u.weekStart));
     return [...o].sort((u, c) => c - u);
   }, [reviews]);
+  // rapport des objectifs pour un bilan (null si le module Objectifs est coupé ou vide)
+  let zzGoalSnap = (keys, extraReview) => {
+    if (!settings.goalsOn || !(settings.goals || []).length) {
+      return null;
+    }
+    let log = settings.goalLog || {};
+    let revs = extraReview ? [...reviews, extraReview] : reviews;
+    let ctxOf = (k) => ({
+      k,
+      mode: zzGoalDayMode(k, {
+        log,
+        history,
+        program: followedProgram,
+      }).mode,
+      log,
+      history,
+      reviews: revs,
+      dietOk: zzGoalDietOk,
+    });
+    return goalsReport(settings.goals, ctxOf, keys, dateKey(Date.now()));
+  };
+  let zzWeekSnap = (w) => zzGoalSnap(zzGoalWeekKeys(w), { weekStart: w });
+  let zzMonthSnap = (m) => zzGoalSnap(monthKeys(m));
   let openWeekReview = (o) => {
     let u = reviews.find((c) => c.weekStart === o);
     setWeekReviewDraft(
@@ -5306,8 +5336,11 @@ export function App() {
         o[u.id] = c;
       }
     });
+    let zSnap = zzWeekSnap(editingWeekReview);
     setReviews((u) => {
       let c = u.filter((p) => p.weekStart !== editingWeekReview);
+      let old = u.find((p) => p.weekStart === editingWeekReview);
+      let gs = (old && old.goalsSnap) || zSnap;
       if (Object.keys(o).length) {
         return [
           ...c,
@@ -5315,6 +5348,7 @@ export function App() {
             id: uid(),
             weekStart: editingWeekReview,
             fields: o,
+            ...(gs ? { goalsSnap: gs } : {}),
           },
         ];
       } else {
@@ -7748,8 +7782,11 @@ export function App() {
         o[u.id] = c;
       }
     });
+    let zSnap = zzMonthSnap(E);
     setMonthReviews((u) => {
       let c = u.filter((p) => p.monthStart !== E);
+      let old = u.find((p) => p.monthStart === E);
+      let gs = (old && old.goalsSnap) || zSnap;
       if (Object.keys(o).length) {
         return [
           ...c,
@@ -7757,6 +7794,7 @@ export function App() {
             id: uid(),
             monthStart: E,
             fields: o,
+            ...(gs ? { goalsSnap: gs } : {}),
           },
         ];
       } else {
@@ -7816,6 +7854,11 @@ export function App() {
             </div>
             {c ? (
               <div className="mt-3 space-y-2.5">
+                {u && u.goalsSnap ? (
+                  <GoalsReport month snap={u.goalsSnap} />
+                ) : (
+                  <GoalsReport month snap={zzMonthSnap(o)} live />
+                )}
                 {MONTH_REVIEW_FIELDS.map((v) => (
                   <div key={v.id}>
                     <div className="lbl mb-1">{v.l}</div>
@@ -7853,6 +7896,24 @@ export function App() {
               </div>
             ) : u ? (
               <div className="mt-3 space-y-2">
+                {u.goalsSnap && (
+                  <GoalsReport
+                    month
+                    snap={u.goalsSnap}
+                    onRefresh={
+                      settings.goalsOn
+                        ? () =>
+                            setMonthReviews((x) =>
+                              x.map((w) =>
+                                w.monthStart === o
+                                  ? { ...w, goalsSnap: zzMonthSnap(o) || w.goalsSnap }
+                                  : w,
+                              ),
+                            )
+                        : null
+                    }
+                  />
+                )}
                 {MONTH_REVIEW_FIELDS.filter((v) => u.fields[v.id]).map((v) => (
                   <div key={v.id}>
                     <div className="lbl mb-0.5">{v.l}</div>
@@ -7917,6 +7978,11 @@ export function App() {
             </div>
             {p ? (
               <div className="mt-3 space-y-3">
+                {u && u.goalsSnap ? (
+                  <GoalsReport snap={u.goalsSnap} />
+                ) : (
+                  <GoalsReport snap={zzWeekSnap(o)} live />
+                )}
                 {WEEK_REVIEW_FIELDS.map((x) => (
                   <div key={x.id}>
                     <div className="lbl mb-1.5">{x.l}</div>
@@ -7964,6 +8030,23 @@ export function App() {
             ) : (
               u && (
                 <div className="mt-3 space-y-2.5">
+                  {u.goalsSnap && (
+                    <GoalsReport
+                      snap={u.goalsSnap}
+                      onRefresh={
+                        settings.goalsOn
+                          ? () =>
+                              setReviews((x) =>
+                                x.map((w) =>
+                                  w.weekStart === o
+                                    ? { ...w, goalsSnap: zzWeekSnap(o) || w.goalsSnap }
+                                    : w,
+                                ),
+                              )
+                          : null
+                      }
+                    />
+                  )}
                   {WEEK_REVIEW_FIELDS.filter((x) => u.fields[x.id]).map((x) => (
                     <div key={x.id}>
                       <div className="lbl mb-0.5">{x.l}</div>

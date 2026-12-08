@@ -216,3 +216,74 @@ export function goalStreak(goals, ctxOf, todayKey) {
 /** Affichage d'un nombre : 2,5 L · 10 000 pas */
 export const fmtQty = (n, unit, loc = 'fr-FR') =>
   Number(n || 0).toLocaleString(loc, { maximumFractionDigits: 2 }) + (unit ? ' ' + unit : '');
+
+/** Les clés de jour d'un mois (t = n'importe quel moment du mois) */
+export function monthKeys(t) {
+  const d = new Date(t);
+  const n = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  return Array.from({ length: n }, (_, i) =>
+    dateKey(new Date(d.getFullYear(), d.getMonth(), i + 1, 12).getTime()),
+  );
+}
+
+/**
+ * Rapport des objectifs sur une période (semaine ou mois), pour le bilan. Il est enregistré avec
+ * le bilan (« figé ») : changer un objectif plus tard ne modifie pas les anciens bilans.
+ * Seuls les jours passés et aujourd'hui comptent.
+ * @returns { at, days, on, off, perfect, daily: [{ id, name, icon, hit, of }],
+ *            weekly: [{ id, name, icon, hit, of, value?, target? }], worst } ou null sans objectif
+ */
+export function goalsReport(goals, ctxOf, keys, todayKey) {
+  if (!goals || goals.length === 0) return null;
+  const ks = keys.filter((k) => k <= todayKey);
+  const daily = goals.filter((g) => g.period !== 'week');
+  const weekly = goals.filter((g) => g.period === 'week');
+  const pick = (g) => ({ id: g.id, name: g.name, icon: g.icon || '✅', hit: 0, of: 0 });
+  const d = daily.map(pick);
+  let on = 0;
+  let off = 0;
+  let perfect = 0;
+  const lastOfWeek = new Map(); // semaine -> dernier jour compté
+  for (const k of ks) {
+    const ctx = ctxOf(k);
+    if (ctx.mode === 'on') on++;
+    else off++;
+    let any = false;
+    let all = true;
+    daily.forEach((g, i) => {
+      if (!goalApplies(g, ctx.mode)) return;
+      any = true;
+      d[i].of++;
+      if (goalProgress(g, ctx).done) d[i].hit++;
+      else all = false;
+    });
+    if (any && all) perfect++;
+    lastOfWeek.set(startOfWeek(keyTime(k)), k);
+  }
+  const weeks = [...lastOfWeek.values()];
+  const w = weekly.map((g) => {
+    const r = pick(g);
+    for (const k of weeks) {
+      const p = goalProgress(g, ctxOf(k));
+      r.of++;
+      if (p.done) r.hit++;
+      if (weeks.length === 1) {
+        r.value = p.value;
+        r.target = p.target;
+      }
+    }
+    return r;
+  });
+  const all = [...d, ...w].filter((x) => x.of > 0 && x.hit < x.of);
+  all.sort((a, b) => a.hit / a.of - b.hit / b.of);
+  return {
+    at: Date.now(),
+    days: ks.length,
+    on,
+    off,
+    perfect,
+    daily: d.filter((x) => x.of > 0),
+    weekly: w,
+    worst: all.length ? all[0].id : null,
+  };
+}
