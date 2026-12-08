@@ -150,7 +150,8 @@ export function goalProgress(g, ctx) {
     }
     unknown = !seen;
   } else if (g.kind === 'check') {
-    value = keys.some((k) => logged(k) > 0) ? 1 : 0;
+    // par semaine : nombre de jours cochés (ex : étirements 3 fois par semaine)
+    value = keys.filter((k) => logged(k) > 0).length;
   } else {
     value = keys.reduce((s, k) => s + logged(k), 0);
   }

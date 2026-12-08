@@ -1346,7 +1346,18 @@
   "Objectifs du jour ou de la semaine (eau, pas, diète, séance, bilan…), différents les jours on et les jours off. Prend la place de Programmes dans la barre du bas : Programmes passe dans le menu ☰. Désactiver les masque sans supprimer ton suivi.": "Daily or weekly goals (water, steps, diet, workout, review…), different on on days and off days. Takes the place of Programs in the bottom bar: Programs moves to the ☰ menu. Turning it off hides them without deleting your tracking.",
   "Tes programmes et tes séances": "Your programs and workouts",
   "Menu": "Menu",
-  "Espaces": "Spaces"
+  "Espaces": "Spaces",
+  "PROGRAMMES": "PROGRAMS",
+  "Tes séances, objectifs, suivi et amis": "Your workouts, goals, tracking and friends",
+  "Combien de fois par semaine": "How many times per week",
+  "Cible de la semaine": "Weekly target",
+  "Cible par jour": "Daily target",
+  "Ex : étirements 3 fois par semaine. Tu coches le jour où tu le fais.": "E.g. stretching 3 times a week. Check it on the day you do it.",
+  "Les quantités notées chaque jour s’additionnent sur la semaine. Ex : 50 km de vélo par semaine.": "Amounts logged each day add up over the week. E.g. 50 km of cycling per week.",
+  "La cible au-dessus vaut pour les jours on (entraînement). Active ceci pour en mettre une autre les jours off (repos). Ex : 3 L les jours on, 2,5 L les jours off.": "The target above is for on days (training). Turn this on to set another one for off days (rest). E.g. 3 L on on days, 2.5 L on off days.",
+  "Créer mon propre objectif": "Create my own goal",
+  "Ton nom, ta cible, chaque jour ou chaque semaine": "Your name, your target, every day or every week",
+  "{0} / {1} fois cette semaine": "{0} / {1} times this week"
  },
  "pat": {
   ": ta cible ne descend jamais sous {0}": ": your target never goes below {0}",

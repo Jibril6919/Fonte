@@ -9709,6 +9709,7 @@ export function App() {
           badges={badges}
           setSpace={setSpace}
           setTab={setTab}
+          tab={tab}
           space={space}
           myCoach={myCoach}
           user={user}

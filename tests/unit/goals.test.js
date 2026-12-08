@@ -126,3 +126,14 @@ describe('objectifs : bilan du jour et série', () => {
     expect(goalStreak([water], ctxOf, TUE)).toBe(3); // aujourd'hui pas encore fini : la série tient
   });
 });
+
+describe('objectifs : case à cocher plusieurs fois par semaine', () => {
+  it('étirements 3 fois par semaine : compte les jours cochés', () => {
+    const g = { id: 'e', kind: 'check', target: 3, period: 'week' };
+    let log = addToLog({}, '2026-12-07', 'e', 1, true);
+    log = addToLog(log, TUE, 'e', 1, true);
+    expect(goalProgress(g, { k: TUE, mode: 'on', log })).toMatchObject({ value: 2, done: false });
+    log = addToLog(log, '2026-12-10', 'e', 1, true);
+    expect(goalProgress(g, { k: TUE, mode: 'on', log }).done).toBe(true);
+  });
+});

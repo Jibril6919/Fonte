@@ -88,7 +88,12 @@ function GoalEditor({ goal, isNew, onSave, onDelete, onClose }) {
       ...g,
       name: g.name.trim(),
       icon: (g.icon || '').trim() || '✅',
-      target: g.kind === 'check' ? 1 : num(g.target),
+      target:
+        g.kind === 'check'
+          ? g.period === 'week'
+            ? Math.round(num(g.target)) || 1
+            : 1
+          : num(g.target),
       step: g.kind === 'qty' ? num(g.step) || 1 : undefined,
       targetOff:
         g.kind === 'qty' && g.period === 'day' && g.when === 'all' && offOn ? num(g.targetOff) : 0,
@@ -126,7 +131,13 @@ function GoalEditor({ goal, isNew, onSave, onDelete, onClose }) {
               { v: 'qty', l: 'Quantité' },
             ]}
             value={g.kind}
-            onChange={(v) => set({ kind: v, target: v === 'qty' ? g.target || 1 : 1 })}
+            onChange={(v) =>
+              set({
+                kind: v,
+                target: v === 'qty' ? g.target || 1 : 1,
+                unit: v === 'qty' ? g.unit : '',
+              })
+            }
           />
         </Field>
       )}
@@ -158,10 +169,27 @@ function GoalEditor({ goal, isNew, onSave, onDelete, onClose }) {
           />
         </Field>
       )}
-      {(g.kind === 'qty' || (isAuto && g.period === 'week' && g.auto !== 'review')) && (
+      {(g.kind === 'qty' ||
+        (g.kind === 'check' && g.period === 'week') ||
+        (isAuto && g.period === 'week' && g.auto !== 'review')) && (
         <Field
           label={
-            isAuto ? (g.auto === 'session' ? 'Séances par semaine' : 'Jours par semaine') : 'Cible'
+            g.kind === 'check'
+              ? 'Combien de fois par semaine'
+              : isAuto
+                ? g.auto === 'session'
+                  ? 'Séances par semaine'
+                  : 'Jours par semaine'
+                : g.period === 'week'
+                  ? 'Cible de la semaine'
+                  : 'Cible par jour'
+          }
+          hint={
+            g.kind === 'check'
+              ? 'Ex : étirements 3 fois par semaine. Tu coches le jour où tu le fais.'
+              : g.kind === 'qty' && g.period === 'week'
+                ? 'Les quantités notées chaque jour s’additionnent sur la semaine. Ex : 50 km de vélo par semaine.'
+                : null
           }
         >
           <div className="flex gap-2">
@@ -202,6 +230,10 @@ function GoalEditor({ goal, isNew, onSave, onDelete, onClose }) {
           <div className="flex items-center justify-between gap-3">
             <div className="text-[13px]">Autre cible les jours off</div>
             <Toggle value={offOn} onChange={setOffOn} />
+          </div>
+          <div className="text-[11px] faint mt-1.5 leading-relaxed">
+            La cible au-dessus vaut pour les jours on (entraînement). Active ceci pour en mettre une
+            autre les jours off (repos). Ex : 3 L les jours on, 2,5 L les jours off.
           </div>
           {offOn && (
             <input
@@ -292,6 +324,7 @@ export function GoalsScreen({
     if (g.auto === 'review') onOpenReview();
   };
 
+  const checkedOn = (g) => !!(log[k] && log[k].v && log[k].v[g.id] > 0);
   const row = (g) => {
     const p = goalProgress(g, ctx);
     const unit = g.unit || '';
@@ -307,7 +340,9 @@ export function GoalsScreen({
                 ? `${p.value} / ${p.target}`
                 : 'Automatique'
           : g.period === 'week'
-            ? 'Une fois dans la semaine'
+            ? p.target > 1
+              ? `${p.value} / ${p.target} fois cette semaine`
+              : 'Une fois dans la semaine'
             : null;
     const ratio = Math.min(1, p.target ? p.value / p.target : 0);
     return (
@@ -347,14 +382,14 @@ export function GoalsScreen({
             </button>
           ) : g.kind === 'check' ? (
             <button
-              onClick={() => setLog((l) => addToLog(l, k, g.id, p.done ? 0 : 1, true))}
+              onClick={() => setLog((l) => addToLog(l, k, g.id, checkedOn(g) ? 0 : 1, true))}
               className="chk shrink-0"
               style={
-                p.done
+                checkedOn(g)
                   ? { background: 'var(--ac)', borderColor: 'var(--ac)', color: 'var(--onac)' }
                   : {}
               }
-              aria-label={p.done ? 'Décocher' : 'Cocher'}
+              aria-label={checkedOn(g) ? 'Décocher' : 'Cocher'}
             >
               <CheckIcon size={16} strokeWidth={3} />
             </button>
@@ -418,7 +453,7 @@ export function GoalsScreen({
             </span>
           )}
         </div>
-        {!manage && g.kind === 'qty' && (
+        {!manage && (g.kind === 'qty' || (g.kind === 'check' && p.target > 1)) && (
           <div
             className="h-1.5 rounded-full overflow-hidden mt-2.5"
             style={{ background: 'var(--surface2)' }}
@@ -610,7 +645,12 @@ export function GoalsScreen({
       {picking && (
         <Sheet title="Ajouter un objectif" onClose={() => setPicking(false)}>
           <div className="space-y-1.5">
-            {GOAL_TEMPLATES.filter((t) => t.tpl !== 'review' || settings.reviewsOn).map((t) => {
+            {[
+              ...GOAL_TEMPLATES.filter((t) => t.tpl === 'custom'),
+              ...GOAL_TEMPLATES.filter(
+                (t) => t.tpl !== 'custom' && (t.tpl !== 'review' || settings.reviewsOn),
+              ),
+            ].map((t, i) => {
               const taken = t.tpl !== 'custom' && goals.some((g) => g.tpl === t.tpl);
               return (
                 <button
@@ -621,20 +661,24 @@ export function GoalsScreen({
                     const { tpl, ...rest } = t;
                     setEditing({ goal: { ...rest, tpl, id: newGoalId() }, isNew: true });
                   }}
-                  className="w-full flex items-center gap-3 rounded-2xl px-3.5 py-3 text-left active-dim"
-                  style={{ background: 'var(--surface2)', opacity: taken ? 0.45 : 1 }}
+                  className={`w-full flex items-center gap-3 rounded-2xl px-3.5 py-3 text-left active-dim ${i === 0 ? 'mb-3' : ''}`}
+                  style={
+                    t.tpl === 'custom'
+                      ? { background: 'var(--hl-b)', border: '1.5px solid var(--ac)' }
+                      : { background: 'var(--surface2)', opacity: taken ? 0.45 : 1 }
+                  }
                 >
                   <span className="text-[20px] w-7 text-center">{t.icon}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14px] font-semibold">
-                      {t.name || 'Objectif perso'}
+                      {t.tpl === 'custom' ? 'Créer mon propre objectif' : t.name}
                     </span>
                     <span className="block text-[11px] sub mt-0.5">
                       {t.kind === 'auto'
                         ? AUTO_TEXT[t.auto]
                         : t.kind === 'qty'
                           ? `${fmtQty(t.target, t.unit, locale())} par jour`
-                          : 'Une case à cocher, ou une quantité'}
+                          : 'Ton nom, ta cible, chaque jour ou chaque semaine'}
                     </span>
                   </span>
                   {taken ? (
