@@ -295,9 +295,57 @@ export function makeCoaching(get) {
       try {
         let u = await connectSupabase();
         let c = {};
+        let zzAll = [...exercises, ...zzBk(o.forAthlete).ex];
+        let zzRot = (x) => {
+          if (x.kind !== 'rotation') {
+            return null;
+          }
+          let r =
+            (x.exId && zzAll.find((N) => N.id === x.exId && N.kind === 'rotation')) ||
+            zzAll.find((N) => N.kind === 'rotation' && norm(N.name) === norm(x.name));
+          let its = (r && r.items && r.items.length ? r.items : x.items) || [];
+          return its.map((q) => {
+            let d =
+              (q.exId && zzAll.find((N) => N.id === q.exId)) ||
+              zzAll.find(
+                (N) =>
+                  N.kind !== 'rotation' &&
+                  norm(N.name) === norm(q.name) &&
+                  (!q.equip || (N.equip || 'autre') === q.equip),
+              ) ||
+              zzAll.find((N) => N.kind !== 'rotation' && norm(N.name) === norm(q.name));
+            let mu = d?.muscle ?? q.muscle ?? x.muscle ?? null;
+            let eq = q.equip ?? d?.equip ?? null;
+            return {
+              name: q.name,
+              kind: q.kind || d?.kind || 'strength',
+              muscle: mu,
+              equip: eq,
+              muscleL: muscleLabelFromId(mu),
+              equipL: equipLabelFromId(eq),
+              cardioType: q.cardioType ?? d?.cardioType ?? null,
+            };
+          });
+        };
         (o.routines || []).forEach((m) =>
           (m.exercises || []).forEach((x) => {
-            let zzAll = [...exercises, ...zzBk(o.forAthlete).ex];
+            let zzIt = zzRot(x);
+            if (zzIt) {
+              zzIt.forEach((q) => {
+                c[norm(q.name) + '|' + (q.equip ?? '')] = q;
+              });
+              c['@rot|' + norm(x.name)] = {
+                name: x.name,
+                kind: 'rotation',
+                muscle: x.muscle ?? null,
+                equip: null,
+                muscleL: muscleLabelFromId(x.muscle ?? null),
+                equipL: null,
+                cardioType: null,
+                items: zzIt,
+              };
+              return;
+            }
             let w =
               (x.exId && zzAll.find((N) => N.id === x.exId)) ||
               zzAll.find(
@@ -336,7 +384,7 @@ export function makeCoaching(get) {
               target: x.target || null,
               rest: x.rest ?? null,
               tempo: x.tempo || null,
-              items: x.items || null,
+              items: zzRot(x),
             })),
           })),
           exDefs: c,
@@ -571,9 +619,53 @@ export function makeCoaching(get) {
             let zzNM = [];
             let zzCE = {};
             let zzCM = {};
-            let zzR = (P) => remapExercise(P, equipments, muscles, zzNE, zzNM, zzCE, zzCM);
+            let zzR0 = (P) => remapExercise(P, equipments, muscles, zzNE, zzNM, zzCE, zzCM);
+            let zzR = (P) => {
+              let r = zzR0(P);
+              if (Array.isArray(r.items)) {
+                r.items = r.items.map((q) => {
+                  let i = zzR0(q);
+                  delete i.exId;
+                  return i;
+                });
+              }
+              return r;
+            };
             let zzD = Object.values(x).map((P) => zzR(P));
-            setExercises((N) => {
+            setExercises((N0) => {
+              let zzLk = (L, q) =>
+                L.find(
+                  (y) =>
+                    y.kind !== 'rotation' &&
+                    norm(y.name) === norm(q.name) &&
+                    ((q.kind || 'strength') !== 'strength' ||
+                      (y.equip || 'autre') === (q.equip || 'autre')),
+                ) || L.find((y) => y.kind !== 'rotation' && norm(y.name) === norm(q.name));
+              let zzIt = (L, its) =>
+                its.map((q) => {
+                  let f = zzLk(L, q);
+                  return {
+                    name: q.name,
+                    exId: f ? f.id : null,
+                    kind: q.kind || 'strength',
+                    equip: q.equip || null,
+                  };
+                });
+              let N = N0;
+              let zzRU = zzD.filter((k) => k.kind === 'rotation' && Array.isArray(k.items));
+              zzRU.forEach((k) => {
+                let i = N.findIndex(
+                  (y) => y.kind === 'rotation' && y.fromCoach && norm(y.name) === norm(k.name),
+                );
+                if (i !== -1) {
+                  N = [...N];
+                  N[i] = {
+                    ...N[i],
+                    muscle: k.muscle || N[i].muscle || null,
+                    zzItems: k.items,
+                  };
+                }
+              });
               let zzSK = (k) =>
                 norm(k.name) +
                 '|' +
@@ -599,12 +691,29 @@ export function makeCoaching(get) {
                   equip: k.equip || null,
                   cardioType: k.cardioType || null,
                   fromCoach: true,
+                  ...(k.kind === 'rotation'
+                    ? {
+                        zzItems: Array.isArray(k.items) ? k.items : [],
+                        rotIndex: 0,
+                      }
+                    : {}),
                 }));
-              if (v.length) {
-                return [...N, ...v];
-              } else {
-                return N;
+              let L = v.length ? [...N, ...v] : N;
+              if (!L.some((y) => y.zzItems)) {
+                return L;
               }
+              return L.map((y) => {
+                if (!y.zzItems) {
+                  return y;
+                }
+                let { zzItems, ...r } = y;
+                let its = zzIt(L, zzItems);
+                return {
+                  ...r,
+                  items: its,
+                  rotIndex: its.length ? (r.rotIndex || 0) % its.length : 0,
+                };
+              });
             });
             let w = {
               name: m.program.name || 'Programme du coach',

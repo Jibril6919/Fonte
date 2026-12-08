@@ -33,7 +33,7 @@ export function AddExerciseSheet({
   multi = false,
   recent = [],
 }) {
-  let [f, d] = useState(multi ? 'pick' : null);
+  let [f, d] = useState(null);
   let [g, h] = useState('');
   let [b, L] = useState('');
   let [T, M] = useState('3');
@@ -455,15 +455,13 @@ export function AddExerciseSheet({
           <div className="flex items-center justify-between mb-3">
             <button
               onClick={() => {
-                if (multi) {
-                  onCancel();
-                } else {
-                  d(null);
-                }
+                zzSetSel([]);
+                d(null);
               }}
-              className="text-[14px] sub py-1 pr-2"
+              className="text-[14px] sub py-1 pr-2 flex items-center gap-0.5 -ml-1"
             >
-              Annuler
+              <ChevronLeftIcon size={16} />
+              Retour
             </button>
             <span className="text-[15px] font-semibold tracking-tight">
               {multi ? 'Ajouter des exercices' : 'Exercice existant'}
@@ -598,14 +596,6 @@ export function AddExerciseSheet({
               {' »'}
             </button>
           )}
-          {onCreateRotation && !b.trim() && (
-            <button
-              onClick={() => d('rotation')}
-              className="w-full text-left text-[14px] font-medium acc py-3"
-            >
-              + Créer un roulement
-            </button>
-          )}
         </div>
         {multi && zzSel.length > 0 && (
           <div
@@ -653,6 +643,9 @@ export function AddExerciseSheet({
   } else {
     return (
       <div className="card p-4 space-y-2.5">
+        {multi && (
+          <div className="text-[15px] font-semibold tracking-tight pb-0.5">Ajouter un exercice</div>
+        )}
         <button
           onClick={() => d('pick')}
           className="w-full flex items-center justify-between rounded-xl px-4 py-3.5 active-dim"
@@ -699,7 +692,7 @@ export function AddExerciseSheet({
         )}
         <div className="text-center pt-0.5">
           <button onClick={onCancel} className="text-[13px] sub px-3 py-1.5">
-            Fermer
+            {multi ? 'Annuler' : 'Fermer'}
           </button>
         </div>
       </div>

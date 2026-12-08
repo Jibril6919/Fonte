@@ -267,7 +267,7 @@ export function RoutineScreen({
       )}
       <div className={currentRoutine.exercises.length > 0 ? 'card overflow-hidden mb-4' : 'mb-4'}>
         {currentRoutine.exercises.map((o, u) => {
-          let c = zzLibR(o);
+          let c = zzLibR(o) || (o.kind === 'rotation' && Array.isArray(o.items) ? o : null);
           let p = c && c.kind === 'rotation';
           let m = p
             ? {
@@ -653,6 +653,12 @@ export function RoutineScreen({
                   cardioType: o.cardioType,
                   equip: o.equip || null,
                   muscle: o.muscle || null,
+                  ...(o.kind === 'rotation'
+                    ? {
+                        items: o.items || [],
+                        rotIndex: 0,
+                      }
+                    : {}),
                   ...(m
                     ? {
                         target: m,
@@ -664,11 +670,10 @@ export function RoutineScreen({
             setAddExerciseOpen(false);
           }}
           onCreateRotation={(o, u) => {
+            zzAddExFor(o, currentProgram);
             if (u === 'lib') {
-              setExercises((c) => [...c, o]);
               return;
             }
-            setExercises((c) => [...c, o]);
             updateRoutine(currentProgram.id, currentRoutine.id, (c) => ({
               ...c,
               exercises: [
