@@ -31,6 +31,8 @@ export const IconNote = (e) => <EmojiIcon {...e} ch="📝" />;
 
 export const IconFood = (e) => <EmojiIcon {...e} ch="🍗" />;
 
+export const IconGoals = (e) => <EmojiIcon {...e} ch="🎯" />;
+
 export const IconProgram = (e) => <EmojiIcon {...e} ch="📋" />;
 
 export const IconCoaching = (e) => <EmojiIcon {...e} ch="👥" />;

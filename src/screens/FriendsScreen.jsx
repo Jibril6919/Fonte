@@ -56,8 +56,8 @@ export function FriendsScreen({
     <div className="pb-32">
       <ScreenHeader
         title="Amis"
-        onMenu={user ? () => setSpaceSwitcherOpen(true) : null}
-        badge={badges.coaching}
+        onMenu={user || settings.goalsOn ? () => setSpaceSwitcherOpen(true) : null}
+        badge={badges.coaching + (settings.goalsOn ? badges.progs || 0 : 0)}
       />
       <div className="px-5">
         {friendsView === 'friend' && selectedFriend ? (

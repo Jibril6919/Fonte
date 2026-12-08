@@ -25,8 +25,8 @@ export function NutritionScreen({
       <ScreenHeader
         title="Nutrition"
         sub={p ? `Plan de @${p}` : 'Ton plan alimentaire'}
-        onMenu={user ? () => setSpaceSwitcherOpen(true) : null}
-        badge={badges.coaching}
+        onMenu={user || settings.goalsOn ? () => setSpaceSwitcherOpen(true) : null}
+        badge={badges.coaching + (settings.goalsOn ? badges.progs || 0 : 0)}
       />
       <div className="px-5">
         {calorieTarget && (

@@ -61,6 +61,7 @@ import {
   IconFat,
   IconFood,
   IconFriends,
+  IconGoals,
   IconNote,
   IconPlanning,
   IconProfile,
@@ -165,6 +166,7 @@ import { SettingsScreen } from './screens/SettingsScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
 import { FriendsScreen } from './screens/FriendsScreen';
 import { WorkoutScreen } from './screens/WorkoutScreen';
+import { GoalsScreen } from './screens/GoalsScreen';
 import { ExerciseDetailScreen } from './screens/ExerciseDetailScreen';
 import { RoutineScreen } from './screens/RoutineScreen';
 import { ProgramScreen } from './screens/ProgramScreen';
@@ -735,6 +737,11 @@ export function App() {
       setSpace('carnet');
     }
   }, [tab, space]);
+  useEffect(() => {
+    if (isLoaded && tab === 'goals' && !settings.goalsOn) {
+      setTab('workout');
+    }
+  }, [isLoaded, tab, settings.goalsOn]);
   // adresse propre : l'onglet ouvert s'affiche dans la barre d'adresse (/profil, /programmes…)
   useEffect(() => {
     let want = pathForTab(APP_ROOT, tab);
@@ -2249,6 +2256,22 @@ export function App() {
   let zzAlimOn = settings.alimOn ?? (!!calorieTarget || settings.kcalOn === true);
   let zzKOn = () => zzAlimOn && (settings.kcalOn ?? true);
   let zzAlimShow = zzAlimOn;
+  // objectif « Respecter la diète » : le jour est noté et dans la cible (sèche : pas plus de
+  // +100 kcal ; prise : pas moins de −100 kcal ; maintien : à ±200 kcal). null = rien de noté.
+  let zzGoalDietOk = (k) => {
+    if (!zzKOn() || !calorieTarget) {
+      return null;
+    }
+    let v = zzKDay(k);
+    if (!v) {
+      return null;
+    }
+    let td = k === dateKey(Date.now()) ? zzKToday() : null;
+    let ref = td ? td.target : (v.ref || calorieTarget.target) + (v.act || 0);
+    let n = v.kcal - ref;
+    let sc = calorieTarget.scenario;
+    return sc === 'cut' ? n <= 100 : sc === 'bulk' ? n >= -100 : Math.abs(n) <= 200;
+  };
   let zzAlimSub = () => {
     if (!calorieTarget) {
       return 'Calcule ton besoin calorique';
@@ -8906,11 +8929,17 @@ export function App() {
             label: 'Séance',
             icon: IconWorkout,
           },
-          {
-            id: 'programs',
-            label: 'Programmes',
-            icon: IconPlanning,
-          },
+          settings.goalsOn
+            ? {
+                id: 'goals',
+                label: 'Objectifs',
+                icon: IconGoals,
+              }
+            : {
+                id: 'programs',
+                label: 'Programmes',
+                icon: IconPlanning,
+              },
           ...(settings.modules?.dietOn === true || settings.dietPlan?.meals?.length
             ? [
                 {
@@ -9060,6 +9089,7 @@ export function App() {
   let workoutScreen = (
     <WorkoutScreen
       goalStreak={goalStreak}
+      setSettings={setSettings}
       activeSession={activeSession}
       setKeepUnvalidatedSets={setKeepUnvalidatedSets}
       setProgramNav={setProgramNav}
@@ -9254,6 +9284,27 @@ export function App() {
         {zzTourView()}
         {tab === 'workout' && workoutScreen}
         {tab === 'programs' && programsScreen}
+        {tab === 'goals' && settings.goalsOn && (
+          <GoalsScreen
+            settings={settings}
+            setSettings={setSettings}
+            history={history}
+            reviews={reviews}
+            program={followedProgram}
+            dietOk={zzGoalDietOk}
+            kcalAvailable={zzKOn() && !!calorieTarget}
+            user={user}
+            badges={badges}
+            setSpaceSwitcherOpen={setSpaceSwitcherOpen}
+            onOpenWorkout={() => setTab('workout')}
+            onOpenDiet={() => zzSetAlim(true)}
+            onOpenReview={() => {
+              setTab('profile');
+              openWeekReview(startOfWeek(Date.now()));
+              setProfilePage('reviews');
+            }}
+          />
+        )}
         {tab === 'profile' && profileScreen}
         {tab === 'friends' && friendsScreen}
         {tab === 'settings' && settingsScreen}
@@ -9660,6 +9711,10 @@ export function App() {
           setTab={setTab}
           space={space}
           myCoach={myCoach}
+          user={user}
+          settings={settings}
+          setProgramNav={setProgramNav}
+          setLibraryTab={setLibraryTab}
         />
       )}
       {profilePage === 'feed' && (

@@ -55,8 +55,8 @@ export function SettingsScreen({
     <div className="pb-32">
       <ScreenHeader
         title="Réglages"
-        onMenu={user ? () => setSpaceSwitcherOpen(true) : null}
-        badge={badges.coaching}
+        onMenu={user || settings.goalsOn ? () => setSpaceSwitcherOpen(true) : null}
+        badge={badges.coaching + (settings.goalsOn ? badges.progs || 0 : 0)}
       />
       <div className="px-5">
         <div className="mb-7">
@@ -703,6 +703,25 @@ export function SettingsScreen({
         <PushSettings user={user} getSupabase={connectSupabase} />
         <div className="lbl mb-2">Modules</div>
         <div className="card mb-7">
+          <div className="flex items-center justify-between px-4 py-3.5 hl-b">
+            <div className="pr-3">
+              <div className="text-[14px]">Objectifs</div>
+              <div className="text-xs sub mt-0.5">
+                Objectifs du jour ou de la semaine (eau, pas, diète, séance, bilan…), différents les
+                jours on et les jours off. Prend la place de Programmes dans la barre du bas :
+                Programmes passe dans le menu ☰. Désactiver les masque sans supprimer ton suivi.
+              </div>
+            </div>
+            <Toggle
+              value={!!settings.goalsOn}
+              onChange={(o) =>
+                setSettings((u) => ({
+                  ...u,
+                  goalsOn: o,
+                }))
+              }
+            />
+          </div>
           <div className="flex items-center justify-between px-4 py-3.5 hl-b">
             <div className="pr-3">
               <div className="text-[14px]">Suivi du corps</div>

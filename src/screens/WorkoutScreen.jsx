@@ -26,6 +26,8 @@ import { WEEKDAYS } from '../data/constants';
 import { sessionVolume } from '../lib/utils';
 import { locale } from '../i18n/index';
 import { IconFood } from '../components/icons';
+import { TodayPlan } from '../components/TodayPlan';
+import { hasWeekDays } from '../lib/weekPlan';
 
 export function WorkoutScreen({
   goalStreak,
@@ -69,6 +71,7 @@ export function WorkoutScreen({
   setSpace,
   setTab,
   settings,
+  setSettings,
   sessionMinimized,
   calorieTarget,
   goalProgram,
@@ -292,14 +295,14 @@ export function WorkoutScreen({
           >
             FONTE
           </h1>
-          {user && (
+          {(user || settings.goalsOn) && (
             <button
               onClick={() => setSpaceSwitcherOpen(true)}
               className="relative p-2 -mr-2 mt-1 sub active-dim shrink-0"
               aria-label="Coaching"
             >
               <MenuIcon size={24} />
-              {badges.coaching > 0 && (
+              {badges.coaching + (settings.goalsOn ? badges.progs || 0 : 0) > 0 && (
                 <span
                   className="absolute top-0 right-0 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center text-[9px] font-bold"
                   style={{
@@ -307,7 +310,7 @@ export function WorkoutScreen({
                     color: 'var(--onac)',
                   }}
                 >
-                  {badges.coaching}
+                  {badges.coaching + (settings.goalsOn ? badges.progs || 0 : 0)}
                 </span>
               )}
             </button>
@@ -654,189 +657,15 @@ export function WorkoutScreen({
                 </div>
               </div>
               {(() => {
-                if (followedProgram.routines.some((u) => (u.days || []).length)) {
-                  let u = todayWeekday();
+                if (hasWeekDays(followedProgram)) {
                   return (
-                    <div>
-                      {WEEKDAYS.map((c) => {
-                        let p = followedProgram.routines.filter((x) =>
-                          (x.days || []).includes(c.i),
-                        );
-                        let m = c.i === u;
-                        return (
-                          <div key={c.i} className="flex items-stretch hl-t">
-                            <div
-                              className="w-[74px] shrink-0 px-3 py-2.5 flex flex-col justify-center"
-                              style={{
-                                borderRight: '1px solid var(--hairline)',
-                              }}
-                            >
-                              <div
-                                className="text-[12.5px] font-semibold"
-                                style={
-                                  m
-                                    ? {
-                                        color: 'var(--ac)',
-                                      }
-                                    : {}
-                                }
-                              >
-                                {c.s}
-                              </div>
-                              {m && <div className="text-[9px] faint">Aujourd'hui</div>}
-                            </div>
-                            <div className="flex-1 min-w-0 p-1.5 space-y-1.5">
-                              {p.length === 0 ? (
-                                <div className="px-2.5 py-2.5 text-[12px] faint">Repos</div>
-                              ) : (
-                                p.map((x) => {
-                                  let w = nextRoutine && nextRoutine.routine.id === x.id;
-                                  return (
-                                    <button
-                                      key={x.id}
-                                      onClick={() => startSession(x, followedProgram.name)}
-                                      className="w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left active-dim"
-                                      style={
-                                        w
-                                          ? {
-                                              background:
-                                                'color-mix(in srgb, var(--ac) 12%, transparent)',
-                                              border:
-                                                '1px solid color-mix(in srgb, var(--ac) 45%, transparent)',
-                                            }
-                                          : {
-                                              background: 'var(--surface2)',
-                                              border: '1px solid transparent',
-                                            }
-                                      }
-                                    >
-                                      <div className="min-w-0 flex-1">
-                                        <div className="flex items-center gap-1.5">
-                                          <span className="text-[13.5px] font-semibold tracking-tight truncate">
-                                            {x.name}
-                                          </span>
-                                          {w && (
-                                            <span
-                                              className="text-[8.5px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded shrink-0"
-                                              style={{
-                                                background: 'var(--ac)',
-                                                color: 'var(--onac)',
-                                              }}
-                                            >
-                                              Suggérée
-                                            </span>
-                                          )}
-                                        </div>
-                                        {x.exercises.length > 0 && (
-                                          <div className="text-[10.5px] faint truncate mt-0.5">
-                                            {x.exercises.length}
-                                            {' exercice'}
-                                            {x.exercises.length > 1 ? 's' : ''}
-                                          </div>
-                                        )}
-                                      </div>
-                                      <span
-                                        className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
-                                        style={{
-                                          background: 'var(--ac)',
-                                        }}
-                                      >
-                                        <PlayIcon
-                                          size={12}
-                                          fill="var(--onac)"
-                                          style={{
-                                            color: 'var(--onac)',
-                                            marginLeft: 1,
-                                          }}
-                                        />
-                                      </span>
-                                    </button>
-                                  );
-                                })
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                      {(() => {
-                        let q = followedProgram.routines.filter((x) => !(x.days || []).length);
-                        if (q.length) {
-                          return (
-                            <div className="hl-t">
-                              <div className="px-3 pt-2.5 text-[11px] faint">Sans jour fixe</div>
-                              <div className="p-1.5 space-y-1.5">
-                                {q.map((x) => {
-                                  let w = nextRoutine && nextRoutine.routine.id === x.id;
-                                  return (
-                                    <button
-                                      key={x.id}
-                                      onClick={() => startSession(x, followedProgram.name)}
-                                      className="w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left active-dim"
-                                      style={
-                                        w
-                                          ? {
-                                              background:
-                                                'color-mix(in srgb, var(--ac) 12%, transparent)',
-                                              border:
-                                                '1px solid color-mix(in srgb, var(--ac) 45%, transparent)',
-                                            }
-                                          : {
-                                              background: 'var(--surface2)',
-                                              border: '1px solid transparent',
-                                            }
-                                      }
-                                    >
-                                      <div className="min-w-0 flex-1">
-                                        <div className="flex items-center gap-1.5">
-                                          <span className="text-[13.5px] font-semibold tracking-tight truncate">
-                                            {x.name}
-                                          </span>
-                                          {w && (
-                                            <span
-                                              className="text-[8.5px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded shrink-0"
-                                              style={{
-                                                background: 'var(--ac)',
-                                                color: 'var(--onac)',
-                                              }}
-                                            >
-                                              Suggérée
-                                            </span>
-                                          )}
-                                        </div>
-                                        {x.exercises.length > 0 && (
-                                          <div className="text-[10.5px] faint truncate mt-0.5">
-                                            {x.exercises.length}
-                                            {' exercice'}
-                                            {x.exercises.length > 1 ? 's' : ''}
-                                          </div>
-                                        )}
-                                      </div>
-                                      <span
-                                        className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
-                                        style={{
-                                          background: 'var(--ac)',
-                                        }}
-                                      >
-                                        <PlayIcon
-                                          size={12}
-                                          fill="var(--onac)"
-                                          style={{
-                                            color: 'var(--onac)',
-                                            marginLeft: 1,
-                                          }}
-                                        />
-                                      </span>
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          );
-                        } else {
-                          return null;
-                        }
-                      })()}
-                    </div>
+                    <TodayPlan
+                      program={followedProgram}
+                      history={history}
+                      startSession={startSession}
+                      settings={settings}
+                      setSettings={setSettings}
+                    />
                   );
                 }
                 return (

@@ -73,7 +73,7 @@ export function ProgramsListScreen({
             }}
           />
         }
-        onMenu={user ? () => setSpaceSwitcherOpen(true) : null}
+        onMenu={user || settings.goalsOn ? () => setSpaceSwitcherOpen(true) : null}
         badge={badges.coaching}
       />
       <div className="px-5">

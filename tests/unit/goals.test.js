@@ -1,0 +1,128 @@
+import { describe, it, expect } from 'vitest';
+import {
+  addToLog,
+  dayMode,
+  dayScore,
+  goalApplies,
+  goalProgress,
+  goalStreak,
+  goalTarget,
+  setDayMode,
+  weekKeys,
+} from '../../src/lib/goals';
+
+const water = {
+  id: 'w',
+  kind: 'qty',
+  unit: 'L',
+  step: 0.25,
+  target: 3,
+  targetOff: 2.5,
+  period: 'day',
+  when: 'all',
+};
+const sess = { id: 's', kind: 'auto', auto: 'session', target: 1, period: 'day', when: 'on' };
+const review = { id: 'r', kind: 'auto', auto: 'review', target: 1, period: 'week', when: 'all' };
+const diet = { id: 'd', kind: 'auto', auto: 'diet', target: 1, period: 'day', when: 'all' };
+const stretch = { id: 'c', kind: 'check', target: 1, period: 'day', when: 'off' };
+const prog = {
+  routines: [
+    { id: 'up', days: [0, 3] },
+    { id: 'low', days: [1, 4] },
+  ],
+};
+// mardi 8 décembre 2026
+const TUE = '2026-12-08';
+const at = (k, h = 18) => {
+  const [y, m, d] = k.split('-').map(Number);
+  return new Date(y, m - 1, d, h).getTime();
+};
+
+describe('objectifs : jour on / off', () => {
+  it('jour prévu dans le programme → on ; mercredi → off', () => {
+    expect(dayMode(TUE, { log: {}, history: [], program: prog }).mode).toBe('on');
+    expect(dayMode('2026-12-09', { log: {}, history: [], program: prog }).mode).toBe('off');
+  });
+  it('séance faite un jour de repos → on', () => {
+    const history = [{ date: at('2026-12-09') }];
+    expect(dayMode('2026-12-09', { log: {}, history, program: prog }).mode).toBe('on');
+  });
+  it('choix manuel prioritaire, et on peut revenir à l’automatique', () => {
+    let log = setDayMode({}, TUE, 'off');
+    expect(dayMode(TUE, { log, history: [], program: prog })).toEqual({ mode: 'off', auto: false });
+    log = setDayMode(log, TUE, null);
+    expect(dayMode(TUE, { log, history: [], program: prog }).auto).toBe(true);
+  });
+});
+
+describe('objectifs : cibles et progression', () => {
+  it('cible différente le jour off', () => {
+    expect(goalTarget(water, 'on')).toBe(3);
+    expect(goalTarget(water, 'off')).toBe(2.5);
+  });
+  it('« faire sa séance » ne compte que les jours on, le bilan toujours', () => {
+    expect(goalApplies(sess, 'off')).toBe(false);
+    expect(goalApplies(review, 'off')).toBe(true);
+    expect(goalApplies(stretch, 'on')).toBe(false);
+  });
+  it('eau : +0,25 jusqu’à 3 L', () => {
+    let log = {};
+    for (let i = 0; i < 12; i++) log = addToLog(log, TUE, 'w', 0.25);
+    expect(goalProgress(water, { k: TUE, mode: 'on', log }).done).toBe(true);
+    log = addToLog(log, TUE, 'w', -0.25);
+    expect(goalProgress(water, { k: TUE, mode: 'on', log })).toMatchObject({
+      value: 2.75,
+      done: false,
+    });
+    // un jour off, 2,75 L suffit
+    expect(goalProgress(water, { k: TUE, mode: 'off', log }).done).toBe(true);
+  });
+  it('jamais en dessous de 0, et le jour vide disparaît du suivi', () => {
+    const log = addToLog({}, TUE, 'w', -1);
+    expect(log).toEqual({});
+  });
+  it('séance auto : cochée dès qu’une séance est faite le jour même', () => {
+    const history = [{ date: at(TUE) }];
+    expect(goalProgress(sess, { k: TUE, mode: 'on', history }).done).toBe(true);
+    expect(goalProgress(sess, { k: '2026-12-07', mode: 'on', history }).done).toBe(false);
+  });
+  it('bilan auto : coché quand le bilan de la semaine existe', () => {
+    const reviews = [{ weekStart: new Date(2026, 11, 7).getTime() }];
+    expect(goalProgress(review, { k: '2026-12-11', mode: 'off', reviews }).done).toBe(true);
+    expect(goalProgress(review, { k: '2026-12-14', mode: 'off', reviews }).done).toBe(false);
+  });
+  it('diète auto : inconnue si rien n’est noté', () => {
+    expect(goalProgress(diet, { k: TUE, mode: 'on', dietOk: () => null })).toMatchObject({
+      unknown: true,
+      done: false,
+    });
+    expect(goalProgress(diet, { k: TUE, mode: 'on', dietOk: () => true }).done).toBe(true);
+  });
+  it('objectif de la semaine en quantité : somme des 7 jours', () => {
+    const wk = { id: 'w2', kind: 'qty', target: 3, period: 'week' };
+    let log = addToLog({}, '2026-12-07', 'w2', 1);
+    log = addToLog(log, '2026-12-10', 'w2', 2);
+    expect(goalProgress(wk, { k: TUE, mode: 'on', log }).done).toBe(true);
+    expect(weekKeys(at(TUE))).toHaveLength(7);
+  });
+});
+
+describe('objectifs : bilan du jour et série', () => {
+  it('compte seulement les objectifs du jour qui s’appliquent', () => {
+    const log = addToLog({}, TUE, 'w', 3);
+    const history = [{ date: at(TUE) }];
+    expect(dayScore([water, sess, stretch, review], { k: TUE, mode: 'on', log, history })).toEqual({
+      done: 2,
+      total: 2,
+      all: true,
+    });
+  });
+  it('série : jours d’affilée complets', () => {
+    let log = {};
+    for (const k of ['2026-12-05', '2026-12-06', '2026-12-07', TUE]) log = addToLog(log, k, 'w', 3);
+    const ctxOf = (k) => ({ k, mode: 'on', log });
+    expect(goalStreak([water], ctxOf, TUE)).toBe(4);
+    log = addToLog(log, TUE, 'w', -3);
+    expect(goalStreak([water], ctxOf, TUE)).toBe(3); // aujourd'hui pas encore fini : la série tient
+  });
+});

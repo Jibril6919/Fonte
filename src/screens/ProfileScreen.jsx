@@ -42,7 +42,7 @@ export function ProfileScreen({
             >
               <Settings2Icon size={20} />
             </button>
-            {user && (
+            {(user || settings.goalsOn) && (
               <button
                 onClick={() => setSpaceSwitcherOpen(true)}
                 className="relative p-2 -mr-2 sub active-dim"

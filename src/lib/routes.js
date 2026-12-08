@@ -9,6 +9,7 @@
 export const ROUTES = {
   workout: { slug: '', space: 'carnet' },
   programs: { slug: 'programmes', space: 'carnet' },
+  goals: { slug: 'objectifs', space: 'carnet' },
   nutrition: { slug: 'nutrition', space: 'carnet' },
   friends: { slug: 'amis', space: 'carnet' },
   profile: { slug: 'profil', space: 'carnet' },
