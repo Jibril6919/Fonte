@@ -169,8 +169,14 @@ import { WorkoutScreen } from './screens/WorkoutScreen';
 import { GoalsScreen } from './screens/GoalsScreen';
 import { GoalsReport } from './components/GoalsReport';
 import {
+  balancedTarget,
   dayMode as zzGoalDayMode,
+  DIET_RULE_FROM,
+  dietGapText,
+  dietRespected,
+  dietZone,
   goalsReport,
+  keyTime,
   monthKeys,
   weekKeys as zzGoalWeekKeys,
 } from './lib/goals';
@@ -2198,10 +2204,12 @@ export function App() {
     let dow = (new Date(td).getDay() + 6) % 7;
     let rem = 7 - dow;
     let ref = calorieTarget.target;
-    let raw = ref - w.balB / rem;
-    let lo = Math.min(ref, Math.max(Math.round(calorieTarget.bmr || 0), ref - 500));
-    let hi = ref + 500;
-    let t = Math.round(Math.min(hi, Math.max(lo, raw)));
+    let { target: t, clamped } = balancedTarget({
+      ref,
+      bal: w.balB,
+      rem,
+      bmr: calorieTarget.bmr,
+    });
     let act = zzKAct(dateKey(td));
     return {
       ref,
@@ -2209,10 +2217,51 @@ export function App() {
       target: t + act,
       adj: t - ref,
       rem,
-      clamped: Math.round(raw) !== t,
+      clamped,
       balB: w.balB,
     };
   };
+  // Cible affichée un jour donné (activité comprise) : celle d'aujourd'hui en direct ; pour un jour
+  // passé, celle enregistrée ce jour-là (goal), sinon recalculée avec les jours d'avant.
+  let zzKTargetOn = (k) => {
+    if (!calorieTarget) {
+      return null;
+    }
+    if (k === dateKey(Date.now())) {
+      return zzKToday().target;
+    }
+    if (kcalLog[k] && kcalLog[k].goal > 0) {
+      return kcalLog[k].goal + zzKAct(k);
+    }
+    let v = zzKDay(k);
+    let before = zzKWeek(startOfWeek(keyTime(k))).days.filter((x) => x.k < k);
+    let bal = before.reduce(
+      (s, x) => (x.e && x.e.ref > 0 ? s + x.e.kcal - x.e.ref - x.e.act : s),
+      0,
+    );
+    let { target } = balancedTarget({
+      ref: (v && v.ref) || calorieTarget.target,
+      bal,
+      rem: 7 - before.length,
+      bmr: calorieTarget.bmr,
+    });
+    return target + zzKAct(k);
+  };
+  // On enregistre la cible du jour avec les calories notées, pour que ce jour soit toujours jugé
+  // sur la cible affichée ce jour-là (elle change chaque jour) : Objectifs et Alimentation.
+  let zzKTodayKey = dateKey(Date.now());
+  let zzKTodayGoal =
+    calorieTarget && kcalLog[zzKTodayKey] ? zzKToday().target - zzKAct(zzKTodayKey) : null;
+  useEffect(() => {
+    if (!isLoaded || !(zzKTodayGoal > 0)) {
+      return;
+    }
+    setKcalLog((c) =>
+      c[zzKTodayKey] && c[zzKTodayKey].goal !== zzKTodayGoal
+        ? { ...c, [zzKTodayKey]: { ...c[zzKTodayKey], goal: zzKTodayGoal } }
+        : c,
+    );
+  }, [isLoaded, zzKTodayKey, zzKTodayGoal]);
   let zzKSet = (k, val, fld) => {
     fld = fld || 'kcal';
     let n = Math.round(
@@ -2263,8 +2312,8 @@ export function App() {
   let zzAlimOn = settings.alimOn ?? (!!calorieTarget || settings.kcalOn === true);
   let zzKOn = () => zzAlimOn && (settings.kcalOn ?? true);
   let zzAlimShow = zzAlimOn;
-  // objectif « Respecter la diète » : le jour est noté et dans la cible (sèche : pas plus de
-  // +100 kcal ; prise : pas moins de −100 kcal ; maintien : à ±200 kcal). null = rien de noté.
+  // objectif « Respecter la diète » : le jour est noté et à ±DIET_MARGIN kcal de la cible affichée
+  // ce jour-là. null = rien de noté.
   let zzGoalDietOk = (k) => {
     if (!zzKOn() || !calorieTarget) {
       return null;
@@ -2273,11 +2322,16 @@ export function App() {
     if (!v) {
       return null;
     }
-    let td = k === dateKey(Date.now()) ? zzKToday() : null;
-    let ref = td ? td.target : (v.ref || calorieTarget.target) + (v.act || 0);
-    let n = v.kcal - ref;
-    let sc = calorieTarget.scenario;
-    return sc === 'cut' ? n <= 100 : sc === 'bulk' ? n >= -100 : Math.abs(n) <= 200;
+    return dietRespected(k, {
+      gap: v.kcal - zzKTargetOn(k),
+      oldGap: v.kcal - (v.ref || calorieTarget.target) - (v.act || 0),
+      scenario: calorieTarget.scenario,
+    });
+  };
+  // écart à la cible du jour, affiché sous l'objectif (null : rien de noté, ou ancienne règle)
+  let zzGoalDietGap = (k) => {
+    let v = zzKOn() && calorieTarget && k >= DIET_RULE_FROM ? zzKDay(k) : null;
+    return v ? v.kcal - zzKTargetOn(k) : null;
   };
   let zzAlimSub = () => {
     if (!calorieTarget) {
@@ -2537,6 +2591,39 @@ export function App() {
                             (ce.refGap > 0 ? '+' : '−') +
                             Math.abs(ce.refGap).toLocaleString(locale())
                           : '';
+                      // même règle que l'objectif « Respecter la diète » : cible du jour, ±30 kcal
+                      let gap = zzGoalDietGap(selK);
+                      if (gap !== null) {
+                        let isTd = selD.t === td;
+                        let tg = e.kcal - gap;
+                        let zone = dietZone(gap);
+                        let refT =
+                          rf.toLocaleString(locale()) +
+                          (a ? ' + ' + a.toLocaleString(locale()) + " d'activité" : '');
+                        return [
+                          (bodyV ? 'Depuis ton relevé · ' : '') +
+                            (isTd ? 'Cible du jour : ' : 'Cible ce jour-là : ') +
+                            tg.toLocaleString(locale()) +
+                            ' kcal' +
+                            (tg !== rf ? ' (réf. ' + refT + ')' : ''),
+                          <div
+                            key={'dj'}
+                            className="text-[11px] font-semibold mt-0.5"
+                            style={{
+                              color:
+                                zone === 'in'
+                                  ? '#5FC48E'
+                                  : zone === 'under' && isTd
+                                    ? 'var(--text)'
+                                    : '#E5A23D',
+                            }}
+                          >
+                            {zone === 'in' && gap !== 0
+                              ? 'Écart du jour : ' + fmt(gap) + ' · Dans la cible'
+                              : dietGapText(gap, isTd, locale())}
+                          </div>,
+                        ];
+                      }
                       let c =
                         sc === 'cut'
                           ? d <= 100
@@ -9375,6 +9462,7 @@ export function App() {
             reviews={reviews}
             program={followedProgram}
             dietOk={zzGoalDietOk}
+            dietGap={zzGoalDietGap}
             kcalAvailable={zzKOn() && !!calorieTarget}
             user={user}
             badges={badges}

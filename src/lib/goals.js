@@ -123,6 +123,45 @@ export const goalTarget = (g, mode) =>
       ? g.target
       : 1;
 
+// ─── Respecter la diète ───
+/** Marge autour de la cible du jour, au-dessus comme en dessous (kcal) */
+export const DIET_MARGIN = 30;
+/** Premier jour jugé avec cette marge ; les jours d'avant gardent l'ancienne règle */
+export const DIET_RULE_FROM = '2026-12-10';
+
+/**
+ * Cible d'un jour, hors activité en plus : la référence, corrigée de l'écart accumulé depuis
+ * lundi et répartie sur les jours restants (±500 kcal max, jamais sous le métabolisme de base).
+ * @param o { ref, bal: écart des jours d'avant, rem: jours restants (ce jour compris), bmr }
+ * @returns { target, clamped } — clamped = rattrapage limité
+ */
+export function balancedTarget({ ref, bal, rem, bmr }) {
+  const raw = ref - bal / rem;
+  const lo = Math.min(ref, Math.max(Math.round(bmr || 0), ref - 500));
+  const target = Math.round(Math.min(ref + 500, Math.max(lo, raw)));
+  return { target, clamped: Math.round(raw) !== target };
+}
+
+/** Écart entre les calories mangées et la cible : 'under' | 'in' | 'over' */
+export const dietZone = (gap) => (gap < -DIET_MARGIN ? 'under' : gap > DIET_MARGIN ? 'over' : 'in');
+
+/** L'écart en mots : « Dans la cible », « 80 kcal au-dessus », « Encore 450 kcal » (aujourd'hui) */
+export function dietGapText(gap, isToday, loc = 'fr-FR') {
+  const zone = dietZone(gap);
+  const n = Math.abs(Math.round(gap)).toLocaleString(loc);
+  if (zone === 'in') return 'Dans la cible';
+  if (zone === 'over') return `${n} kcal au-dessus`;
+  return isToday ? `Encore ${n} kcal` : `${n} kcal en dessous`;
+}
+
+/** Diète respectée ? Avant DIET_RULE_FROM : ancienne règle, pour ne pas décocher les vieux jours. */
+export function dietRespected(k, { gap, oldGap, scenario }) {
+  if (k >= DIET_RULE_FROM) return dietZone(gap) === 'in';
+  if (scenario === 'cut') return oldGap <= 100;
+  if (scenario === 'bulk') return oldGap >= -100;
+  return Math.abs(oldGap) <= 200;
+}
+
 /**
  * Où en est un objectif ?
  * @param ctx { k: clé du jour, mode, log, history, reviews, dietOk(k) -> true | false | null }

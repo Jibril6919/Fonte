@@ -22,6 +22,7 @@ import {
   addToLog,
   dayMode,
   dayScore,
+  dietGapText,
   fmtQty,
   goalApplies,
   goalProgress,
@@ -34,7 +35,7 @@ import {
 
 const AUTO_TEXT = {
   session: 'Se coche quand tu termines une séance',
-  diet: 'Se coche quand tes calories notées sont dans ta cible',
+  diet: 'Se coche quand tes calories notées sont dans ta cible, à ±30 kcal',
   review: 'Se coche quand ton bilan de la semaine est rédigé',
 };
 
@@ -278,6 +279,7 @@ export function GoalsScreen({
   reviews,
   program,
   dietOk,
+  dietGap,
   kcalAvailable,
   user,
   badges,
@@ -334,6 +336,11 @@ export function GoalsScreen({
         : addToLog(l, k, g.id, todayVal + (p.target - p.value), true),
     );
   };
+  // sous « Respecter la diète » : ce qui reste à manger, ou de combien la cible est dépassée
+  const dietText = () => {
+    const gap = dietGap(k);
+    return gap === null ? 'Automatique' : dietGapText(gap, isToday, locale());
+  };
   const checkedOn = (g) => !!(log[k] && log[k].v && log[k].v[g.id] > 0);
   const row = (g) => {
     const p = goalProgress(g, ctx);
@@ -348,7 +355,9 @@ export function GoalsScreen({
               ? 'Calories pas encore notées'
               : g.period === 'week' && g.auto !== 'review'
                 ? `${p.value} / ${p.target}`
-                : 'Automatique'
+                : g.auto === 'diet'
+                  ? dietText()
+                  : 'Automatique'
           : g.period === 'week'
             ? p.target > 1
               ? `${p.value} / ${p.target} fois cette semaine`

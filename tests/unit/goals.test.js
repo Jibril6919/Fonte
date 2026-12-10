@@ -1,8 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import {
   addToLog,
+  balancedTarget,
   dayMode,
   dayScore,
+  dietGapText,
+  dietRespected,
+  dietZone,
   goalApplies,
   goalProgress,
   goalStreak,
@@ -159,5 +163,42 @@ describe('objectifs : rapport pour le bilan', () => {
     expect(r.weekly[0]).toMatchObject({ hit: 0, of: 1 });
     expect(r.perfect).toBe(2); // lundi (eau + séance) et mercredi (jour off : eau seule)
     expect(r.worst).toBe('r'); // bilan pas fait = 0 / 1
+  });
+});
+
+describe('objectifs : respecter la diète (±30 kcal)', () => {
+  const ok = (gap, scenario = 'cut', k = '2026-12-10') =>
+    dietRespected(k, { gap, oldGap: gap, scenario });
+  it('validé de −30 à +30, jamais au-delà, en sèche comme en prise ou en maintien', () => {
+    for (const sc of ['cut', 'bulk', 'maintain']) {
+      for (const n of [-30, 0, 30]) expect(ok(n, sc)).toBe(true);
+      for (const n of [-1500, -31, 31, 400]) expect(ok(n, sc)).toBe(false);
+    }
+  });
+  it('les jours d’avant gardent l’ancienne règle', () => {
+    expect(ok(-1500, 'cut', '2026-12-09')).toBe(true);
+    expect(ok(101, 'cut', '2026-12-09')).toBe(false);
+    expect(ok(-100, 'bulk', '2026-12-09')).toBe(true);
+    expect(ok(200, 'maintain', '2026-12-09')).toBe(true);
+  });
+  it('dit si on est en dessous, dedans ou au-dessus', () => {
+    expect([-31, -30, 30, 31].map(dietZone)).toEqual(['under', 'in', 'in', 'over']);
+  });
+  it('l’écart en mots, le même dans Objectifs et Alimentation', () => {
+    expect(dietGapText(-450, true)).toBe('Encore 450 kcal');
+    expect(dietGapText(-450, false)).toBe('450 kcal en dessous');
+    expect(dietGapText(20, true)).toBe('Dans la cible');
+    expect(dietGapText(80, true)).toBe('80 kcal au-dessus');
+  });
+  it('cible du jour : +300 lundi, réparti sur 6 jours → 2250 mardi', () => {
+    expect(balancedTarget({ ref: 2300, bal: 300, rem: 6, bmr: 1800 })).toEqual({
+      target: 2250,
+      clamped: false,
+    });
+    // rattrapage limité : jamais sous le métabolisme de base
+    expect(balancedTarget({ ref: 2300, bal: 3000, rem: 1, bmr: 1900 })).toEqual({
+      target: 1900,
+      clamped: true,
+    });
   });
 });
