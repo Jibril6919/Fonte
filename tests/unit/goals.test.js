@@ -12,6 +12,7 @@ import {
   goalStreak,
   goalTarget,
   setDayMode,
+  weekCarry,
   weekKeys,
 } from '../../src/lib/goals';
 
@@ -200,5 +201,28 @@ describe('objectifs : respecter la diète (±30 kcal)', () => {
       target: 1900,
       clamped: true,
     });
+  });
+});
+
+describe('rattrapage de la semaine : ±30 kcal ne se rattrapent pas', () => {
+  const d = (kcal, more) => ({ kcal, ref: 2300, act: 0, ...more });
+  it('un seul jour : ignoré jusqu’à 30, compté en entier au-delà', () => {
+    expect([-31, -30, 0, 20, 30, 31, 80].map((n) => weekCarry([d(2300 + n)], 1800))).toEqual([
+      -31, 0, 0, 0, 0, 31, 80,
+    ]);
+  });
+  it('les petits écarts ne s’additionnent pas', () => {
+    expect(weekCarry([d(2330), d(2330), d(2330)], 1800)).toBe(0);
+  });
+  it('jugé sur la cible du jour, pas sur la référence', () => {
+    // +300 lundi → cible 2250 mardi ; 2270 mangés = validé, il reste 250
+    expect(weekCarry([d(2600), d(2270)], 1800)).toBe(250);
+    // 2300 mardi = 50 au-dessus de la cible : rien n'a été rattrapé
+    expect(weekCarry([d(2600), d(2300)], 1800)).toBe(300);
+  });
+  it('cible enregistrée, activité en plus et jour non noté', () => {
+    expect(weekCarry([d(2220, { goal: 2200 })], 1800)).toBe(-100);
+    expect(weekCarry([d(2620, { act: 300 })], 1800)).toBe(0);
+    expect(weekCarry([d(2600), null, d(2250)], 1800)).toBe(240);
   });
 });

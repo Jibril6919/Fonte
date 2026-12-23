@@ -178,6 +178,7 @@ import {
   goalsReport,
   keyTime,
   monthKeys,
+  weekCarry,
   weekKeys as zzGoalWeekKeys,
 } from './lib/goals';
 import { ExerciseDetailScreen } from './screens/ExerciseDetailScreen';
@@ -2141,7 +2142,6 @@ export function App() {
     let sumL = 0;
     let refS = 0;
     let refN = 0;
-    let balB = 0;
     let actT = 0;
     let fAct = 0;
     for (let q = 0; q < 7; q++) {
@@ -2170,9 +2170,6 @@ export function App() {
           hasT = true;
           refS += v.ref;
           refN++;
-          if (ts < td) {
-            balB += dB;
-          }
         }
       } else if (ts < td) {
         filled++;
@@ -2190,10 +2187,15 @@ export function App() {
       filled,
       hasT,
       avg,
-      balB: Math.round(balB),
       act: actT,
     };
   };
+  // Écart à rattraper après des jours passés (les écarts de ±30 kcal ne se rattrapent pas)
+  let zzKCarry = (days) =>
+    weekCarry(
+      days.map((x) => x.e && { ...x.e, goal: kcalLog[x.k] && kcalLog[x.k].goal }),
+      calorieTarget.bmr,
+    );
   let zzKToday = () => {
     if (!calorieTarget) {
       return null;
@@ -2204,9 +2206,10 @@ export function App() {
     let dow = (new Date(td).getDay() + 6) % 7;
     let rem = 7 - dow;
     let ref = calorieTarget.target;
+    let bal = zzKCarry(w.days.slice(0, dow));
     let { target: t, clamped } = balancedTarget({
       ref,
-      bal: w.balB,
+      bal,
       rem,
       bmr: calorieTarget.bmr,
     });
@@ -2218,7 +2221,7 @@ export function App() {
       adj: t - ref,
       rem,
       clamped,
-      balB: w.balB,
+      balB: Math.round(bal),
     };
   };
   // Cible affichée un jour donné (activité comprise) : celle d'aujourd'hui en direct ; pour un jour
@@ -2235,13 +2238,9 @@ export function App() {
     }
     let v = zzKDay(k);
     let before = zzKWeek(startOfWeek(keyTime(k))).days.filter((x) => x.k < k);
-    let bal = before.reduce(
-      (s, x) => (x.e && x.e.ref > 0 ? s + x.e.kcal - x.e.ref - x.e.act : s),
-      0,
-    );
     let { target } = balancedTarget({
       ref: (v && v.ref) || calorieTarget.target,
-      bal,
+      bal: zzKCarry(before),
       rem: 7 - before.length,
       bmr: calorieTarget.bmr,
     });
@@ -3183,7 +3182,7 @@ export function App() {
         ],
         [
           'Bilan de la semaine',
-          'Surplus (trop mangé) ou déficit (pas assez). FONTE répartit le rattrapage sur les jours restants.',
+          'Surplus (trop mangé) ou déficit (pas assez). FONTE répartit le rattrapage sur les jours restants. Un écart de 30 kcal ou moins sur la cible du jour ne se rattrape pas.',
         ],
         [
           'Maintien adaptatif',

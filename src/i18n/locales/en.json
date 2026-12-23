@@ -836,7 +836,7 @@
   "Supprimer cette séance ?": "Delete this session?",
   "Supprimer l'exercice": "Delete exercise",
   "Supprimer la séance": "Delete session",
-  "Surplus (trop mangé) ou déficit (pas assez). FONTE répartit le rattrapage sur les jours restants.": "Surplus (ate too much) or deficit (not enough). FONTE spreads the catch-up over the remaining days.",
+  "Surplus (trop mangé) ou déficit (pas assez). FONTE répartit le rattrapage sur les jours restants. Un écart de 30 kcal ou moins sur la cible du jour ne se rattrape pas.": "Surplus (ate too much) or deficit (not enough). FONTE spreads the catch-up over the remaining days. A gap of 30 kcal or less from the day's target isn't made up.",
   "Surplus très élevé (plus de 20 % du maintien) : la prise sera surtout du gras.": "Very large surplus (more than 20% of maintenance): the gain will be mostly fat.",
   "Suspension barre": "Bar hang",
   "Synchro auto activée": "Auto sync on",

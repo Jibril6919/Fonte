@@ -145,6 +145,23 @@ export function balancedTarget({ ref, bal, rem, bmr }) {
 /** Écart entre les calories mangées et la cible : 'under' | 'in' | 'over' */
 export const dietZone = (gap) => (gap < -DIET_MARGIN ? 'under' : gap > DIET_MARGIN ? 'over' : 'in');
 
+/**
+ * Écart à rattraper après les jours passés de la semaine (dans l'ordre, lundi en premier).
+ * Jour dans la cible (±DIET_MARGIN) : compté comme pile sur sa cible, son petit écart n'est pas
+ * rattrapé. Au-delà de la marge : tout l'écart compte. Jour non noté : compté à la référence.
+ * @param days [{ kcal, ref, act, goal: cible enregistrée ce jour-là, hors activité } | null]
+ */
+export function weekCarry(days, bmr) {
+  let bal = 0;
+  days.forEach((d, i) => {
+    if (!d || !(d.ref > 0)) return;
+    const goal = d.goal > 0 ? d.goal : balancedTarget({ ref: d.ref, bal, rem: 7 - i, bmr }).target;
+    const eaten = d.kcal - (d.act || 0);
+    bal += (dietZone(eaten - goal) === 'in' ? goal : eaten) - d.ref;
+  });
+  return bal;
+}
+
 /** L'écart en mots : « Dans la cible », « 80 kcal au-dessus », « Encore 450 kcal » (aujourd'hui) */
 export function dietGapText(gap, isToday, loc = 'fr-FR') {
   const zone = dietZone(gap);
