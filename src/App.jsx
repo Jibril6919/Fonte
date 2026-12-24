@@ -1585,6 +1585,7 @@ export function App() {
       }, m * 400);
     });
   };
+  let iosApp = typeof navigator !== 'undefined' && navigator.standalone === true; // iPhone, écran d'accueil
   let themeColors = THEMES[settings.theme] || THEMES.dark;
   let accentHex = accentColor(settings);
   let accentText = accentTextColor(settings);
@@ -9402,7 +9403,7 @@ export function App() {
   );
   return (
     <div
-      className="app min-h-screen"
+      className={`app min-h-screen ${iosApp ? 'ios-app' : ''}`}
       style={{
         '--bg': themeColors.bg,
         '--bgT': themeColors.bgT,
@@ -9433,6 +9434,11 @@ export function App() {
         .app ::selection { background: color-mix(in srgb, var(--ac) 30%, transparent); }
         .app-scroll { padding-top: env(safe-area-inset-top, 0px); min-height: 100dvh; overscroll-behavior-y: contain; scrollbar-width: none; }
         .app-scroll::-webkit-scrollbar { width: 0; height: 0; }
+        /* iPhone, appli installée : iOS 26 floute et assombrit ~40 px sous la barre d'état.
+           Il ne le fait plus si une bande opaque fixe de plus de 10 px touche le haut de l'écran ;
+           et le contenu commence 12 px plus bas pour rester net dans tous les cas. */
+        .ios-app .main-col { padding-top: calc(env(safe-area-inset-top, 0px) + 12px); }
+        .ios-top { position: fixed; top: 0; left: 0; right: 0; height: calc(env(safe-area-inset-top, 0px) + 12px); background: var(--bg); z-index: 25; pointer-events: none; }
         .safe-top { padding-top: calc(env(safe-area-inset-top, 0px)); }
         .data { font-family: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif; font-weight: 600; }
         .lbl { font-size: 11px; letter-spacing: .13em; text-transform: uppercase; color: var(--sub); font-weight: 600; }
@@ -9517,6 +9523,7 @@ export function App() {
         .rec-dot { animation: recpulse 1.6s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } .app, .chk, .tgl, .tgl-dot, .seg-opt, .seg > button, .active-dim, .btn-ac, .nav-ico { transition: none; } .active-dim:active, .btn-ac:active { transform: none; } }
       `}</style>
+      {iosApp && settings.theme !== 'light' && <div className="ios-top" aria-hidden="true" />}
       <div
         className="max-w-md mx-auto app-scroll main-col"
         style={
