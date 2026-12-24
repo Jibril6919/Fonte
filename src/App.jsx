@@ -74,6 +74,7 @@ import {
 import { Avatar, ConfirmButton, NumberInput, Segmented, Toggle } from './components/ui';
 import { Toast } from './components/Toast';
 import { completeSet, hasPerf, prevForInput } from './lib/sets';
+import { useWakeLock } from './lib/useWakeLock';
 import { APP_URL, SUPABASE_ANON_KEY, SUPABASE_URL } from './config';
 import {
   CARDIO_TYPES,
@@ -581,7 +582,6 @@ export function App() {
   let [unsavedChangesOpen, setUnsavedChangesOpen] = useState(false);
   let [exerciseHistoryFilter, setExerciseHistoryFilter] = useState('all');
   let [exerciseHistoryLimit, setExerciseHistoryLimit] = useState(10);
-  let noteFocusHandled = useRef(false);
   let sessionScrollY = useRef(0);
   let scrollToFirstExerciseRef = useRef(false);
   let [newExerciseFormOpen, setNewExerciseFormOpen] = useState(false);
@@ -1596,6 +1596,8 @@ export function App() {
       ? activeSession.rest.duration * 1000 - (now - activeSession.rest.startedAt)
       : null;
   // fin de la récup : vibration au bon moment (minuterie, plus besoin d'un tic chaque seconde)
+  // séance ouverte à l'écran : le téléphone ne se met pas en veille
+  useWakeLock(!!activeSession && !sessionMinimized && tab === 'workout');
   let zzRestEnd =
     activeSession?.rest && !activeSession.rest.buzzed
       ? activeSession.rest.startedAt + activeSession.rest.duration * 1000
@@ -5526,9 +5528,6 @@ export function App() {
       });
     }
   }, [tab, body.entries, settings.bodyTracking]);
-  useEffect(() => {
-    noteFocusHandled.current = false;
-  }, [exerciseSheet?.index, exerciseSheet?.type, exerciseSheet == null]);
   let sentProgramsRef = useRef({});
   useEffect(() => {
     // syncReady : attendre les programmes du cloud, pour ne pas envoyer une vieille version
@@ -8593,6 +8592,85 @@ export function App() {
         }
       };
       let w = o ? activeSession.exercises.length : currentRoutine.exercises.length;
+      let notesView = (
+        <>
+          {o && (
+            <div className="py-3 hl-b">
+              <div className="text-[14px] mb-1 flex items-center gap-2">
+                <StickyNoteIcon size={14} className="acc" />
+                {' Note de séance'}
+              </div>
+              <p className="text-[12px] sub mb-2">
+                Visible pour cette séance uniquement, conservée dans l'historique.
+              </p>
+              {(() => {
+                let N = lastNoteOf(u);
+                if (N) {
+                  return (
+                    <div
+                      className="rounded-xl p-2.5 mb-2"
+                      style={{
+                        background: 'var(--surface2)',
+                      }}
+                    >
+                      <div className="flex items-center justify-between mb-0.5 gap-2">
+                        <span className="text-[11.5px] sub">
+                          {'Dernière note · '}
+                          {formatDayMonth(N.date)}
+                        </span>
+                        {!u.sessionNote && (
+                          <button
+                            onClick={() =>
+                              m({
+                                sessionNote: N.note,
+                              })
+                            }
+                            className="text-[10.5px] acc font-medium shrink-0"
+                          >
+                            Réutiliser
+                          </button>
+                        )}
+                      </div>
+                      <div className="text-[12px] sub italic whitespace-pre-wrap">
+                        {'« '}
+                        {N.note}
+                        {' »'}
+                      </div>
+                    </div>
+                  );
+                } else {
+                  return null;
+                }
+              })()}
+              <textarea
+                value={u.sessionNote || ''}
+                onChange={(N) =>
+                  m({
+                    sessionNote: N.target.value,
+                  })
+                }
+                rows={2}
+                className="tinput w-full resize-none"
+                placeholder="ex. Épaule droite sensible aujourd'hui…"
+              />
+            </div>
+          )}
+          <div className="py-3 hl-b">
+            <div className="text-[14px] mb-1 flex items-center gap-2">
+              <PinIcon size={14} className="sub" />
+              {' Note définitive'}
+            </div>
+            <p className="text-[12px] sub mb-2">Suit cet exercice partout, à chaque séance.</p>
+            <textarea
+              value={zzNoteGet(u)}
+              onChange={(N) => zzNoteSetFor(u, N.target.value)}
+              rows={2}
+              className="tinput w-full resize-none"
+              placeholder="ex. Coudes serrés, banc incliné 30°…"
+            />
+          </div>
+        </>
+      );
       exerciseSheetView = (
         <div
           className="fixed inset-0 z-40 flex items-end justify-center"
@@ -8602,11 +8680,12 @@ export function App() {
           onClick={() => setExerciseSheet(null)}
         >
           <div
-            className="w-full max-w-md p-5 pb-8 overflow-y-auto"
+            className="w-full max-w-md px-5 pt-5 overflow-y-auto"
             style={{
               background: 'var(--surface)',
               borderRadius: '22px 22px 0 0',
               maxHeight: '85vh',
+              paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 20px)',
             }}
             onClick={(N) => N.stopPropagation()}
           >
@@ -8625,527 +8704,442 @@ export function App() {
                 <XIcon size={20} />
               </button>
             </div>
-            {(() => {
-              let N = zzLibR(u);
-              let _ = N && N.video && N.video.trim();
-              if (!_) {
-                return null;
-              }
-              let v = _.match(/^https?:\/\//) ? _ : 'https://' + _;
-              return (
-                <a
-                  href={v}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 py-3 hl-b text-[14px] active-dim"
-                >
-                  <VideoIcon size={15} className="acc" />
-                  {" Voir la vidéo de l'exercice"}
-                </a>
-              );
-            })()}
-            {(() => {
-              let N = zzLibR(u);
-              if (!N) {
-                return null;
-              }
-              let _ = (k) => {
-                if (!zzRelink(N.id, k)) {
-                  zzWarn(
-                    k.equip !== undefined && k.kind === undefined
-                      ? 'Un exercice « ' + N.name + ' » avec ce matériel existe déjà.'
-                      : 'Un autre exercice porte déjà ce nom.',
-                  );
-                }
-              };
-              let v = N.kind || 'strength';
-              return (
+            {exerciseSheet.focus === 'note' ? (
+              notesView
+            ) : (
+              <>
+                <div className="flex gap-2 mb-1">
+                  <button
+                    onClick={() => {
+                      let N = {
+                        type: o ? 'workout' : 'routine',
+                        index: exerciseSheet.index,
+                      };
+                      setExerciseSheet(null);
+                      setSwapTarget(N);
+                    }}
+                    className="flex-1 min-w-0 flex flex-col items-center gap-1.5 rounded-2xl py-3 text-[12.5px] font-semibold active-dim"
+                    style={{ background: 'var(--surface2)' }}
+                  >
+                    <RepeatIcon size={18} className="acc" />
+                    Remplacer
+                  </button>
+                  {w > 1 && (
+                    <button
+                      onClick={() => {
+                        setExerciseSheet(null);
+                        setReorderMode(o ? 'workout' : 'routine');
+                      }}
+                      className="flex-1 min-w-0 flex flex-col items-center gap-1.5 rounded-2xl py-3 text-[12.5px] font-semibold active-dim"
+                      style={{ background: 'var(--surface2)' }}
+                    >
+                      <ArrowUpDownIcon size={18} className="acc" />
+                      Réorganiser
+                    </button>
+                  )}
+                  <ConfirmButton
+                    onConfirm={x}
+                    className="flex-1 min-w-0 flex flex-col items-center gap-1.5 rounded-2xl py-3 text-[12.5px] font-semibold active-dim"
+                    style={{ background: 'var(--surface2)' }}
+                    label="Confirmer ?"
+                  >
+                    <Trash2Icon size={18} style={{ color: '#E5484D' }} />
+                    <span style={{ color: '#E5484D' }}>Retirer</span>
+                  </ConfirmButton>
+                </div>
+                {exerciseSheet.index > 0 && (
+                  <div className="flex items-center justify-between py-3 hl-b">
+                    <div className="flex items-center gap-2 text-[14px]">
+                      <Link2Icon size={15} className={u.linked ? 'acc' : 'faint'} />
+                      Superset avec l'exercice précédent
+                    </div>
+                    <Toggle
+                      value={!!u.linked}
+                      onChange={(N) =>
+                        m({
+                          linked: N,
+                        })
+                      }
+                    />
+                  </div>
+                )}
                 <div className="py-3 hl-b">
                   <div className="text-[14px] mb-2 flex items-center gap-2">
-                    <DumbbellIcon size={15} className="faint" />
-                    {" Modifier l'exercice"}
+                    <TimerIcon size={15} className="sub" />
+                    {' Temps de repos'}
                   </div>
-                  <div className="mb-2.5">
-                    <div className="lbl mb-1.5">Nom</div>
-                    <input
-                      value={zzNmDraft && zzNmDraft.id === N.id ? zzNmDraft.v : N.name}
-                      onChange={(zq) =>
-                        zzSetNmDraft({
-                          id: N.id,
-                          v: zq.target.value,
-                        })
-                      }
-                      onKeyDown={(zq) => {
-                        if (zq.key === 'Enter') {
-                          zq.target.blur();
+                  {settings.restOn ? (
+                    (() => {
+                      let N = (v, k) => {
+                        let P = (parseInt(v) || 0) * 60 + (parseInt(k) || 0);
+                        if (P > 0) {
+                          m({
+                            rest: P,
+                          });
                         }
-                      }}
-                      onBlur={() => {
-                        let zv = zzNmDraft && zzNmDraft.id === N.id ? cleanName(zzNmDraft.v) : '';
-                        if (zv && zv !== N.name) {
-                          if (
-                            !zzRelink(N.id, {
-                              name: zv,
-                            })
-                          ) {
-                            zzWarn(
-                              zzIsS(N)
-                                ? 'Un autre exercice porte déjà ce nom avec ce matériel.'
-                                : 'Un autre exercice porte déjà ce nom.',
-                            );
-                          }
-                        }
-                        zzSetNmDraft(null);
-                      }}
-                      placeholder="Nom de l'exercice"
-                      className="tinput w-full"
-                    />
-                  </div>
-                  <div className="mb-2.5">
-                    <Segmented
-                      options={[
-                        {
-                          v: 'strength',
-                          l: 'Muscu',
-                        },
-                        {
-                          v: 'cardio',
-                          l: 'Cardio',
-                        },
-                        {
-                          v: 'timed',
-                          l: 'Durée',
-                        },
-                      ]}
-                      value={v}
-                      onChange={(k) =>
-                        _({
-                          kind: k,
-                          cardioType: k === 'cardio' ? N.cardioType || 'tapis' : null,
-                          muscle: k === 'cardio' ? N.muscle : N.muscle || 'autre',
-                          equip: k === 'strength' ? N.equip || 'autre' : N.equip,
-                        })
-                      }
-                    />
-                  </div>
-                  {v === 'cardio' ? (
-                    <div className="flex flex-wrap gap-1.5">
-                      {CARDIO_TYPES.map((k) => (
-                        <button
-                          key={k.id}
-                          onClick={() =>
-                            _({
-                              cardioType: k.id,
-                            })
-                          }
-                          className="pill"
-                          style={
-                            N.cardioType === k.id
-                              ? {
-                                  background: 'var(--ac)',
-                                  color: 'var(--onac)',
-                                }
-                              : undefined
-                          }
-                        >
-                          {k.l}
-                        </button>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="space-y-2.5">
-                      <div>
-                        <div className="lbl mb-1.5">
-                          Muscle{v === 'timed' ? ' (optionnel)' : ''}
-                        </div>
-                        <MusclePicker
-                          muscles={muscleOptions}
-                          value={N.muscle}
-                          onChange={(k) =>
-                            _({
-                              muscle: k,
-                            })
-                          }
-                          onAddMuscle={addMuscle}
-                        />
-                      </div>
-                      {v === 'strength' && (
-                        <div>
-                          <div className="lbl mb-1.5">Matériel</div>
-                          <EquipmentPicker
-                            equips={zzEqAll}
-                            value={N.equip}
-                            onChange={(k) =>
-                              _({
-                                equip: k,
-                              })
+                      };
+                      let _ = typeof u.rest == 'number' && u.rest > 0;
+                      return (
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <button
+                            onClick={() => {
+                              m({
+                                rest: undefined,
+                              });
+                              setExRestMinDraft('');
+                              setExRestSecDraft('');
+                            }}
+                            className="pill"
+                            style={
+                              u.rest == null
+                                ? {
+                                    background: 'var(--ac)',
+                                    color: 'var(--onac)',
+                                  }
+                                : undefined
                             }
-                            onAdd={zzAddEq}
+                          >
+                            Défaut ({formatSeconds(settings.restTarget || 90)})
+                          </button>
+                          <button
+                            onClick={() => {
+                              m({
+                                rest: 0,
+                              });
+                              setExRestMinDraft('');
+                              setExRestSecDraft('');
+                            }}
+                            className="pill"
+                            style={
+                              u.rest === 0
+                                ? {
+                                    background: 'var(--ac)',
+                                    color: 'var(--onac)',
+                                  }
+                                : undefined
+                            }
+                          >
+                            Off
+                          </button>
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            value={exRestMinDraft}
+                            placeholder="0"
+                            onChange={(v) => {
+                              setExRestMinDraft(v.target.value);
+                              N(v.target.value, exRestSecDraft);
+                            }}
+                            className="ninput data w-12"
+                            style={{
+                              fontSize: 15,
+                              height: 36,
+                              boxShadow: _ ? 'inset 0 0 0 1.5px var(--ac)' : undefined,
+                            }}
                           />
+                          <span className="text-[11px] sub">min</span>
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            value={exRestSecDraft}
+                            placeholder="0"
+                            onChange={(v) => {
+                              setExRestSecDraft(v.target.value);
+                              N(exRestMinDraft, v.target.value);
+                            }}
+                            className="ninput data w-12"
+                            style={{
+                              fontSize: 15,
+                              height: 36,
+                              boxShadow: _ ? 'inset 0 0 0 1.5px var(--ac)' : undefined,
+                            }}
+                          />
+                          <span className="text-[11px] sub">
+                            s{_ ? ` = ${formatSeconds(u.rest)}` : ''}
+                          </span>
                         </div>
-                      )}
-                    </div>
+                      );
+                    })()
+                  ) : (
+                    <p className="text-[12px] sub">
+                      Le minuteur de repos est désactivé. Tu peux l'activer dans Réglages →
+                      Entraînement.
+                    </p>
                   )}
                 </div>
-              );
-            })()}
-            {w > 1 && (
-              <button
-                onClick={() => {
-                  setExerciseSheet(null);
-                  setReorderMode(o ? 'workout' : 'routine');
-                }}
-                className="w-full flex items-center gap-2 py-3 hl-b text-[14px] text-left active-dim"
-              >
-                <ArrowUpDownIcon size={15} className="faint" />
-                {' Réorganiser les exercices'}
-              </button>
-            )}
-            {exerciseSheet.index > 0 && (
-              <div className="flex items-center justify-between py-3 hl-b">
-                <div className="flex items-center gap-2 text-[14px]">
-                  <Link2Icon size={15} className={u.linked ? 'acc' : 'faint'} />
-                  Superset avec l'exercice précédent
-                </div>
-                <Toggle
-                  value={!!u.linked}
-                  onChange={(N) =>
-                    m({
-                      linked: N,
-                    })
-                  }
-                />
-              </div>
-            )}
-            <div className="py-3 hl-b">
-              <div className="text-[14px] mb-2 flex items-center gap-2">
-                <TimerIcon size={15} className="faint" />
-                {' Temps de repos'}
-              </div>
-              {settings.restOn ? (
-                (() => {
-                  let N = (v, k) => {
-                    let P = (parseInt(v) || 0) * 60 + (parseInt(k) || 0);
-                    if (P > 0) {
-                      m({
-                        rest: P,
-                      });
-                    }
-                  };
-                  let _ = typeof u.rest == 'number' && u.rest > 0;
-                  return (
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <button
-                        onClick={() => {
-                          m({
-                            rest: undefined,
-                          });
-                          setExRestMinDraft('');
-                          setExRestSecDraft('');
-                        }}
-                        className="pill"
-                        style={
-                          u.rest == null
-                            ? {
-                                background: 'var(--ac)',
-                                color: 'var(--onac)',
-                              }
-                            : undefined
-                        }
-                      >
-                        Défaut ({formatSeconds(settings.restTarget || 90)})
-                      </button>
-                      <button
-                        onClick={() => {
-                          m({
-                            rest: 0,
-                          });
-                          setExRestMinDraft('');
-                          setExRestSecDraft('');
-                        }}
-                        className="pill"
-                        style={
-                          u.rest === 0
-                            ? {
-                                background: 'var(--ac)',
-                                color: 'var(--onac)',
-                              }
-                            : undefined
-                        }
-                      >
-                        Off
-                      </button>
-                      <input
-                        type="number"
-                        inputMode="numeric"
-                        value={exRestMinDraft}
-                        placeholder="0"
-                        onChange={(v) => {
-                          setExRestMinDraft(v.target.value);
-                          N(v.target.value, exRestSecDraft);
-                        }}
-                        className="ninput data w-12"
-                        style={{
-                          fontSize: 15,
-                          height: 36,
-                          boxShadow: _ ? 'inset 0 0 0 1.5px var(--ac)' : undefined,
-                        }}
-                      />
-                      <span className="text-[11px] sub">min</span>
-                      <input
-                        type="number"
-                        inputMode="numeric"
-                        value={exRestSecDraft}
-                        placeholder="0"
-                        onChange={(v) => {
-                          setExRestSecDraft(v.target.value);
-                          N(exRestMinDraft, v.target.value);
-                        }}
-                        className="ninput data w-12"
-                        style={{
-                          fontSize: 15,
-                          height: 36,
-                          boxShadow: _ ? 'inset 0 0 0 1.5px var(--ac)' : undefined,
-                        }}
-                      />
-                      <span className="text-[11px] sub">
-                        s{_ ? ` = ${formatSeconds(u.rest)}` : ''}
-                      </span>
+                {notesView}
+                {!c && !p && (
+                  <div className="py-3 hl-b">
+                    <div className="text-[14px] mb-2 flex items-center gap-2">
+                      <TargetIcon size={15} className="sub" />
+                      {' Objectifs (optionnel)'}
                     </div>
-                  );
-                })()
-              ) : (
-                <p className="text-[11px] faint">
-                  Le minuteur de repos est désactivé. Tu peux l'activer dans Réglages →
-                  Entraînement.
-                </p>
-              )}
-            </div>
-            {!c && !p && (
-              <div className="py-3 hl-b">
-                <div className="text-[14px] mb-2 flex items-center gap-2">
-                  <TargetIcon size={15} className="faint" />
-                  {' Objectifs (optionnel)'}
-                </div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[11px] sub">Reps</span>
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    value={(u.target || {}).repLo ?? ''}
-                    placeholder="8"
-                    onChange={(N) =>
-                      m({
-                        target: {
-                          ...(u.target || {}),
-                          repLo: N.target.value,
-                        },
-                      })
-                    }
-                    className="ninput data w-11"
-                    style={{
-                      fontSize: 14,
-                      height: 36,
-                    }}
-                  />
-                  <span className="text-[11px] faint">–</span>
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    value={(u.target || {}).repHi ?? ''}
-                    placeholder="12"
-                    onChange={(N) =>
-                      m({
-                        target: {
-                          ...(u.target || {}),
-                          repHi: N.target.value,
-                        },
-                      })
-                    }
-                    className="ninput data w-11"
-                    style={{
-                      fontSize: 14,
-                      height: 36,
-                    }}
-                  />
-                  {settings.showRpe && (
-                    <>
-                      <span className="text-[11px] sub ml-1">RPE</span>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[11px] sub">Reps</span>
                       <input
-                        type="text"
-                        inputMode="decimal"
-                        value={(u.target || {}).rpe ?? ''}
-                        placeholder="—"
-                        onChange={(N) => {
-                          let _ = N.target.value.replace(',', '.').replace(/[^0-9.]/g, '');
-                          let v = parseFloat(_);
-                          if (!isNaN(v) && v > 10) {
-                            _ = '10';
-                          }
+                        type="number"
+                        inputMode="numeric"
+                        value={(u.target || {}).repLo ?? ''}
+                        placeholder="8"
+                        onChange={(N) =>
                           m({
                             target: {
                               ...(u.target || {}),
-                              rpe: _,
+                              repLo: N.target.value,
                             },
-                          });
-                        }}
+                          })
+                        }
                         className="ninput data w-11"
                         style={{
                           fontSize: 14,
                           height: 36,
                         }}
                       />
-                    </>
-                  )}
-                </div>
-                <p className="text-[10.5px] faint mt-2">
-                  Repères affichés pendant la séance. Laisse vide si tu n'en veux pas.
-                </p>
-              </div>
-            )}
-            {!c && !p && (
-              <div className="py-3 hl-b">
-                <div className="text-[14px] mb-2">Tempo</div>
-                <input
-                  value={u.tempo || ''}
-                  onChange={(N) =>
-                    m({
-                      tempo: N.target.value,
-                    })
-                  }
-                  placeholder="ex. 3-1-1-0"
-                  className="tinput w-full"
-                />
-              </div>
-            )}
-            <div className="py-3 hl-b">
-              <div className="text-[14px] mb-1 flex items-center gap-2">
-                <PinIcon size={14} className="faint" />
-                {' Note définitive'}
-              </div>
-              <p className="text-[11px] faint mb-2">Suit cet exercice partout, à chaque séance.</p>
-              <textarea
-                value={zzNoteGet(u)}
-                onChange={(N) => zzNoteSetFor(u, N.target.value)}
-                rows={2}
-                className="tinput w-full resize-none"
-                placeholder="ex. Coudes serrés, banc incliné 30°…"
-              />
-            </div>
-            {o && (
-              <div className="py-3 hl-b">
-                <div
-                  ref={(N) => {
-                    if (!!N && exerciseSheet?.focus === 'note' && !noteFocusHandled.current) {
-                      noteFocusHandled.current = true;
-                      setTimeout(
-                        () =>
-                          N.scrollIntoView({
-                            behavior: 'smooth',
-                            block: 'center',
-                          }),
-                        120,
-                      );
-                    }
-                  }}
-                  className="text-[14px] mb-1 flex items-center gap-2"
-                >
-                  <StickyNoteIcon size={14} className="acc" />
-                  {' Note de séance'}
-                </div>
-                <p className="text-[11px] faint mb-2">
-                  Visible pour cette séance uniquement, conservée dans l'historique.
-                </p>
-                {(() => {
-                  let N = lastNoteOf(u);
-                  if (N) {
-                    return (
-                      <div
-                        className="rounded-xl p-2.5 mb-2"
+                      <span className="text-[12px] sub">–</span>
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        value={(u.target || {}).repHi ?? ''}
+                        placeholder="12"
+                        onChange={(N) =>
+                          m({
+                            target: {
+                              ...(u.target || {}),
+                              repHi: N.target.value,
+                            },
+                          })
+                        }
+                        className="ninput data w-11"
                         style={{
-                          background: 'var(--surface2)',
+                          fontSize: 14,
+                          height: 36,
                         }}
-                      >
-                        <div className="flex items-center justify-between mb-0.5 gap-2">
-                          <span className="text-[10px] faint">
-                            {'Dernière note · '}
-                            {formatDayMonth(N.date)}
-                          </span>
-                          {!u.sessionNote && (
-                            <button
-                              onClick={() =>
-                                m({
-                                  sessionNote: N.note,
-                                })
+                      />
+                      {settings.showRpe && (
+                        <>
+                          <span className="text-[11px] sub ml-1">RPE</span>
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            value={(u.target || {}).rpe ?? ''}
+                            placeholder="—"
+                            onChange={(N) => {
+                              let _ = N.target.value.replace(',', '.').replace(/[^0-9.]/g, '');
+                              let v = parseFloat(_);
+                              if (!isNaN(v) && v > 10) {
+                                _ = '10';
                               }
-                              className="text-[10.5px] acc font-medium shrink-0"
-                            >
-                              Réutiliser
-                            </button>
-                          )}
-                        </div>
-                        <div className="text-[12px] sub italic whitespace-pre-wrap">
-                          {'« '}
-                          {N.note}
-                          {' »'}
-                        </div>
-                      </div>
-                    );
-                  } else {
+                              m({
+                                target: {
+                                  ...(u.target || {}),
+                                  rpe: _,
+                                },
+                              });
+                            }}
+                            className="ninput data w-11"
+                            style={{
+                              fontSize: 14,
+                              height: 36,
+                            }}
+                          />
+                        </>
+                      )}
+                    </div>
+                    <p className="text-[12px] sub mt-2">
+                      Repères affichés pendant la séance. Laisse vide si tu n'en veux pas.
+                    </p>
+                  </div>
+                )}
+                {!c && !p && (
+                  <div className="py-3 hl-b">
+                    <div className="text-[14px] mb-2">Tempo</div>
+                    <input
+                      value={u.tempo || ''}
+                      onChange={(N) =>
+                        m({
+                          tempo: N.target.value,
+                        })
+                      }
+                      placeholder="ex. 3-1-1-0"
+                      className="tinput w-full"
+                    />
+                  </div>
+                )}
+                {(() => {
+                  let N = zzLibR(u);
+                  let _ = N && N.video && N.video.trim();
+                  if (!_) {
                     return null;
                   }
+                  let v = _.match(/^https?:\/\//) ? _ : 'https://' + _;
+                  return (
+                    <a
+                      href={v}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 py-3 hl-b text-[14px] active-dim"
+                    >
+                      <VideoIcon size={15} className="acc" />
+                      {" Voir la vidéo de l'exercice"}
+                    </a>
+                  );
                 })()}
-                <textarea
-                  value={u.sessionNote || ''}
-                  onChange={(N) =>
-                    m({
-                      sessionNote: N.target.value,
-                    })
+                {(() => {
+                  let N = zzLibR(u);
+                  if (!N) {
+                    return null;
                   }
-                  rows={2}
-                  className="tinput w-full resize-none"
-                  placeholder="ex. Épaule droite sensible aujourd'hui…"
-                />
-              </div>
+                  let _ = (k) => {
+                    if (!zzRelink(N.id, k)) {
+                      zzWarn(
+                        k.equip !== undefined && k.kind === undefined
+                          ? 'Un exercice « ' + N.name + ' » avec ce matériel existe déjà.'
+                          : 'Un autre exercice porte déjà ce nom.',
+                      );
+                    }
+                  };
+                  let v = N.kind || 'strength';
+                  return (
+                    <details className="py-3 group">
+                      <summary className="text-[14px] flex items-center gap-2 list-none cursor-pointer [&::-webkit-details-marker]:hidden">
+                        <DumbbellIcon size={15} className="sub" />
+                        <span className="flex-1">Modifier l'exercice</span>
+                        <ChevronDownIcon
+                          size={16}
+                          className="sub transition-transform group-open:rotate-180"
+                        />
+                      </summary>
+                      <div className="h-3" />
+                      <div className="mb-2.5">
+                        <div className="lbl mb-1.5">Nom</div>
+                        <input
+                          value={zzNmDraft && zzNmDraft.id === N.id ? zzNmDraft.v : N.name}
+                          onChange={(zq) =>
+                            zzSetNmDraft({
+                              id: N.id,
+                              v: zq.target.value,
+                            })
+                          }
+                          onKeyDown={(zq) => {
+                            if (zq.key === 'Enter') {
+                              zq.target.blur();
+                            }
+                          }}
+                          onBlur={() => {
+                            let zv =
+                              zzNmDraft && zzNmDraft.id === N.id ? cleanName(zzNmDraft.v) : '';
+                            if (zv && zv !== N.name) {
+                              if (
+                                !zzRelink(N.id, {
+                                  name: zv,
+                                })
+                              ) {
+                                zzWarn(
+                                  zzIsS(N)
+                                    ? 'Un autre exercice porte déjà ce nom avec ce matériel.'
+                                    : 'Un autre exercice porte déjà ce nom.',
+                                );
+                              }
+                            }
+                            zzSetNmDraft(null);
+                          }}
+                          placeholder="Nom de l'exercice"
+                          className="tinput w-full"
+                        />
+                      </div>
+                      <div className="mb-2.5">
+                        <Segmented
+                          options={[
+                            {
+                              v: 'strength',
+                              l: 'Muscu',
+                            },
+                            {
+                              v: 'cardio',
+                              l: 'Cardio',
+                            },
+                            {
+                              v: 'timed',
+                              l: 'Durée',
+                            },
+                          ]}
+                          value={v}
+                          onChange={(k) =>
+                            _({
+                              kind: k,
+                              cardioType: k === 'cardio' ? N.cardioType || 'tapis' : null,
+                              muscle: k === 'cardio' ? N.muscle : N.muscle || 'autre',
+                              equip: k === 'strength' ? N.equip || 'autre' : N.equip,
+                            })
+                          }
+                        />
+                      </div>
+                      {v === 'cardio' ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {CARDIO_TYPES.map((k) => (
+                            <button
+                              key={k.id}
+                              onClick={() =>
+                                _({
+                                  cardioType: k.id,
+                                })
+                              }
+                              className="pill"
+                              style={
+                                N.cardioType === k.id
+                                  ? {
+                                      background: 'var(--ac)',
+                                      color: 'var(--onac)',
+                                    }
+                                  : undefined
+                              }
+                            >
+                              {k.l}
+                            </button>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="space-y-2.5">
+                          <div>
+                            <div className="lbl mb-1.5">
+                              Muscle{v === 'timed' ? ' (optionnel)' : ''}
+                            </div>
+                            <MusclePicker
+                              muscles={muscleOptions}
+                              value={N.muscle}
+                              onChange={(k) =>
+                                _({
+                                  muscle: k,
+                                })
+                              }
+                              onAddMuscle={addMuscle}
+                            />
+                          </div>
+                          {v === 'strength' && (
+                            <div>
+                              <div className="lbl mb-1.5">Matériel</div>
+                              <EquipmentPicker
+                                equips={zzEqAll}
+                                value={N.equip}
+                                onChange={(k) =>
+                                  _({
+                                    equip: k,
+                                  })
+                                }
+                                onAdd={zzAddEq}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </details>
+                  );
+                })()}
+              </>
             )}
             <button onClick={() => setExerciseSheet(null)} className="btn-ac w-full py-3.5 mt-5">
-              Confirmer
+              OK
             </button>
-            <div className="pt-3 flex items-center justify-center gap-2">
-              <button
-                onClick={() => {
-                  let N = {
-                    type: o ? 'workout' : 'routine',
-                    index: exerciseSheet.index,
-                  };
-                  setExerciseSheet(null);
-                  setSwapTarget(N);
-                }}
-                className="text-[13px] py-2 px-4 font-medium acc active-dim flex items-center gap-1.5"
-              >
-                <ArrowUpDownIcon size={14} />
-                {' Remplacer'}
-              </button>
-              <span
-                className="w-px h-4"
-                style={{
-                  background: 'var(--hairline)',
-                }}
-              />
-              <ConfirmButton
-                onConfirm={x}
-                className="text-[13px] py-2 px-4"
-                label="Retirer cet exercice ?"
-              >
-                <span
-                  style={{
-                    color: '#E5484D',
-                  }}
-                >
-                  Retirer l'exercice
-                </span>
-              </ConfirmButton>
-            </div>
           </div>
         </div>
       );
@@ -9493,7 +9487,8 @@ export function App() {
         .tinput::placeholder { color: var(--faint); }
         .tinput:focus { border-color: var(--ac); box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--ac) 18%, transparent); }
 
-        .chk { width: 32px; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--hairline2); color: transparent; transition: all .16s cubic-bezier(.2,.8,.3,1.1); }
+        .chk { position: relative; width: 36px; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--hairline2); color: transparent; transition: all .16s cubic-bezier(.2,.8,.3,1.1); }
+        .chk::after { content: ''; position: absolute; inset: -6px -8px; }
         .chk:active { transform: scale(.9); }
         .chk.on { background: var(--ac); border-color: var(--ac); color: var(--onac); box-shadow: 0 3px 12px -3px color-mix(in srgb, var(--ac) 60%, transparent); }
 
@@ -10743,7 +10738,7 @@ export function App() {
           </div>
         </div>
       )}
-      {activeSession && (sessionMinimized || tab !== 'workout') && (
+      {activeSession && tab !== 'workout' && (
         <button
           onClick={() => {
             zzRet.current =

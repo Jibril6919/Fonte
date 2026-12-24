@@ -50,7 +50,7 @@ export function FinishSessionSheet({
             },
             {
               v: String(sessionStats.sets),
-              l: 'Blocs ✓',
+              l: 'Séries ✓',
             },
             sessionStats.volume > 0 || sessionStats.timeSec === 0
               ? {

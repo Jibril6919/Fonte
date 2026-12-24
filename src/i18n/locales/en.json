@@ -1437,7 +1437,16 @@
   "Coche les séances à faire ce jour-là.": "Tick the sessions to do that day.",
   "Ce programme n'a pas encore de séance. Crée la première.": "This program has no session yet. Create the first one.",
   "Sans jour": "No day",
-  "aussi": "also"
+  "aussi": "also",
+  "Choisir un exercice existant": "Pick an existing exercise",
+  "15 secondes de moins": "15 seconds less",
+  "15 secondes de plus": "15 seconds more",
+  "Arrêter le repos": "Stop the rest timer",
+  "Séance en cours": "Session in progress",
+  "Séries ✓": "Sets ✓",
+  "{0} / {1} séries": "{0} / {1} sets",
+  "Reprendre": "Resume",
+  "Dernière fois": "Last time"
  },
  "pat": {
   ": ta cible ne descend jamais sous {0}": ": your target never goes below {0}",

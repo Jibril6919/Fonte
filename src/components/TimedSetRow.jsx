@@ -22,12 +22,12 @@ export function TimedSetRow({ index, set, prev, onChange, onToggle }) {
           : undefined
       }
     >
-      <span className={`w-5 text-center data text-base ${set.done ? 'acc' : 'faint'}`}>
+      <span className={`w-5 text-center data text-base ${set.done ? 'acc' : 'sub'}`}>
         {index + 1}
       </span>
       <button
         onClick={l}
-        className="w-[72px] shrink-0 text-left text-[11px] leading-tight sub active-dim"
+        className="w-[72px] shrink-0 text-left text-[11.5px] tracking-tight whitespace-nowrap sub active-dim"
       >
         {i}
       </button>

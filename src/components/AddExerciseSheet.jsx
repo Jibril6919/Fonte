@@ -33,7 +33,9 @@ export function AddExerciseSheet({
   multi = false,
   recent = [],
 }) {
-  let [f, d] = useState(null);
+  // plusieurs exercices à la fois (séance, programme) : la liste s'ouvre tout de suite
+  let home = multi ? 'pick' : null;
+  let [f, d] = useState(home);
   let [g, h] = useState('');
   let [b, L] = useState('');
   let [T, M] = useState('3');
@@ -162,7 +164,7 @@ export function AddExerciseSheet({
               onCreateRotation(O, 'rotation');
             }
           }}
-          onCancel={() => d(null)}
+          onCancel={() => d(home)}
         />
       </div>
     );
@@ -190,7 +192,7 @@ export function AddExerciseSheet({
             rpe: I,
           })
         }
-        onCancel={() => d(null)}
+        onCancel={() => d(home)}
         extra={(O) => (O === 'strength' ? ue : null)}
       />
     );
@@ -377,7 +379,7 @@ export function AddExerciseSheet({
             {O.kind === 'rotation' && <RepeatIcon size={12} className="acc shrink-0" />}
             {O.name}
           </div>
-          <div className="text-[10.5px] faint">
+          <div className="text-[12px] sub">
             {O.kind === 'cardio'
               ? cardioTypeLabel(O.cardioType)
               : O.kind === 'timed'
@@ -456,7 +458,11 @@ export function AddExerciseSheet({
             <button
               onClick={() => {
                 zzSetSel([]);
-                d(null);
+                if (multi) {
+                  onCancel();
+                } else {
+                  d(null);
+                }
               }}
               className="text-[14px] sub py-1 pr-2 flex items-center gap-0.5 -ml-1"
             >
@@ -553,6 +559,16 @@ export function AddExerciseSheet({
             WebkitOverflowScrolling: 'touch',
           }}
         >
+          {onCreateRotation && !b.trim() && !z && (
+            <button
+              onClick={() => d('rotation')}
+              className="w-full flex items-center gap-2.5 py-3.5 hl-b text-left text-[14px] font-medium active-dim"
+            >
+              <RepeatIcon size={16} className="acc shrink-0" />
+              <span className="flex-1">Créer un roulement</span>
+              <ChevronRightIcon size={16} className="sub shrink-0" />
+            </button>
+          )}
           {zzRL.length > 0 && (
             <>
               <div className="lbl mt-4 mb-1">Récents</div>
@@ -655,7 +671,7 @@ export function AddExerciseSheet({
         >
           <span className="flex items-center gap-2.5 text-[14px]">
             <SearchIcon size={16} className="acc" />
-            {' Ajouter un exercice existant'}
+            {' Choisir un exercice existant'}
           </span>
           <ChevronRightIcon size={16} className="faint" />
         </button>

@@ -33,12 +33,21 @@ export function StrengthSetRow({
           : undefined
       }
     >
-      <span className={`w-5 text-center data text-base ${set.done ? 'acc' : 'faint'}`}>
-        {index + 1}
+      <span className={`w-5 text-center data text-base ${set.done ? 'acc' : 'sub'}`}>
+        {isPR ? (
+          <TrophyIcon
+            size={15}
+            className="mx-auto"
+            fill="currentColor"
+            aria-label="Record personnel"
+          />
+        ) : (
+          index + 1
+        )}
       </span>
       <button
         onClick={h}
-        className="w-[72px] shrink-0 text-left text-[11px] leading-tight sub active-dim"
+        className="w-[72px] shrink-0 text-left text-[11.5px] tracking-tight whitespace-nowrap sub active-dim"
       >
         {prev
           ? `${prev.weight || 0}\xD7${prev.reps || 0}${showRpe && prev.rpe ? ` @${prev.rpe}` : ''}`
@@ -74,17 +83,6 @@ export function StrengthSetRow({
           }
         />
       )}
-      {isPR ? (
-        <span
-          className="shrink-0 flex items-center justify-center"
-          title="Record personnel"
-          style={{
-            width: 30,
-          }}
-        >
-          <TrophyIcon size={15} className="acc" fill="currentColor" />
-        </span>
-      ) : null}
       <button
         onClick={onToggle}
         className={`chk shrink-0 ${set.done ? 'on' : ''}`}

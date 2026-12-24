@@ -26,6 +26,7 @@ import { sessionVolume } from '../lib/utils';
 import { locale } from '../i18n/index';
 import { IconFood } from '../components/icons';
 import { TodayPlan } from '../components/TodayPlan';
+import { ResumeCard, SessionHeader } from '../components/SessionHeader';
 
 export function WorkoutScreen({
   goalStreak,
@@ -96,133 +97,26 @@ export function WorkoutScreen({
 }) {
   return activeSession && !sessionMinimized ? (
     <div className="pb-32">
-      <header
-        className="sticky top-0 z-20 px-5 pb-3 hl-b blur-head"
-        style={{
-          paddingTop: 'calc(env(safe-area-inset-top, 0px) + 14px)',
-          marginTop: 'calc(-1 * env(safe-area-inset-top, 0px))',
+      <SessionHeader
+        session={activeSession}
+        restLeft={restLeft}
+        adjustRest={adjustRest}
+        stopRest={stopRest}
+        onMinimize={() => {
+          setSessionMinimized(true);
+          let z = zzRet.current;
+          zzRet.current = null;
+          if (z) {
+            setSpace(z.k);
+            setTab(z.t);
+          }
         }}
-      >
-        <div className="flex items-end justify-between">
-          <div className="flex items-end gap-2.5">
-            <span
-              className="rec-dot w-2 h-2 rounded-full mb-2.5"
-              style={{
-                background: 'var(--ac)',
-              }}
-            />
-            <span className="data text-[40px] leading-none font-bold tabular-nums">
-              <Tick>{(now) => formatDuration(now - activeSession.startTime)}</Tick>
-            </span>
-            {(() => {
-              let o = activeSession.exercises.some((c) => (c.sets || []).some((p) => p.done));
-              let u =
-                activeSession.exercises.length > 0 &&
-                activeSession.exercises.every((c) => (c.sets || []).every((p) => p.done));
-              if (!activeSession.lastSetAt || !o || u) {
-                return null;
-              } else {
-                return (
-                  <span
-                    className="flex items-center gap-1 mb-1 sub"
-                    title="Depuis la dernière série validée"
-                  >
-                    <TimerIcon size={13} />
-                    <span className="data text-[15px] tabular-nums">
-                      <Tick>{(now) => formatDuration(now - activeSession.lastSetAt)}</Tick>
-                    </span>
-                  </span>
-                );
-              }
-            })()}
-          </div>
-          <div className="flex items-center gap-1.5 mb-0.5">
-            <button
-              onClick={() => {
-                setSessionMinimized(true);
-                let z = zzRet.current;
-                zzRet.current = null;
-                if (z) {
-                  setSpace(z.k);
-                  setTab(z.t);
-                }
-              }}
-              className="p-2 sub active-dim"
-              aria-label="Réduire la séance"
-              title="Réduire — la séance continue"
-            >
-              <ChevronDownIcon size={20} />
-            </button>
-            <button
-              onClick={() => {
-                setFinishSheetOpen(true);
-                setSaveToProgram(false);
-                setKeepUnvalidatedSets(true);
-              }}
-              className="btn-ac px-4 py-2"
-            >
-              Terminer
-            </button>
-          </div>
-        </div>
-        <div className="text-xs sub mt-1.5 truncate">
-          {activeSession.name}
-          {activeSession.program ? (
-            <span className="faint">
-              {' · '}
-              {activeSession.program}
-            </span>
-          ) : (
-            ''
-          )}
-        </div>
-        {activeSession.rest && (
-          <div className="mt-2.5">
-            <div className="flex items-center gap-2">
-              <button onClick={() => adjustRest(-15)} className="rest-btn">
-                <MinusIcon size={14} />
-              </button>
-              <Tick>
-                {(now) => {
-                  let Es = restLeft(now);
-                  return (
-                    <div
-                      className={`data text-[26px] leading-none tabular-nums flex-1 text-center ${Es <= 0 ? 'acc rec-dot' : ''}`}
-                    >
-                      {Es > 0 ? formatDuration(Es) : 'Go !'}
-                    </div>
-                  );
-                }}
-              </Tick>
-              <button onClick={() => adjustRest(15)} className="rest-btn">
-                <PlusIcon size={14} />
-              </button>
-              <button onClick={stopRest} className="rest-btn">
-                <XIcon size={14} />
-              </button>
-            </div>
-            <div
-              className="h-0.5 mt-2 rounded-full overflow-hidden"
-              style={{
-                background: 'var(--surface2)',
-              }}
-            >
-              <Tick>
-                {(now) => (
-                  <div
-                    className="h-full rounded-full"
-                    style={{
-                      background: 'var(--ac)',
-                      width: `${Math.max(0, Math.min(100, (restLeft(now) / (activeSession.rest.duration * 1000)) * 100))}%`,
-                      transition: 'width 1s linear',
-                    }}
-                  />
-                )}
-              </Tick>
-            </div>
-          </div>
-        )}
-      </header>
+        onFinish={() => {
+          setFinishSheetOpen(true);
+          setSaveToProgram(false);
+          setKeepUnvalidatedSets(true);
+        }}
+      />
       <div className="px-3 pt-3 space-y-3">
         {supersetBlocks(activeSession.exercises).map((o, u) =>
           o.length > 1 ? (
@@ -267,13 +161,13 @@ export function WorkoutScreen({
             + Ajouter un exercice
           </button>
         )}
-        <p className="text-center text-[10.5px] faint pt-1">
+        <p className="text-center text-[12px] sub pt-1">
           Appui long sur un exercice pour réorganiser.
         </p>
         <div className="pt-1 text-center">
           <ConfirmButton
             onConfirm={cancelSession}
-            className="text-xs faint py-2 px-4"
+            className="text-[13px] sub py-2.5 px-4"
             label="Abandonner sans enregistrer ?"
           >
             Annuler la séance
@@ -317,31 +211,40 @@ export function WorkoutScreen({
       </div>
       {zzFsCard()}
       <div className="px-5">
+        {activeSession && (
+          <ResumeCard session={activeSession} onResume={() => setSessionMinimized(false)} />
+        )}
         {followedProgram ? (
-          <TodayPlan
-            key={followedProgram.id}
-            program={followedProgram}
-            nextRoutine={nextRoutine}
-            history={history}
-            startSession={startSession}
-            settings={settings}
-            setSettings={setSettings}
-            knownRoutineIds={zzRtIds}
-            onOpenProgram={() => {
-              setProgramNav({ programId: followedProgram.id });
-              setLibraryTab('programs');
-              setTab('programs');
-            }}
-          />
+          activeSession ? null : (
+            <TodayPlan
+              key={followedProgram.id}
+              program={followedProgram}
+              nextRoutine={nextRoutine}
+              history={history}
+              startSession={startSession}
+              settings={settings}
+              setSettings={setSettings}
+              knownRoutineIds={zzRtIds}
+              onOpenProgram={() => {
+                setProgramNav({ programId: followedProgram.id });
+                setLibraryTab('programs');
+                setTab('programs');
+              }}
+            />
+          )
         ) : (
           <>
-            <button
-              onClick={() => startSession(null, null)}
-              className="btn-ac w-full flex items-center justify-center gap-2 py-4 mb-6 text-[15px]"
-            >
-              <PlayIcon size={16} fill="currentColor" />
-              {' Démarrer une séance libre'}
-            </button>
+            {activeSession ? (
+              <div className="h-6" />
+            ) : (
+              <button
+                onClick={() => startSession(null, null)}
+                className="btn-ac w-full flex items-center justify-center gap-2 py-4 mb-6 text-[15px]"
+              >
+                <PlayIcon size={16} fill="currentColor" />
+                {' Démarrer une séance libre'}
+              </button>
+            )}
             <div className="flex items-center justify-between mb-2">
               <span className="lbl">Mes programmes</span>
               <button

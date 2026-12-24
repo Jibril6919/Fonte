@@ -26,7 +26,7 @@ export function CardioSetRow({ index, set, prev, withIncline, onChange, onToggle
           : undefined
       }
     >
-      <span className={`w-5 text-center data text-base ${set.done ? 'acc' : 'faint'}`}>
+      <span className={`w-5 text-center data text-base ${set.done ? 'acc' : 'sub'}`}>
         {index + 1}
       </span>
       <button
