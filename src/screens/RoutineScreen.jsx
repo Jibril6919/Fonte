@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import { cardioTypeLabel, equipLabel, uniqueSessionName } from '../data/catalog';
 import { ConfirmButton } from '../components/ui';
-import { WEEKDAYS } from '../data/constants';
 import { MuscleBreakdown } from '../components/MuscleBreakdown';
 import { formatSeconds } from '../lib/format';
 import { SwipeToDelete } from '../components/SwipeToDelete';
@@ -213,53 +212,6 @@ export function RoutineScreen({
               ses séances.
             </div>
           </div>
-        </div>
-      )}
-      {!currentProgram.solo && !currentProgram.fromCoach && (
-        <div className="mb-4">
-          <div className="lbl mb-1.5">Jours de la semaine</div>
-          <div className="flex gap-1">
-            {WEEKDAYS.map((o) => {
-              let u = (currentRoutine.days || []).includes(o.i);
-              return (
-                <button
-                  key={o.i}
-                  onClick={() =>
-                    updateRoutine(currentProgram.id, currentRoutine.id, (c) => {
-                      let p = new Set(c.days || []);
-                      if (p.has(o.i)) {
-                        p.delete(o.i);
-                      } else {
-                        p.add(o.i);
-                      }
-                      return {
-                        ...c,
-                        days: [...p].sort((m, x) => m - x),
-                      };
-                    })
-                  }
-                  className="flex-1 py-2 rounded-lg text-[11px] font-semibold"
-                  style={
-                    u
-                      ? {
-                          background: 'var(--ac)',
-                          color: 'var(--onac)',
-                        }
-                      : {
-                          background: 'var(--surface2)',
-                          color: 'var(--sub)',
-                        }
-                  }
-                >
-                  {o.s}
-                </button>
-              );
-            })}
-          </div>
-          <p className="text-[10px] faint mt-1.5">
-            Touche les jours où tu fais cette séance. Sans jour, elle reste disponible mais hors
-            planning.
-          </p>
         </div>
       )}
       {currentRoutine.exercises.length > 0 && (

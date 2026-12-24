@@ -1,5 +1,6 @@
-// Écran sorti de App.jsx par scripts/extract-screen.cjs : même rendu qu'avant.
+// Page d'un programme : sa semaine (« + » sur un jour pour choisir ses séances) ou sa liste.
 // Les props sont les variables de App dont l'écran a besoin (noms d'origine, à renommer petit à petit).
+import { useState } from 'react';
 import {
   ArrowUpDownIcon,
   CheckIcon,
@@ -17,9 +18,10 @@ import { WEEKDAYS } from '../data/constants';
 import { todayWeekday } from '../lib/dates';
 import { SwipeToDelete } from '../components/SwipeToDelete';
 import { uid, uniqueSessionName } from '../data/catalog';
+import { DaySheet } from '../components/DaySheet';
+import { toggleDay } from '../lib/weekPlan';
 
 export function ProgramScreen({
-  setNewRoutineDay,
   updateProgram,
   setProgramNav,
   newRoutineName,
@@ -27,7 +29,6 @@ export function ProgramScreen({
   programsView,
   setProgramsView,
   setCoachingTab,
-  newRoutineDay,
   athletes,
   setProgramNameDraft,
   swipeProps,
@@ -45,6 +46,10 @@ export function ProgramScreen({
   setLibraryTab,
   programNameDraft,
 }) {
+  // jour dont on choisit les séances (feuille ouverte par « + »)
+  const [day, setDay] = useState(null);
+  const noDay = currentProgram.routines.filter((r) => !(r.days || []).length);
+  const openRoutine = (r) => setProgramNav({ programId: currentProgram.id, routineId: r.id });
   return (
     <div className="px-5 pt-5 pb-32">
       <button
@@ -230,130 +235,54 @@ export function ProgramScreen({
       </div>
       {programsView === 'week' ? (
         <div className="card overflow-hidden mb-4">
-          {WEEKDAYS.map((o) => {
-            let u = currentProgram.routines.filter((p) => (p.days || []).includes(o.i));
-            let c = o.i === todayWeekday();
+          {WEEKDAYS.map((d) => {
+            const list = currentProgram.routines.filter((r) => (r.days || []).includes(d.i));
+            const today = d.i === todayWeekday();
             return (
-              <div key={o.i} className="flex items-stretch hl-b">
-                <div
-                  className="w-[86px] shrink-0 px-3 py-3 flex flex-col justify-center"
+              <div
+                key={d.i}
+                className="flex items-center gap-2 pl-4 pr-1.5 hl-b last:border-b-0"
+                style={{ minHeight: 48 }}
+              >
+                <span
+                  className="w-[76px] shrink-0 text-[13.5px] font-semibold"
                   style={{
-                    borderRight: '1px solid var(--hairline)',
+                    color: today ? 'var(--ac)' : list.length ? 'var(--text)' : 'var(--sub)',
                   }}
                 >
-                  <div
-                    className="text-[13px] font-semibold"
-                    style={
-                      c
-                        ? {
-                            color: 'var(--ac)',
-                          }
-                        : {}
-                    }
-                  >
-                    {o.l}
-                  </div>
-                  {c && <div className="text-[9.5px] faint">Aujourd'hui</div>}
-                </div>
-                <div className="flex-1 min-w-0 p-2 space-y-1.5">
-                  {u.map((p) => (
+                  {d.l}
+                </span>
+                <div className="flex-1 min-w-0 py-1">
+                  {list.length === 0 && <div className="text-[13px] faint">Repos</div>}
+                  {list.map((r) => (
                     <button
-                      key={p.id}
-                      onClick={() =>
-                        setProgramNav({
-                          programId: currentProgram.id,
-                          routineId: p.id,
-                        })
-                      }
-                      className="w-full flex items-center gap-2 rounded-xl px-3 py-2.5 text-left active-dim"
-                      style={{
-                        background: 'var(--surface2)',
-                      }}
+                      key={r.id}
+                      onClick={() => openRoutine(r)}
+                      className="block w-full py-1.5 text-left active-dim"
                     >
-                      <div className="min-w-0 flex-1">
-                        <div className="text-[13.5px] font-semibold tracking-tight truncate">
-                          {p.name}
-                        </div>
-                        <div className="text-[10.5px] faint">
-                          {p.exercises.length}
-                          {' exercice'}
-                          {p.exercises.length > 1 ? 's' : ''}
-                        </div>
-                      </div>
-                      <ChevronRightIcon size={14} className="faint shrink-0" />
+                      <span className="block text-[15px] font-semibold tracking-tight truncate">
+                        {r.name}
+                      </span>
+                      <span className="block text-[12px] sub mt-0.5 truncate">
+                        {r.exercises.length
+                          ? r.exercises.map((e) => e.name).join(' · ')
+                          : 'Vide — ajoute des exercices'}
+                      </span>
                     </button>
                   ))}
-                  <button
-                    onClick={() => {
-                      setNewRoutineDay(o.i);
-                      setNewRoutineName('');
-                    }}
-                    className="w-full rounded-xl py-2.5 text-[12.5px] font-medium active-dim flex items-center justify-center gap-1.5"
-                    style={
-                      u.length
-                        ? {
-                            color: 'var(--faint)',
-                          }
-                        : {
-                            border: '1px dashed var(--hairline2)',
-                            color: 'var(--sub)',
-                          }
-                    }
-                  >
-                    <PlusIcon size={13} />
-                    {' Ajouter'}
-                  </button>
                 </div>
+                {!currentProgram.fromCoach && (
+                  <button
+                    onClick={() => setDay(d.i)}
+                    className="w-11 h-11 shrink-0 flex items-center justify-center sub active-dim"
+                    aria-label={`Séances du ${d.l.toLowerCase()}`}
+                  >
+                    <PlusIcon size={19} />
+                  </button>
+                )}
               </div>
             );
           })}
-          {(() => {
-            let o = currentProgram.routines.filter((u) => !(u.days || []).length);
-            if (o.length) {
-              return (
-                <div
-                  className="p-3"
-                  style={{
-                    background: 'var(--surface2)',
-                  }}
-                >
-                  <div className="lbl mb-2">Sans jour attribué</div>
-                  <div className="space-y-1.5">
-                    {o.map((u) => (
-                      <button
-                        key={u.id}
-                        onClick={() =>
-                          setProgramNav({
-                            programId: currentProgram.id,
-                            routineId: u.id,
-                          })
-                        }
-                        className="w-full flex items-center gap-2 rounded-xl px-3 py-2.5 text-left active-dim"
-                        style={{
-                          background: 'var(--surface)',
-                        }}
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div className="text-[13.5px] font-semibold tracking-tight truncate">
-                            {u.name}
-                          </div>
-                          <div className="text-[10.5px] faint">
-                            {u.exercises.length}
-                            {' exercice'}
-                            {u.exercises.length > 1 ? 's' : ''}
-                            {' · touche pour attribuer un jour'}
-                          </div>
-                        </div>
-                        <ChevronRightIcon size={14} className="faint shrink-0" />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              );
-            } else {
-              return null;
-            }
-          })()}
         </div>
       ) : (
         <>
@@ -419,6 +348,32 @@ export function ProgramScreen({
           )}
         </>
       )}
+      {programsView === 'week' && noDay.length > 0 && (
+        <>
+          <div className="lbl mb-2">Sans jour</div>
+          <div className="card overflow-hidden mb-4">
+            {noDay.map((r) => (
+              <button
+                key={r.id}
+                onClick={() => openRoutine(r)}
+                className="w-full flex items-center gap-2 px-4 py-3 text-left active-dim hl-b last:border-b-0"
+              >
+                <span className="flex-1 min-w-0">
+                  <span className="block text-[15px] font-semibold tracking-tight truncate">
+                    {r.name}
+                  </span>
+                  <span className="block text-[12px] sub mt-0.5 truncate">
+                    {r.exercises.length
+                      ? r.exercises.map((e) => e.name).join(' · ')
+                      : 'Vide — ajoute des exercices'}
+                  </span>
+                </span>
+                <ChevronRightIcon size={16} className="faint shrink-0" />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       {newRoutineName !== null ? (
         <div className="flex gap-2">
           <input
@@ -432,26 +387,20 @@ export function ProgramScreen({
                     id: uid(),
                     name: uniqueSessionName(u.routines, newRoutineName),
                     exercises: [],
-                    days: newRoutineDay != null ? [newRoutineDay] : [],
+                    days: [],
                   });
                   return u;
                 });
                 setNewRoutineName(null);
-                setNewRoutineDay(null);
               }
             }}
-            placeholder={
-              newRoutineDay != null
-                ? `S\xE9ance du ${WEEKDAYS[newRoutineDay].l.toLowerCase()}\u2026`
-                : 'Ex. Push, Pull, Legs…'
-            }
+            placeholder="Ex. Push, Pull, Legs…"
             className="tinput flex-1"
           />
           <button
             onClick={() => {
               if (!newRoutineName.trim()) {
                 setNewRoutineName(null);
-                setNewRoutineDay(null);
                 return;
               }
               updateProgram(currentProgram.id, (o) => {
@@ -459,12 +408,11 @@ export function ProgramScreen({
                   id: uid(),
                   name: uniqueSessionName(o.routines, newRoutineName),
                   exercises: [],
-                  days: newRoutineDay != null ? [newRoutineDay] : [],
+                  days: [],
                 });
                 return o;
               });
               setNewRoutineName(null);
-              setNewRoutineDay(null);
             }}
             className="btn-ac px-4"
           >
@@ -474,13 +422,39 @@ export function ProgramScreen({
       ) : currentProgram.fromCoach ? null : (
         <button
           onClick={() => {
-            setNewRoutineDay(null);
             setNewRoutineName('');
           }}
           className="text-[14px] font-medium acc py-2"
         >
           + Nouvelle séance
         </button>
+      )}
+      {day !== null && (
+        <DaySheet
+          day={day}
+          routines={currentProgram.routines}
+          onToggle={(id) =>
+            updateProgram(currentProgram.id, (p) => ({
+              ...p,
+              routines: p.routines.map((r) => (r.id === id ? toggleDay(r, day) : r)),
+            }))
+          }
+          onCreate={(name) =>
+            updateProgram(currentProgram.id, (p) => ({
+              ...p,
+              routines: [
+                ...p.routines,
+                {
+                  id: uid(),
+                  name: uniqueSessionName(p.routines, name),
+                  exercises: [],
+                  days: [day],
+                },
+              ],
+            }))
+          }
+          onClose={() => setDay(null)}
+        />
       )}
     </div>
   );

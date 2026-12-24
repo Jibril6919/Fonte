@@ -1,7 +1,7 @@
-// Écran sorti de App.jsx par scripts/extract-screen.cjs : même rendu qu'avant.
+// Accueil (séance du jour en haut) et séance en cours.
 // Les props sont les variables de App dont l'écran a besoin (noms d'origine, à renommer petit à petit).
 import { Tick } from '../lib/clock';
-import { formatDuration, formatShortDate, todayLabel } from '../lib/format';
+import { formatDuration, formatShortDate, todayLabelRaw } from '../lib/format';
 import {
   CheckIcon,
   ChevronDownIcon,
@@ -21,13 +21,11 @@ import {
 } from 'lucide-react';
 import { AddExerciseSheet } from '../components/AddExerciseSheet';
 import { ConfirmButton } from '../components/ui';
-import { startOfWeek, todayWeekday } from '../lib/dates';
-import { WEEKDAYS } from '../data/constants';
+import { startOfWeek } from '../lib/dates';
 import { sessionVolume } from '../lib/utils';
 import { locale } from '../i18n/index';
 import { IconFood } from '../components/icons';
 import { TodayPlan } from '../components/TodayPlan';
-import { hasWeekDays } from '../lib/weekPlan';
 
 export function WorkoutScreen({
   goalStreak,
@@ -285,466 +283,65 @@ export function WorkoutScreen({
     </div>
   ) : (
     <div className="pb-32 wide-cols">
-      <div className="px-5 pt-5 pb-1">
-        <div className="flex items-start justify-between">
-          <h1
-            className="data font-bold leading-[0.82] tracking-tight"
-            style={{
-              fontSize: 'clamp(64px, 22vw, 92px)',
-              color: 'var(--ac)',
-            }}
+      <div className="px-5 pt-4 pb-4 flex items-center gap-3">
+        <h1
+          className="data font-bold leading-none tracking-tight"
+          style={{
+            fontSize: 32,
+            color: 'var(--ac)',
+          }}
+        >
+          FONTE
+        </h1>
+        <p className="text-[13.5px] sub flex-1 min-w-0 truncate">{todayLabelRaw()}</p>
+        {(user || settings.goalsOn) && (
+          <button
+            onClick={() => setSpaceSwitcherOpen(true)}
+            className="relative p-2 -mr-2 sub active-dim shrink-0"
+            aria-label="Coaching"
           >
-            FONTE
-          </h1>
-          {(user || settings.goalsOn) && (
-            <button
-              onClick={() => setSpaceSwitcherOpen(true)}
-              className="relative p-2 -mr-2 mt-1 sub active-dim shrink-0"
-              aria-label="Coaching"
-            >
-              <MenuIcon size={24} />
-              {badges.coaching + (settings.goalsOn ? badges.progs || 0 : 0) > 0 && (
-                <span
-                  className="absolute top-0 right-0 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center text-[9px] font-bold"
-                  style={{
-                    background: 'var(--ac)',
-                    color: 'var(--onac)',
-                  }}
-                >
-                  {badges.coaching + (settings.goalsOn ? badges.progs || 0 : 0)}
-                </span>
-              )}
-            </button>
-          )}
-        </div>
-        <div className="flex items-center gap-2 mt-2.5">
-          <span
-            className="h-px flex-1"
-            style={{
-              background: 'var(--hairline2)',
-            }}
-          />
-          <p className="text-[11px] sub capitalize tracking-wide">{todayLabel()}</p>
-        </div>
+            <MenuIcon size={22} />
+            {badges.coaching + (settings.goalsOn ? badges.progs || 0 : 0) > 0 && (
+              <span
+                className="absolute top-0 right-0 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center text-[9px] font-bold"
+                style={{
+                  background: 'var(--ac)',
+                  color: 'var(--onac)',
+                }}
+              >
+                {badges.coaching + (settings.goalsOn ? badges.progs || 0 : 0)}
+              </span>
+            )}
+          </button>
+        )}
       </div>
       {zzFsCard()}
-      {zzWk.count > 0 ? (
-        <div className="px-5 mt-5">
-          <div className="flex items-center justify-between mb-2">
-            <span className="lbl">Cette semaine</span>
-            <span className="text-[11px] acc font-semibold flex items-center gap-0.5">
-              {'Historique '}
-              <ChevronRightIcon size={12} />
-            </span>
-          </div>
-          <button
-            onClick={() => {
-              setHistoryWeekFilter(startOfWeek(Date.now()));
-              setHistoryDayFilter(null);
-              setHistoryFilterOpen(false);
-              setTab('profile');
-              setProfilePage('history');
-            }}
-            className="card w-full text-left active-dim overflow-hidden"
-          >
-            <div className="grid grid-cols-3">
-              <div className="px-4 pt-2 pb-3.5">
-                <div className="data text-[30px] leading-none">{zzWk.count}</div>
-                <div className="lbl mt-1.5">séance{zzWk.count > 1 ? 's' : ''}</div>
-                {zzWk.live && (
-                  <div className="text-[10.5px] acc font-medium mt-1">dont 1 en cours</div>
-                )}
-              </div>
-              <div
-                className="px-3 pt-2 pb-3.5"
-                style={{
-                  borderLeft: '1px solid var(--hairline)',
-                }}
-              >
-                <div className="data text-[30px] leading-none">{zzWk.sets}</div>
-                <div className="lbl mt-1.5">séries</div>
-              </div>
-              <div
-                className="px-3 pt-2 pb-3.5"
-                style={{
-                  borderLeft: '1px solid var(--hairline)',
-                }}
-              >
-                <div className="data text-[30px] leading-none tabular-nums">
-                  {formatDuration(zzWk.dur)}
-                </div>
-                <div className="lbl mt-1.5">temps</div>
-              </div>
-            </div>
-          </button>
-        </div>
-      ) : lastWorkout ? (
-        <div className="px-5 mt-5">
-          <button
-            onClick={() => {
-              setHistoryWeekFilter(startOfWeek(lastWorkout.date));
-              setHistoryDayFilter(null);
-              setHistoryFilterOpen(false);
-              setTab('profile');
-              setProfilePage('history');
-            }}
-            className="card w-full text-left active-dim px-4 py-4"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="data text-[22px] leading-none">Nouvelle semaine</div>
-                <p className="text-[12px] sub mt-2">Aucune séance depuis lundi</p>
-                {((lw) =>
-                  lw.count > 0 && (
-                    <p className="text-[12px] faint mt-1 truncate">
-                      <span>Semaine dernière</span>
-                      {' · '}
-                      {String(lw.count)} séance{lw.count > 1 ? 's' : ''}
-                      {' · '}
-                      {formatDuration(lw.dur)}
-                    </p>
-                  ))(statsForWeek(startOfWeek(startOfWeek(Date.now()) - 86400000)))}
-              </div>
-              <ChevronRightIcon size={16} className="faint shrink-0" />
-            </div>
-          </button>
-        </div>
-      ) : (
-        <div className="px-5 mt-5">
-          <div className="card px-4 py-5 text-center">
-            <div className="data text-[26px] leading-none">Première séance</div>
-            <p className="text-[12px] sub mt-2">
-              Lance une séance libre ou choisis un programme ci-dessous.
-            </p>
-          </div>
-        </div>
-      )}
-      {weekProgress && (
-        <div className="px-5 mt-4">
-          <div className="flex items-center justify-between mb-2">
-            <span className="lbl flex items-center gap-1.5">
-              <TargetIcon size={12} className="acc" />
-              {' Objectif de la semaine'}
-            </span>
-            {goalStreak > 0 && (
-              <span
-                className="text-[11px] font-semibold flex items-center gap-1"
-                style={{
-                  color: 'var(--ac)',
-                }}
-              >
-                <FlameIcon size={12} fill="currentColor" /> {goalStreak}
-                {' sem.'}
-              </span>
-            )}
-          </div>
-          <div className="card w-full px-4 py-3.5 text-left block">
-            <div className="flex items-baseline gap-2 mb-2">
-              <span className="data text-[28px] leading-none">{weekProgress.done}</span>
-              <span className="text-[14px] sub">
-                {'/ '}
-                {weekProgress.target}
-                {' séance'}
-                {weekProgress.target > 1 ? 's' : ''}
-              </span>
-              {weekProgress.met && (
-                <span className="text-[11px] font-semibold acc ml-auto flex items-center gap-1">
-                  <CheckIcon size={13} strokeWidth={3} />
-                  {' Atteint'}
-                </span>
-              )}
-            </div>
-            <div
-              className="h-2 rounded-full overflow-hidden"
-              style={{
-                background: 'var(--surface2)',
-              }}
-            >
-              <div
-                className="h-full rounded-full"
-                style={{
-                  width: `${Math.min(100, (weekProgress.done / weekProgress.target) * 100)}%`,
-                  background: 'var(--ac)',
-                  transition: 'width .3s ease',
-                }}
-              />
-            </div>
-            {!weekProgress.met &&
-              (() => {
-                let o = weekProgress.target - weekProgress.done;
-                let u = history[0]?.date;
-                let c = u ? Math.floor((Date.now() - u) / 86400000) : null;
-                let p = goalStreak > 0;
-                return (
-                  <div
-                    className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5 mt-3"
-                    style={{
-                      background: p
-                        ? 'color-mix(in srgb, #E5A23D 13%, transparent)'
-                        : 'var(--surface2)',
-                    }}
-                  >
-                    <FlameIcon
-                      size={15}
-                      className="shrink-0"
-                      style={{
-                        color: p ? '#E5A23D' : 'var(--faint)',
-                      }}
-                      fill={p ? '#E5A23D' : 'none'}
-                    />
-                    <div className="min-w-0">
-                      <div
-                        className="text-[12.5px] font-semibold leading-tight"
-                        style={
-                          p
-                            ? {
-                                color: '#E5A23D',
-                              }
-                            : {}
-                        }
-                      >
-                        {'Plus que '}
-                        {o}
-                        {' séance'}
-                        {o > 1 ? 's' : ''}
-                        {' pour valider ta semaine'}
-                      </div>
-                      {(p || (c != null && c >= 2)) && (
-                        <div
-                          className="text-[10.5px] mt-0.5"
-                          style={{
-                            color: p
-                              ? 'color-mix(in srgb, #E5A23D 70%, var(--sub))'
-                              : 'var(--faint)',
-                          }}
-                        >
-                          {p ? `S\xE9rie de ${goalStreak} sem. en jeu` : ''}
-                          {p && c != null && c >= 2 ? ' · ' : ''}
-                          {c != null && c >= 2 ? `derni\xE8re s\xE9ance il y a ${c} j` : ''}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })()}
-            {weeklyGoal.type === 'program' && goalProgram && (
-              <p className="text-[10.5px] faint mt-2">
-                {'Programme « '}
-                {goalProgram.name}
-                {' »'}
-              </p>
-            )}
-          </div>
-        </div>
-      )}
-      {(() => {
-        let o = settings.reviewsOn && !reviews.find((c) => c.weekStart === startOfWeek(Date.now()));
-        let u = settings.bodyTracking;
-        if (!o && !u) {
-          return null;
-        } else {
-          return (
-            <div className="px-5 mt-4">
-              <div className={`grid ${o && u ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5`}>
-                {o && (
-                  <button
-                    onClick={() => {
-                      setTab('profile');
-                      openWeekReview(startOfWeek(Date.now()));
-                      setProfilePage('reviews');
-                    }}
-                    className="card px-3.5 py-3 text-left active-dim flex items-center gap-2.5"
-                  >
-                    <PencilIcon size={17} className="acc shrink-0" />
-                    <div className="min-w-0">
-                      <div className="text-[12.5px] font-semibold leading-tight">
-                        Bilan de la semaine
-                      </div>
-                      <div className="text-[10.5px] sub mt-0.5">À rédiger</div>
-                    </div>
-                  </button>
-                )}
-                {u && (
-                  <button
-                    onClick={() => {
-                      setTab('profile');
-                      setProfilePage('body');
-                      openNewBodyEntry();
-                    }}
-                    className="card px-3.5 py-3 text-left active-dim flex items-center gap-2.5"
-                  >
-                    <RulerIcon size={17} className="acc shrink-0" />
-                    <div className="min-w-0">
-                      <div className="text-[12.5px] font-semibold leading-tight">
-                        Nouveau relevé
-                      </div>
-                      <div className="text-[10.5px] sub mt-0.5">Poids, mesures…</div>
-                    </div>
-                  </button>
-                )}
-              </div>
-            </div>
-          );
-        }
-      })()}
-      {exerciseRanking && (
-        <div className="px-5 mt-4">
-          <div className="card px-4 py-3.5 flex items-center gap-3">
-            <HistoryIcon size={20} className="acc shrink-0" />
-            <div className="min-w-0">
-              <div className="lbl mb-0.5">Il y a un an</div>
-              <div className="text-[13px]">
-                <span className="font-medium">{exerciseRanking.now.name}</span>
-                <span className="sub">
-                  {' : '}
-                  {exerciseRanking.old.weight} {settings.unit || 'kg'}
-                  {' × '}
-                  {exerciseRanking.old.reps}
-                  {' → '}
-                </span>
-                <span className="data acc">
-                  {exerciseRanking.now.weight} {settings.unit || 'kg'}
-                  {' × '}
-                  {exerciseRanking.now.reps}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-      <div className="px-5 mt-4">
-        <button
-          onClick={() => startSession(null, null)}
-          className="btn-ac w-full flex items-center justify-center gap-2 py-4 text-[15px]"
-        >
-          <PlayIcon size={16} fill="currentColor" />
-          {' Démarrer une séance libre'}
-        </button>
-      </div>
-      <div className="px-5 mt-8">
+      <div className="px-5">
         {followedProgram ? (
-          <>
-            <div className="flex items-center justify-between mb-2">
-              <span className="lbl">Programme suivi</span>
-              <button
-                onClick={() => {
-                  setProgramNav({});
-                  setLibraryTab('programs');
-                  setTab('programs');
-                }}
-                className="text-[11px] acc font-semibold flex items-center gap-0.5"
-              >
-                {'Gérer '}
-                <ChevronRightIcon size={12} />
-              </button>
-            </div>
-            <div className="card overflow-hidden">
-              <div className="px-4 pt-3 pb-3">
-                <div className="text-[17px] font-bold tracking-tight truncate">
-                  {followedProgram.name}
-                </div>
-                <div className="text-[11.5px] sub mt-0.5">
-                  {followedProgram.routines.length}
-                  {' séance'}
-                  {followedProgram.routines.length > 1 ? 's' : ''}
-                  {(() => {
-                    let o = followedProgram.routines.reduce((u, c) => u + c.exercises.length, 0);
-                    if (o > 0) {
-                      return ` \xB7 ${o} exercice${o > 1 ? 's' : ''}`;
-                    } else {
-                      return '';
-                    }
-                  })()}
-                </div>
-              </div>
-              {(() => {
-                if (hasWeekDays(followedProgram)) {
-                  return (
-                    <TodayPlan
-                      program={followedProgram}
-                      history={history}
-                      startSession={startSession}
-                      settings={settings}
-                      setSettings={setSettings}
-                      knownRoutineIds={zzRtIds}
-                    />
-                  );
-                }
-                return (
-                  <div className="px-2.5 pb-2.5 space-y-1.5">
-                    {followedProgram.routines.length === 0 && (
-                      <p className="text-[12.5px] faint py-2 px-1.5">
-                        Aucune séance. Ajoute-en dans l'onglet Programmes.
-                      </p>
-                    )}
-                    {followedProgram.routines.map((u) => {
-                      let c = nextRoutine && nextRoutine.routine.id === u.id;
-                      return (
-                        <button
-                          key={u.id}
-                          onClick={() => startSession(u, followedProgram.name)}
-                          className="w-full flex items-center gap-3 rounded-xl px-3 py-3 text-left active-dim"
-                          style={
-                            c
-                              ? {
-                                  background: 'color-mix(in srgb, var(--ac) 12%, transparent)',
-                                  border:
-                                    '1px solid color-mix(in srgb, var(--ac) 45%, transparent)',
-                                }
-                              : {
-                                  background: 'var(--surface2)',
-                                  border: '1px solid transparent',
-                                }
-                          }
-                        >
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2">
-                              <span className="text-[14.5px] font-semibold tracking-tight truncate">
-                                {u.name}
-                              </span>
-                              {c && (
-                                <span
-                                  className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded shrink-0"
-                                  style={{
-                                    background: 'var(--ac)',
-                                    color: 'var(--onac)',
-                                  }}
-                                >
-                                  Suggérée
-                                </span>
-                              )}
-                            </div>
-                            {u.exercises.length > 0 && (
-                              <div className="text-[11px] faint truncate mt-0.5">
-                                {u.exercises.map((p) => p.name).join(' · ')}
-                              </div>
-                            )}
-                          </div>
-                          <span
-                            className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
-                            style={{
-                              background: 'var(--ac)',
-                            }}
-                          >
-                            <PlayIcon
-                              size={14}
-                              fill="var(--onac)"
-                              style={{
-                                color: 'var(--onac)',
-                                marginLeft: 1,
-                              }}
-                            />
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                );
-              })()}
-            </div>
-          </>
+          <TodayPlan
+            key={followedProgram.id}
+            program={followedProgram}
+            nextRoutine={nextRoutine}
+            history={history}
+            startSession={startSession}
+            settings={settings}
+            setSettings={setSettings}
+            knownRoutineIds={zzRtIds}
+            onOpenProgram={() => {
+              setProgramNav({ programId: followedProgram.id });
+              setLibraryTab('programs');
+              setTab('programs');
+            }}
+          />
         ) : (
           <>
+            <button
+              onClick={() => startSession(null, null)}
+              className="btn-ac w-full flex items-center justify-center gap-2 py-4 mb-6 text-[15px]"
+            >
+              <PlayIcon size={16} fill="currentColor" />
+              {' Démarrer une séance libre'}
+            </button>
             <div className="flex items-center justify-between mb-2">
               <span className="lbl">Mes programmes</span>
               <button
@@ -866,7 +463,7 @@ export function WorkoutScreen({
         )}
       </div>
       {soloSessions.length > 0 && (
-        <div className="px-5 mt-8">
+        <div className="px-5 mt-6">
           <div className="card overflow-hidden">
             <div className="px-4 pt-3.5 pb-1">
               <span className="lbl">Séances seules</span>
@@ -913,8 +510,225 @@ export function WorkoutScreen({
           </div>
         </div>
       )}
+      {weekProgress && (
+        <div className="px-5 mt-6">
+          <div className="flex items-center justify-between mb-2">
+            <span className="lbl flex items-center gap-1.5">
+              <TargetIcon size={12} className="acc" />
+              {' Objectif de la semaine'}
+            </span>
+            {goalStreak > 0 && (
+              <span
+                className="text-[11px] font-semibold flex items-center gap-1"
+                style={{
+                  color: 'var(--ac)',
+                }}
+              >
+                <FlameIcon size={12} fill="currentColor" /> {goalStreak}
+                {' sem.'}
+              </span>
+            )}
+          </div>
+          <div className="card w-full px-4 py-3.5 text-left block">
+            <div className="flex items-baseline gap-2 mb-2">
+              <span className="data text-[28px] leading-none">{weekProgress.done}</span>
+              <span className="text-[14px] sub">
+                {'/ '}
+                {weekProgress.target}
+                {' séance'}
+                {weekProgress.target > 1 ? 's' : ''}
+              </span>
+              {weekProgress.met && (
+                <span className="text-[11px] font-semibold acc ml-auto flex items-center gap-1">
+                  <CheckIcon size={13} strokeWidth={3} />
+                  {' Atteint'}
+                </span>
+              )}
+            </div>
+            <div
+              className="h-2 rounded-full overflow-hidden"
+              style={{
+                background: 'var(--surface2)',
+              }}
+            >
+              <div
+                className="h-full rounded-full"
+                style={{
+                  width: `${Math.min(100, (weekProgress.done / weekProgress.target) * 100)}%`,
+                  background: 'var(--ac)',
+                  transition: 'width .3s ease',
+                }}
+              />
+            </div>
+            {weeklyGoal.type === 'program' && goalProgram && goalProgram !== followedProgram && (
+              <p className="text-[10.5px] faint mt-2">
+                {'Programme « '}
+                {goalProgram.name}
+                {' »'}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+      {zzWk.count > 0 ? (
+        <div className="px-5 mt-6">
+          <div className="flex items-center justify-between mb-2">
+            <span className="lbl">Cette semaine</span>
+            <span className="text-[11px] acc font-semibold flex items-center gap-0.5">
+              {'Historique '}
+              <ChevronRightIcon size={12} />
+            </span>
+          </div>
+          <button
+            onClick={() => {
+              setHistoryWeekFilter(startOfWeek(Date.now()));
+              setHistoryDayFilter(null);
+              setHistoryFilterOpen(false);
+              setTab('profile');
+              setProfilePage('history');
+            }}
+            className="card w-full text-left active-dim overflow-hidden"
+          >
+            <div className="grid grid-cols-3">
+              <div className="px-4 pt-2 pb-3.5">
+                <div className="data text-[30px] leading-none">{zzWk.count}</div>
+                <div className="lbl mt-1.5">séance{zzWk.count > 1 ? 's' : ''}</div>
+                {zzWk.live && (
+                  <div className="text-[10.5px] acc font-medium mt-1">dont 1 en cours</div>
+                )}
+              </div>
+              <div
+                className="px-3 pt-2 pb-3.5"
+                style={{
+                  borderLeft: '1px solid var(--hairline)',
+                }}
+              >
+                <div className="data text-[30px] leading-none">{zzWk.sets}</div>
+                <div className="lbl mt-1.5">séries</div>
+              </div>
+              <div
+                className="px-3 pt-2 pb-3.5"
+                style={{
+                  borderLeft: '1px solid var(--hairline)',
+                }}
+              >
+                <div className="data text-[30px] leading-none tabular-nums">
+                  {formatDuration(zzWk.dur)}
+                </div>
+                <div className="lbl mt-1.5">temps</div>
+              </div>
+            </div>
+          </button>
+        </div>
+      ) : lastWorkout ? (
+        <div className="px-5 mt-6">
+          <button
+            onClick={() => {
+              setHistoryWeekFilter(startOfWeek(lastWorkout.date));
+              setHistoryDayFilter(null);
+              setHistoryFilterOpen(false);
+              setTab('profile');
+              setProfilePage('history');
+            }}
+            className="card w-full text-left active-dim px-4 py-4"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="data text-[22px] leading-none">Nouvelle semaine</div>
+                <p className="text-[12px] sub mt-2">Aucune séance depuis lundi</p>
+                {((lw) =>
+                  lw.count > 0 && (
+                    <p className="text-[12px] faint mt-1 truncate">
+                      <span>Semaine dernière</span>
+                      {' · '}
+                      {String(lw.count)} séance{lw.count > 1 ? 's' : ''}
+                      {' · '}
+                      {formatDuration(lw.dur)}
+                    </p>
+                  ))(statsForWeek(startOfWeek(startOfWeek(Date.now()) - 86400000)))}
+              </div>
+              <ChevronRightIcon size={16} className="faint shrink-0" />
+            </div>
+          </button>
+        </div>
+      ) : null}
+      {(() => {
+        let o = settings.reviewsOn && !reviews.find((c) => c.weekStart === startOfWeek(Date.now()));
+        let u = settings.bodyTracking;
+        if (!o && !u) {
+          return null;
+        } else {
+          return (
+            <div className="px-5 mt-4">
+              <div className={`grid ${o && u ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5`}>
+                {o && (
+                  <button
+                    onClick={() => {
+                      setTab('profile');
+                      openWeekReview(startOfWeek(Date.now()));
+                      setProfilePage('reviews');
+                    }}
+                    className="card px-3.5 py-3 text-left active-dim flex items-center gap-2.5"
+                  >
+                    <PencilIcon size={17} className="acc shrink-0" />
+                    <div className="min-w-0">
+                      <div className="text-[12.5px] font-semibold leading-tight">
+                        Bilan de la semaine
+                      </div>
+                      <div className="text-[10.5px] sub mt-0.5">À rédiger</div>
+                    </div>
+                  </button>
+                )}
+                {u && (
+                  <button
+                    onClick={() => {
+                      setTab('profile');
+                      setProfilePage('body');
+                      openNewBodyEntry();
+                    }}
+                    className="card px-3.5 py-3 text-left active-dim flex items-center gap-2.5"
+                  >
+                    <RulerIcon size={17} className="acc shrink-0" />
+                    <div className="min-w-0">
+                      <div className="text-[12.5px] font-semibold leading-tight">
+                        Nouveau relevé
+                      </div>
+                      <div className="text-[10.5px] sub mt-0.5">Poids, mesures…</div>
+                    </div>
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        }
+      })()}
+      {exerciseRanking && (
+        <div className="px-5 mt-4">
+          <div className="card px-4 py-3.5 flex items-center gap-3">
+            <HistoryIcon size={20} className="acc shrink-0" />
+            <div className="min-w-0">
+              <div className="lbl mb-0.5">Il y a un an</div>
+              <div className="text-[13px]">
+                <span className="font-medium">{exerciseRanking.now.name}</span>
+                <span className="sub">
+                  {' : '}
+                  {exerciseRanking.old.weight} {settings.unit || 'kg'}
+                  {' × '}
+                  {exerciseRanking.old.reps}
+                  {' → '}
+                </span>
+                <span className="data acc">
+                  {exerciseRanking.now.weight} {settings.unit || 'kg'}
+                  {' × '}
+                  {exerciseRanking.now.reps}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       {lastWorkout && (
-        <div className="px-5 mt-8">
+        <div className="px-5 mt-6">
           <div className="lbl mb-2">Dernière séance</div>
           <button
             onClick={() => {
@@ -961,7 +775,7 @@ export function WorkoutScreen({
         </div>
       )}
       {zzAlimShow && (
-        <div className="px-5 mt-8">
+        <div className="px-5 mt-6">
           <button
             onClick={() => zzSetAlim(true)}
             className="card w-full flex items-center gap-3 px-4 py-3.5 text-left active-dim"
@@ -984,7 +798,7 @@ export function WorkoutScreen({
         </div>
       )}
       {!zzAlimShow && settings.modules?.dietOn === true && !settings.dietPlan?.meals?.length && (
-        <div className="px-5 mt-8">
+        <div className="px-5 mt-6">
           <button
             onClick={() => setNutritionPageOpen(true)}
             className="card w-full flex items-center gap-3 px-4 py-3.5 text-left active-dim"

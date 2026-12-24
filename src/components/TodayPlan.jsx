@@ -1,11 +1,21 @@
-// Accueil, programme avec des jours fixes : la journée en cours en haut, la semaine repliée.
-//   « Mardi ▾ » déplie la semaine entière : chaque séance s'y lance d'un tap, même un jour de repos.
-//   En dessous, une note par séance ratée cette semaine (« Upper de lundi pas effectué ») :
-//   un tap la lance, la croix la masque. Aucun décalage automatique : l'utilisateur choisit.
+// Accueil : la séance à faire, tout en haut, avec son bouton pour la lancer.
+//   Programme avec des jours fixes : la séance prévue aujourd'hui (ou « Repos »).
+//   Programme sans jours : la suivante dans l'ordre du programme.
+//   « Voir la semaine » déplie tout le programme : chaque séance s'y lance d'un tap.
+//   Une note par séance ratée cette semaine (« Upper de lundi pas effectué ») : un tap la lance,
+//   la croix la masque. Aucun décalage automatique : l'utilisateur choisit.
 import { useState } from 'react';
-import { AlertTriangleIcon, CheckIcon, ChevronDownIcon, PlayIcon, XIcon } from 'lucide-react';
+import {
+  AlertTriangleIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+  PlayIcon,
+  XIcon,
+} from 'lucide-react';
 import { WEEKDAYS } from '../data/constants';
-import { weekPlan } from '../lib/weekPlan';
+import { hasWeekDays, weekPlan } from '../lib/weekPlan';
+import { nextSlot, routineInfo, routineLine } from '../lib/routineInfo';
 
 function RoutineButton({ routine, done, missed, onStart }) {
   return (
@@ -13,8 +23,7 @@ function RoutineButton({ routine, done, missed, onStart }) {
       onClick={onStart}
       className="w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left active-dim"
       style={{
-        background: 'var(--surface2)',
-        border: '1px solid transparent',
+        background: 'color-mix(in srgb, var(--text) 6%, transparent)',
         opacity: done ? 0.75 : 1,
       }}
     >
@@ -29,10 +38,10 @@ function RoutineButton({ routine, done, missed, onStart }) {
               {' Faite'}
             </span>
           )}
-          {missed && <span className="text-[10px] font-semibold faint shrink-0">Pas faite</span>}
+          {missed && <span className="text-[10px] font-semibold sub shrink-0">Pas faite</span>}
         </div>
         {routine.exercises.length > 0 && (
-          <div className="text-[10.5px] faint truncate mt-0.5">
+          <div className="text-[11px] sub truncate mt-0.5">
             {routine.exercises.length}
             {' exercice'}
             {routine.exercises.length > 1 ? 's' : ''}
@@ -53,21 +62,67 @@ function RoutineButton({ routine, done, missed, onStart }) {
   );
 }
 
+/** La semaine entière, un jour par ligne */
+function WeekList({ plan, noDay, start }) {
+  return (
+    <div className="mt-1">
+      {WEEKDAYS.map((d) => {
+        const slots = plan.slots.filter((s) => s.day === d.i);
+        return (
+          <div key={d.i} className="flex items-center gap-2 py-1.5 hl-t">
+            <span
+              className="w-10 shrink-0 text-[12.5px] font-semibold"
+              style={{ color: d.i === plan.today ? 'var(--ac)' : 'var(--sub)' }}
+            >
+              {d.s}
+            </span>
+            <div className="flex-1 min-w-0 space-y-1.5">
+              {slots.length === 0 ? (
+                <div className="px-2.5 py-1 text-[12px] faint">Repos</div>
+              ) : (
+                slots.map((s) => (
+                  <RoutineButton
+                    key={s.key}
+                    routine={s.routine}
+                    done={s.done}
+                    missed={s.missed}
+                    onStart={() => start(s.routine)}
+                  />
+                ))
+              )}
+            </div>
+          </div>
+        );
+      })}
+      {noDay.length > 0 && (
+        <div className="hl-t pt-2 space-y-1.5">
+          <div className="text-[11.5px] sub">Sans jour fixe</div>
+          {noDay.map((r) => (
+            <RoutineButton key={r.id} routine={r} onStart={() => start(r)} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function TodayPlan({
   program,
+  nextRoutine,
   history,
   startSession,
   settings,
   setSettings,
   knownRoutineIds,
+  onOpenProgram,
 }) {
   const [open, setOpen] = useState(false);
+  const fixed = hasWeekDays(program);
   const plan = weekPlan(program, history, Date.now(), knownRoutineIds);
-  const today = WEEKDAYS[plan.today];
   const hide = settings.planHide && settings.planHide.w === plan.week ? settings.planHide.k : [];
   const notes = plan.missed.filter((s) => !hide.includes(s.key));
   const todaySlots = plan.slots.filter((s) => s.day === plan.today);
-  const noDay = program.routines.filter((r) => !(r.days || []).length);
+  const todo = todaySlots.filter((s) => !s.done);
   const start = (r) => startSession(r, program.name);
   const dismiss = (key) =>
     setSettings((u) => ({
@@ -75,108 +130,118 @@ export function TodayPlan({
       planHide: { w: plan.week, k: [...hide, key] },
     }));
 
-  return (
-    <div>
-      <button
-        onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between gap-2 px-4 py-2.5 hl-t text-left active-dim"
-        aria-expanded={open}
-      >
-        <span className="flex items-baseline gap-2 min-w-0">
-          <span className="text-[14px] font-bold acc">{today.l}</span>
-          <span className="text-[10.5px] faint">Aujourd'hui</span>
-        </span>
-        <span className="flex items-center gap-1 text-[11px] sub shrink-0">
-          {open ? 'Replier' : 'Voir la semaine'}
-          <ChevronDownIcon
-            size={15}
-            style={{
-              transform: open ? 'rotate(180deg)' : 'none',
-              transition: 'transform .18s ease',
-            }}
-          />
-        </span>
-      </button>
+  // la séance à lancer avec le gros bouton (null : repos, déjà faite, ou programme vide)
+  const main = fixed ? todo[0]?.routine || null : nextRoutine?.routine || null;
+  const finished = fixed && !main && todaySlots.length > 0;
+  const after = fixed && !main ? nextSlot(plan) : null;
+  const empty = program.routines.length === 0;
+  const title = main
+    ? main.name
+    : finished
+      ? todaySlots[todaySlots.length - 1].routine.name
+      : empty
+        ? 'Aucune séance'
+        : 'Repos';
 
-      {!open && (
-        <div className="px-1.5 pb-1.5 space-y-1.5">
-          {todaySlots.length === 0 ? (
-            <div className="px-2.5 py-2.5">
-              <div className="text-[13px] font-semibold">Repos</div>
-              <div className="text-[11px] faint mt-0.5">
-                Pour faire une séance quand même, ouvre la semaine.
-              </div>
-            </div>
-          ) : (
-            todaySlots.map((s) => (
-              <RoutineButton
-                key={s.key}
-                routine={s.routine}
-                done={s.done}
-                onStart={() => start(s.routine)}
-              />
-            ))
+  return (
+    <div
+      className="rounded-[20px] px-[18px] pt-4 pb-1.5"
+      style={{
+        background: main
+          ? 'color-mix(in srgb, var(--ac) 11%, var(--surface))'
+          : 'color-mix(in srgb, var(--ac) 4%, var(--surface))',
+        border: `1px solid color-mix(in srgb, var(--ac) ${main ? 45 : 18}%, transparent)`,
+      }}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <span className="lbl shrink-0" style={{ color: 'var(--ac)' }}>
+          {!fixed ? 'Prochaine séance' : main || finished ? 'Séance du jour' : "Aujourd'hui"}
+        </span>
+        <button
+          onClick={onOpenProgram}
+          className="flex items-center gap-0.5 min-w-0 py-1 text-[12px] sub active-dim"
+        >
+          <span className="truncate">{program.name}</span>
+          <ChevronRightIcon size={13} className="shrink-0" />
+        </button>
+      </div>
+
+      <h2
+        className="data font-bold leading-[0.95] tracking-tight mt-1.5 flex items-center gap-2.5"
+        style={{ fontSize: 'clamp(32px, 10vw, 42px)' }}
+      >
+        <span className="min-w-0" style={{ overflowWrap: 'anywhere' }}>
+          {title}
+        </span>
+        {finished && (
+          <span
+            className="flex items-center justify-center w-7 h-7 rounded-full shrink-0"
+            style={{ background: 'var(--ac)' }}
+          >
+            <CheckIcon size={16} strokeWidth={3} style={{ color: 'var(--onac)' }} />
+          </span>
+        )}
+      </h2>
+
+      {main && (
+        <>
+          <p className="text-[13.5px] sub mt-1.5">
+            {main.exercises.length
+              ? routineLine(routineInfo(main, history))
+              : 'Vide — ajoute des exercices'}
+          </p>
+          {main.exercises.length > 0 && (
+            <p
+              className="text-[13px] sub mt-1 leading-snug overflow-hidden"
+              style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}
+            >
+              {main.exercises.map((e) => e.name).join(' · ')}
+            </p>
           )}
-        </div>
+          <button
+            onClick={() => start(main)}
+            className="btn-ac w-full flex items-center justify-center gap-2 py-4 px-4 mt-4"
+            style={{ fontSize: 16 }}
+          >
+            <PlayIcon size={16} fill="currentColor" className="shrink-0" />
+            <span className="truncate">{`Démarrer ${main.name}`}</span>
+          </button>
+        </>
       )}
 
-      {open && (
-        <div>
-          {WEEKDAYS.map((d) => {
-            const daySlots = plan.slots.filter((s) => s.day === d.i);
-            const isToday = d.i === plan.today;
-            return (
-              <div key={d.i} className="flex items-stretch hl-t">
-                <div
-                  className="w-[74px] shrink-0 px-3 py-2.5 flex flex-col justify-center"
-                  style={{ borderRight: '1px solid var(--hairline)' }}
-                >
-                  <div
-                    className="text-[12.5px] font-semibold"
-                    style={isToday ? { color: 'var(--ac)' } : {}}
-                  >
-                    {d.s}
-                  </div>
-                  {isToday && <div className="text-[9px] faint">Aujourd'hui</div>}
-                </div>
-                <div className="flex-1 min-w-0 p-1.5 space-y-1.5">
-                  {daySlots.length === 0 ? (
-                    <div className="px-2.5 py-2.5 text-[12px] faint">Repos</div>
-                  ) : (
-                    daySlots.map((s) => (
-                      <RoutineButton
-                        key={s.key}
-                        routine={s.routine}
-                        done={s.done}
-                        missed={s.missed}
-                        onStart={() => start(s.routine)}
-                      />
-                    ))
-                  )}
-                </div>
-              </div>
-            );
-          })}
-          {noDay.length > 0 && (
-            <div className="hl-t">
-              <div className="px-3 pt-2.5 text-[11px] faint">Sans jour fixe</div>
-              <div className="p-1.5 space-y-1.5">
-                {noDay.map((r) => (
-                  <RoutineButton key={r.id} routine={r} onStart={() => start(r)} />
-                ))}
-              </div>
-            </div>
+      {(finished || after) && (
+        <p className="text-[13.5px] sub mt-1.5">
+          {finished && <span className="acc font-semibold">Séance faite</span>}
+          {finished && after ? ' · ' : ''}
+          {after && (
+            <span>
+              {`Prochaine : ${after.routine.name}, ${WEEKDAYS[after.day].l.toLowerCase()}`}
+            </span>
           )}
+        </p>
+      )}
+
+      {empty && (
+        <button onClick={onOpenProgram} className="btn-ac w-full py-3.5 mt-4">
+          Ajouter des séances
+        </button>
+      )}
+
+      {fixed && todo.length > 1 && (
+        <div className="mt-3 space-y-1.5">
+          {todo.slice(1).map((s) => (
+            <RoutineButton key={s.key} routine={s.routine} onStart={() => start(s.routine)} />
+          ))}
         </div>
       )}
 
       {notes.length > 0 && (
-        <div className="px-1.5 pb-1.5 space-y-1.5">
+        <div className="mt-3 space-y-1.5">
           {notes.map((s) => (
             <div
               key={s.key}
               className="flex items-center rounded-xl"
-              style={{ background: 'color-mix(in srgb, #E5A23D 13%, transparent)' }}
+              style={{ background: 'color-mix(in srgb, #E5A23D 15%, transparent)' }}
             >
               <button
                 onClick={() => start(s.routine)}
@@ -190,20 +255,66 @@ export function TodayPlan({
                   >
                     {`${s.routine.name} de ${WEEKDAYS[s.day].l.toLowerCase()} pas effectué`}
                   </span>
-                  <span className="block text-[10.5px] sub mt-0.5">
+                  <span className="block text-[11px] sub mt-0.5">
                     Touche pour la lancer maintenant
                   </span>
                 </span>
               </button>
               <button
                 onClick={() => dismiss(s.key)}
-                className="p-2.5 faint shrink-0 active-dim"
+                className="p-2.5 sub shrink-0 active-dim"
                 aria-label="Masquer cette note"
               >
                 <XIcon size={15} />
               </button>
             </div>
           ))}
+        </div>
+      )}
+
+      <div className="flex items-center justify-between mt-1.5">
+        {empty ? (
+          <span />
+        ) : (
+          <button
+            onClick={() => setOpen(!open)}
+            className="flex items-center gap-1 py-2.5 pr-3 text-[13px] sub active-dim"
+            aria-expanded={open}
+          >
+            {open ? 'Replier' : fixed ? 'Voir la semaine' : 'Voir les séances'}
+            <ChevronDownIcon
+              size={15}
+              style={{
+                transform: open ? 'rotate(180deg)' : 'none',
+                transition: 'transform .18s ease',
+              }}
+            />
+          </button>
+        )}
+        <button
+          onClick={() => startSession(null, null)}
+          className="flex items-center gap-0.5 py-2.5 pl-3 text-[13px] sub active-dim"
+        >
+          Séance libre
+          <ChevronRightIcon size={14} />
+        </button>
+      </div>
+
+      {open && (
+        <div className="pb-2.5">
+          {fixed ? (
+            <WeekList
+              plan={plan}
+              noDay={program.routines.filter((r) => !(r.days || []).length)}
+              start={start}
+            />
+          ) : (
+            <div className="space-y-1.5">
+              {program.routines.map((r) => (
+                <RoutineButton key={r.id} routine={r} onStart={() => start(r)} />
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>

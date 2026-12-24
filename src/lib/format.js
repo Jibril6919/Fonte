@@ -84,14 +84,13 @@ export const dayLabel = (e) => {
   }
 };
 
-export const todayLabel = () =>
-  capitalize(
-    new Date().toLocaleDateString(locale(), {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    }),
-  );
+/** « jeudi 24 décembre » (sans majuscule) */
+export const todayLabelRaw = () =>
+  new Date().toLocaleDateString(locale(), {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
 
 export const weekLabel = (e) =>
   'Semaine du ' +

@@ -1,5 +1,6 @@
-// Écran sorti de App.jsx par scripts/extract-screen.cjs : même rendu qu'avant.
+// Coaching : mes coachés (liste et fiche), mon coach, conversation.
 // Les props sont les variables de App dont l'écran a besoin (noms d'origine, à renommer petit à petit).
+import { useEffect, useRef, useState } from 'react';
 import { GoalsReport } from '../components/GoalsReport';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { Avatar, ConfirmButton, NumberInput, Toggle } from '../components/ui';
@@ -29,6 +30,15 @@ import { gapOf, scenarioSettings } from '../lib/nutrition';
 import { GapPicker } from '../components/GapPicker';
 import { locale } from '../i18n/index';
 import { AthleteLibrary } from '../components/AthleteLibrary';
+import { AthleteHome, AthleteList } from '../components/AthleteOverview';
+import { lastReview } from '../lib/athleteSummary';
+
+const SUB_TITLES = {
+  workouts: 'Séances',
+  body: 'Corps',
+  adherence: 'Assiduité',
+  reviews: 'Bilans',
+};
 
 export function CoachingSpace({
   sendDietPlan,
@@ -121,7 +131,40 @@ export function CoachingSpace({
   zzSetMeal,
   zzStick,
   zzUp,
+  athleteInfos,
+  seenReviews,
+  markReviewSeen,
 }) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const athleteScroll = useRef(null);
+  useEffect(() => {
+    if (athleteScroll.current) athleteScroll.current.scrollTop = 0;
+  }, [athleteTab, selectedAthlete?.id]);
+
+  // les 8 anciennes pages sont rangées sous 4 onglets : Suivi, Programme, Messages, Réglages
+  const group =
+    athleteTab === 'progs' || athleteTab === 'diet'
+      ? 'progs'
+      : athleteTab === 'settings'
+        ? 'settings'
+        : 'home';
+  const openReviews = () => {
+    const r = lastReview(athleteData);
+    if (r) markReviewSeen(selectedAthlete.id, r.start);
+    if (r) setCoachReviewView(r.month ? 'month' : 'week');
+    setAthleteTab('reviews');
+  };
+  const openChat = () => {
+    zzSetChat({
+      coach: user.id,
+      athlete: selectedAthlete.id,
+      name: selectedAthlete.username,
+      avatar: selectedAthlete.avatar,
+    });
+    loadChatMessages(user.id, selectedAthlete.id);
+    setUnreadAthleteMessages((n) => ({ ...n, [selectedAthlete.id]: 0 }));
+  };
+
   return (
     <div className="pb-32">
       <ScreenHeader
@@ -171,50 +214,13 @@ export function CoachingSpace({
             )}
             {coachingView === 'athletes' ? (
               <>
-                <div className="lbl mb-1.5">Proposer un coaching</div>
-                <div className="flex gap-2 mb-4">
-                  <input
-                    value={athleteSearch}
-                    onChange={(o) => setAthleteSearch(o.target.value)}
-                    onKeyDown={(o) => {
-                      if (o.key === 'Enter') {
-                        searchAthletes();
-                      }
-                    }}
-                    placeholder="Pseudo de l'athlète"
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                    className="tinput flex-1 min-w-0"
-                  />
-                  <button
-                    onClick={searchAthletes}
-                    disabled={coachingBusy}
-                    className="btn-ac px-4 disabled:opacity-50"
-                  >
-                    Chercher
-                  </button>
-                </div>
-                {athleteSearchResults.length > 0 && (
-                  <div className="card mb-4">
-                    {athleteSearchResults.map((o) => (
-                      <div key={o.id} className="flex items-center gap-3 px-4 py-3 hl-b">
-                        <Avatar src={o.avatar} name={o.username} size={34} />
-                        <span className="text-[14px] flex-1 truncate">@{o.username}</span>
-                        {o.known ? (
-                          <span className="text-[11px] faint shrink-0">Déjà lié</span>
-                        ) : (
-                          <button
-                            onClick={() => proposeCoaching(o.id)}
-                            disabled={coachingBusy}
-                            className="btn-ac px-3 py-1.5 text-[12.5px] shrink-0 disabled:opacity-50"
-                          >
-                            Proposer
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
+                <AthleteList
+                  athletes={athletes}
+                  infos={athleteInfos}
+                  unread={unreadAthleteMessages}
+                  seenReviews={seenReviews}
+                  onOpen={openAthlete}
+                />
                 {sentCoachingOffers.length > 0 && (
                   <>
                     <div className="lbl mb-1.5">En attente de réponse</div>
@@ -237,56 +243,62 @@ export function CoachingSpace({
                     </div>
                   </>
                 )}
-                <div className="lbl mb-1.5">Mes coachés</div>
-                {athletes.length === 0 ? (
-                  <p className="text-[13px] faint py-3">
-                    Aucun athlète pour l'instant. Cherche un pseudo ci-dessus pour proposer un
-                    coaching.
-                  </p>
-                ) : (
-                  <div className="space-y-2">
-                    {athletes.map((o) => {
-                      let u = o.manages || {};
-                      let c = [u.reviews && 'bilans', u.body && 'suivi', u.rpe && 'RPE'].filter(
-                        Boolean,
-                      );
-                      return (
-                        <button
-                          key={o.linkId}
-                          onClick={() => openAthlete(o)}
-                          className="card w-full flex items-center gap-3 p-3.5 text-left active-dim"
-                        >
-                          <Avatar src={o.avatar} name={o.username} size={44} />
-                          <div className="min-w-0 flex-1">
-                            <div className="text-[15px] font-semibold truncate">@{o.username}</div>
-                            <div className="text-[11px] sub mt-0.5 truncate">
-                              {(unreadAthleteMessages[o.id] || 0) > 0
-                                ? `${unreadAthleteMessages[o.id]} message${unreadAthleteMessages[o.id] > 1 ? 's' : ''} non lu${unreadAthleteMessages[o.id] > 1 ? 's' : ''}`
-                                : c.length
-                                  ? `Tu g\xE8res : ${c.join(' · ')}`
-                                  : 'Suivi seul — tu ne gères aucun réglage'}
-                            </div>
+                {searchOpen || athletes.length === 0 ? (
+                  <>
+                    <div className="lbl mb-2">Proposer un coaching</div>
+                    <div className="flex gap-2 mb-4">
+                      <input
+                        autoFocus={athletes.length > 0}
+                        value={athleteSearch}
+                        onChange={(o) => setAthleteSearch(o.target.value)}
+                        onKeyDown={(o) => {
+                          if (o.key === 'Enter') {
+                            searchAthletes();
+                          }
+                        }}
+                        placeholder="Pseudo de l'athlète"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        className="tinput flex-1 min-w-0"
+                      />
+                      <button
+                        onClick={searchAthletes}
+                        disabled={coachingBusy}
+                        className="btn-ac px-4 disabled:opacity-50"
+                      >
+                        Chercher
+                      </button>
+                    </div>
+                    {athleteSearchResults.length > 0 && (
+                      <div className="card mb-4">
+                        {athleteSearchResults.map((o) => (
+                          <div key={o.id} className="flex items-center gap-3 px-4 py-3 hl-b">
+                            <Avatar src={o.avatar} name={o.username} size={34} />
+                            <span className="text-[14px] flex-1 truncate">@{o.username}</span>
+                            {o.known ? (
+                              <span className="text-[11px] faint shrink-0">Déjà lié</span>
+                            ) : (
+                              <button
+                                onClick={() => proposeCoaching(o.id)}
+                                disabled={coachingBusy}
+                                className="btn-ac px-3 py-1.5 text-[12.5px] shrink-0 disabled:opacity-50"
+                              >
+                                Proposer
+                              </button>
+                            )}
                           </div>
-                          {(unreadAthleteMessages[o.id] || 0) > 0 && (
-                            <span
-                              className="min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0"
-                              style={{
-                                background: 'var(--ac)',
-                                color: 'var(--onac)',
-                              }}
-                            >
-                              {unreadAthleteMessages[o.id]}
-                            </span>
-                          )}
-                          <ChevronRightIcon size={16} className="faint shrink-0" />
-                        </button>
-                      );
-                    })}
-                  </div>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <button
+                    onClick={() => setSearchOpen(true)}
+                    className="card w-full py-3.5 text-[14px] font-semibold acc active-dim"
+                  >
+                    + Proposer un coaching
+                  </button>
                 )}
-                <p className="text-[10.5px] faint mt-3 leading-relaxed">
-                  Touche un coaché pour voir son suivi complet.
-                </p>
               </>
             ) : (
               <>
@@ -748,7 +760,10 @@ export function CoachingSpace({
             background: 'var(--bg)',
           }}
         >
-          <div className="flex-1 overflow-y-auto app-scroll px-5 pb-10 max-w-md mx-auto w-full safe-top">
+          <div
+            ref={athleteScroll}
+            className="flex-1 overflow-y-auto app-scroll px-5 pb-10 max-w-md mx-auto w-full safe-top"
+          >
             <div
               className="sticky top-0 z-20 pt-4 pb-2"
               style={{
@@ -810,46 +825,23 @@ export function CoachingSpace({
                 let _ = N.type === 'count' ? N.target : null;
                 return (
                   <>
-                    <div className="grid grid-cols-3 gap-1.5 mb-3">
+                    <div className="seg mb-4">
                       {[
-                        ['workouts', 'Séances'],
-                        ['body', 'Corps'],
-                        ['adherence', 'Assiduité'],
-                        ['reviews', 'Bilans'],
-                        ['progs', 'Progr.'],
+                        ['home', 'Suivi'],
+                        ['progs', 'Programme'],
                         ['msg', 'Messages'],
-                        ['diet', 'Diète'],
                         ['settings', 'Réglages'],
                       ].map(([v, k]) => (
                         <button
                           key={v}
-                          onClick={() => {
-                            setAthleteTab(v);
-                            if (v === 'msg') {
-                              loadChatMessages(user.id, selectedAthlete.id);
-                              setUnreadAthleteMessages((P) => ({
-                                ...P,
-                                [selectedAthlete.id]: 0,
-                              }));
-                            }
-                          }}
-                          className="relative py-2 rounded-xl text-[12px] font-medium"
-                          style={
-                            athleteTab === v
-                              ? {
-                                  background: 'var(--ac)',
-                                  color: 'var(--onac)',
-                                }
-                              : {
-                                  background: 'var(--surface2)',
-                                  color: 'var(--sub)',
-                                }
-                          }
+                          onClick={() => (v === 'msg' ? openChat() : setAthleteTab(v))}
+                          className={`relative ${group === v ? 'on' : ''}`}
+                          style={{ paddingLeft: 4, paddingRight: 4 }}
                         >
                           {k}
                           {v === 'msg' && (unreadAthleteMessages[selectedAthlete.id] || 0) > 0 && (
                             <span
-                              className="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full flex items-center justify-center text-[9px] font-bold"
+                              className="absolute -top-1 right-0 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center text-[9.5px] font-bold"
                               style={{
                                 background: 'var(--ac)',
                                 color: 'var(--onac)',
@@ -861,11 +853,57 @@ export function CoachingSpace({
                         </button>
                       ))}
                     </div>
-                    {!(athleteData.workouts || []).length && !(athleteData.body || []).length && (
-                      <p className="text-[11.5px] faint mb-3 leading-relaxed">
-                        Il n'a encore rien publié. Tu peux déjà régler son suivi, lui envoyer un
-                        programme, un plan alimentaire ou un message.
-                      </p>
+                    {group === 'progs' && (
+                      <div className="flex gap-1.5 mb-4">
+                        {[
+                          ['progs', 'Programmes'],
+                          ['diet', 'Alimentation'],
+                        ].map(([v, k]) => (
+                          <button
+                            key={v}
+                            onClick={() => setAthleteTab(v)}
+                            className="px-3.5 py-1.5 rounded-full text-[12.5px] font-medium"
+                            style={
+                              athleteTab === v
+                                ? { background: 'var(--hl-b)', color: 'var(--ac)' }
+                                : { border: '0.5px solid var(--hairline)', color: 'var(--sub)' }
+                            }
+                          >
+                            {k}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {SUB_TITLES[athleteTab] && (
+                      <button
+                        onClick={() => setAthleteTab('home')}
+                        className="flex items-center gap-1.5 mb-3 -ml-1 active-dim"
+                      >
+                        <ChevronLeftIcon size={18} className="acc" />
+                        <span className="text-[17px] font-bold tracking-tight">
+                          {SUB_TITLES[athleteTab]}
+                        </span>
+                      </button>
+                    )}
+                    {athleteTab === 'home' &&
+                      !(athleteData.workouts || []).length &&
+                      !(athleteData.body || []).length && (
+                        <p className="text-[11.5px] faint mb-3 leading-relaxed">
+                          Il n'a encore rien publié. Tu peux déjà régler son suivi, lui envoyer un
+                          programme, un plan alimentaire ou un message.
+                        </p>
+                      )}
+                    {athleteTab === 'home' && (
+                      <AthleteHome
+                        data={athleteData}
+                        seenReview={seenReviews[selectedAthlete.id] || 0}
+                        onReviews={openReviews}
+                        onWorkout={(id) => {
+                          setExpandedAthleteWorkoutId(id);
+                          setAthleteTab('workouts');
+                        }}
+                        onTab={setAthleteTab}
+                      />
                     )}
                     {(athleteTab === 'workouts' || athleteTab === 'body') && (
                       <div className="flex gap-1.5 mb-3 flex-wrap">
@@ -2121,43 +2159,6 @@ export function CoachingSpace({
                         <p className="text-[10.5px] faint mt-3 leading-relaxed">
                           Le programme envoyé apparaîtra chez lui marqué « Coach », sans qu'il ait à
                           copier quoi que ce soit.
-                        </p>
-                      </>
-                    )}
-                    {athleteTab === 'msg' && (
-                      <>
-                        <button
-                          onClick={() => {
-                            zzSetChat({
-                              coach: user.id,
-                              athlete: selectedAthlete.id,
-                              name: selectedAthlete.username,
-                              avatar: selectedAthlete.avatar,
-                            });
-                            loadChatMessages(user.id, selectedAthlete.id);
-                            setUnreadAthleteMessages((zo) => ({
-                              ...zo,
-                              [selectedAthlete.id]: 0,
-                            }));
-                          }}
-                          className="card w-full flex items-center gap-3 p-3.5 text-left active-dim"
-                        >
-                          <Avatar
-                            src={selectedAthlete.avatar}
-                            name={selectedAthlete.username}
-                            size={42}
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="text-[14.5px] font-semibold tracking-tight truncate">
-                              @{selectedAthlete.username}
-                            </div>
-                            <div className="text-[11.5px] sub truncate">Ouvrir la conversation</div>
-                          </div>
-                          <span className="faint text-[18px] shrink-0">›</span>
-                        </button>
-                        <p className="text-[10.5px] faint mt-3 leading-relaxed">
-                          La conversation s'ouvre en plein écran : photos, remontée du fil au
-                          scroll, et messages marqués comme lus automatiquement.
                         </p>
                       </>
                     )}

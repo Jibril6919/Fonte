@@ -865,7 +865,7 @@ export function makeCoaching(get) {
     setSelectedAthlete(o);
     setAthleteData(null);
     setAthleteDataLoading(true);
-    setAthleteTab('workouts');
+    setAthleteTab('home');
     setAthletePeriod('all');
     setExpandedAthleteWorkoutId(null);
     try {
@@ -948,6 +948,39 @@ export function makeCoaching(get) {
       setMyCoach(_);
       setCoachingOffers(w);
       setSentCoachingOffers(N);
+    } catch {}
+  };
+  // Résumé de chaque coaché pour la liste (sans ses photos ni le détail de ses séances)
+  let loadAthleteInfos = async (ids) => {
+    const { connectSupabase, setAthleteInfos } = get();
+    if (!ids.length) {
+      return;
+    }
+    try {
+      let { data, error } = await (
+        await connectSupabase()
+      )
+        .from('coach_data')
+        .select(
+          'athlete_id, adherence:payload->adherence, reviews:payload->reviews, monthReviews:payload->monthReviews, lastName:payload->workouts->0->>name, lastDate:payload->workouts->0->>date',
+        )
+        .in('athlete_id', ids);
+      if (error || !data) {
+        return;
+      }
+      setAthleteInfos(
+        Object.fromEntries(
+          data.map((r) => [
+            r.athlete_id,
+            {
+              adherence: r.adherence,
+              reviews: r.reviews,
+              monthReviews: r.monthReviews,
+              last: r.lastDate ? { name: r.lastName, date: Number(r.lastDate) } : null,
+            },
+          ]),
+        ),
+      );
     } catch {}
   };
   let subscribeCoaching = async (o) => {
@@ -1180,6 +1213,7 @@ export function makeCoaching(get) {
   };
   return {
     loadCoaching,
+    loadAthleteInfos,
     subscribeCoaching,
     unsubscribeCoaching,
     searchAthletes,

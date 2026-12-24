@@ -10,6 +10,15 @@ export const weekdayOf = (t) => (new Date(t).getDay() + 6) % 7;
 export const hasWeekDays = (program) =>
   !!program && (program.routines || []).some((r) => (r.days || []).length > 0);
 
+/** Met une séance sur un jour, ou l'enlève si elle y est déjà (0 = lundi … 6 = dimanche) */
+export const toggleDay = (routine, day) => {
+  const days = routine.days || [];
+  return {
+    ...routine,
+    days: days.includes(day) ? days.filter((d) => d !== day) : [...days, day].sort((a, b) => a - b),
+  };
+};
+
 /**
  * Séances de la semaine en cours pour un programme avec des jours fixes.
  *

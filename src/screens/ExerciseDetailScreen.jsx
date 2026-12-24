@@ -1,7 +1,15 @@
-// Écran sorti de App.jsx par scripts/extract-screen.cjs : même rendu qu'avant.
+// Fiche d'un exercice : courbe, records et historique d'abord, modification derrière un bouton.
 // Les props sont les variables de App dont l'écran a besoin (noms d'origine, à renommer petit à petit).
-import { ChevronLeftIcon, HeartPulseIcon, PlayIcon, TimerIcon, VideoIcon } from 'lucide-react';
-import { formatDayMonth, formatMinSec, formatShortDate } from '../lib/format';
+import { useState } from 'react';
+import {
+  ChevronLeftIcon,
+  HeartPulseIcon,
+  PinIcon,
+  PlayIcon,
+  TimerIcon,
+  VideoIcon,
+} from 'lucide-react';
+import { formatDayMonth, formatMinSec, formatShortDate, formatShortDateRaw } from '../lib/format';
 import { ConfirmButton, Segmented } from '../components/ui';
 import { CARDIO_TYPES } from '../data/catalog';
 import { MusclePicker } from '../components/MusclePicker';
@@ -36,6 +44,7 @@ export function ExerciseDetailScreen({
   setExerciseNoteDraft,
   closeExercise,
   saveExerciseDraft,
+  openExercise,
   zzAddEq,
   zzChart,
   zzClash,
@@ -47,156 +56,137 @@ export function ExerciseDetailScreen({
   zzSel,
   zzSetSel,
 }) {
-  return (
-    <div className="px-5 pt-5 pb-32">
-      <button onClick={closeExercise} className="flex items-center gap-1 text-[13px] sub mb-4">
-        <ChevronLeftIcon size={15} />
-        {' Exercices'}
-      </button>
-      <h1
-        className="data font-bold uppercase tracking-tight leading-[0.9] mb-1 flex items-center gap-2"
-        style={{
-          fontSize: 'clamp(28px, 7.5vw, 38px)',
-        }}
-      >
-        {u && <HeartPulseIcon size={20} className="acc" />}
-        {c && <TimerIcon size={20} className="acc" />}
-        {exerciseView.name}
-      </h1>
-      <p className="text-xs sub mb-5">
-        {o.sessions}
-        {' séance'}
-        {o.sessions > 1 ? 's' : ''}
-        {o.lastDate ? (
-          <span className="faint">
-            {' · dernière fois '}
-            {formatShortDate(o.lastDate)}
-          </span>
-        ) : null}
-      </p>
-      <div className="lbl mb-2">Nom</div>
-      <div className="card p-4 mb-5">
-        <input
-          value={exerciseView.name || ''}
-          onChange={(zq) =>
-            updateExerciseDraft({
-              name: zq.target.value,
-            })
-          }
-          placeholder="Nom de l'exercice"
-          className="tinput w-full"
-        />
-        {zzDup && (
-          <p
-            className="text-[11px] mt-2"
-            style={{
-              color: '#E5484D',
-            }}
-          >
-            {!String(exerciseView.name || '').trim()
-              ? 'Le nom ne peut pas être vide.'
-              : zzIsS(exerciseView) && zzIsS(zzClash(exerciseView))
-                ? 'Un autre exercice porte déjà ce nom avec ce matériel.'
-                : 'Un autre exercice porte déjà ce nom.'}
-          </p>
-        )}
-        <p className="text-[10.5px] faint mt-2 leading-relaxed">
-          Renommer met à jour tes programmes, ta séance en cours et ton historique.
-        </p>
-      </div>
-      <div className="lbl mb-2">Type</div>
-      <div className="card p-4 mb-5">
-        <div className="mb-3">
-          <Segmented
-            options={[
-              {
-                v: 'strength',
-                l: 'Muscu',
-              },
-              {
-                v: 'cardio',
-                l: 'Cardio',
-              },
-              {
-                v: 'timed',
-                l: 'Durée',
-              },
-            ]}
-            value={
-              exerciseView.kind === 'cardio'
-                ? 'cardio'
-                : exerciseView.kind === 'timed'
-                  ? 'timed'
-                  : 'strength'
+  // la fiche s'ouvre sur les stats ; nom, type, matériel, vidéo et note sont derrière « Modifier »
+  const [editing, setEditing] = useState(exerciseDirty);
+  const openEdit = () => {
+    setEditing(true);
+    window.scrollTo(0, 0);
+  };
+  const save = () => {
+    if (saveExerciseDraft()) {
+      setEditing(false);
+      window.scrollTo(0, 0);
+    }
+  };
+
+  if (editing) {
+    return (
+      <div className="px-5 pt-5 pb-32">
+        <button
+          onClick={() => (exerciseDirty ? closeExercise() : setEditing(false))}
+          className="flex items-center gap-1 text-[13px] sub mb-4"
+        >
+          <ChevronLeftIcon size={15} />
+          {' Retour à la fiche'}
+        </button>
+        <h1
+          className="data font-bold uppercase tracking-tight leading-[0.9] mb-5"
+          style={{
+            fontSize: 'clamp(28px, 7.5vw, 38px)',
+          }}
+        >
+          Modifier l'exercice
+        </h1>
+        <div className="lbl mb-2">Nom</div>
+        <div className="card p-4 mb-5">
+          <input
+            value={exerciseView.name || ''}
+            onChange={(zq) =>
+              updateExerciseDraft({
+                name: zq.target.value,
+              })
             }
-            onChange={(p) =>
-              updateExerciseDraft((m) => ({
-                kind: p,
-                cardioType: p === 'cardio' ? m.cardioType || 'tapis' : null,
-                muscle: p === 'cardio' ? m.muscle : m.muscle || 'autre',
-                equip: p === 'strength' ? m.equip || 'autre' : m.equip,
-              }))
-            }
+            placeholder="Nom de l'exercice"
+            className="tinput w-full"
           />
-        </div>
-        {u ? (
-          <div
-            className="pt-3"
-            style={{
-              borderTop: '1px solid var(--hairline)',
-            }}
-          >
-            <div className="lbl mb-1.5">Type de cardio</div>
-            <div className="flex flex-wrap gap-1.5">
-              {CARDIO_TYPES.map((p) => (
-                <button
-                  key={p.id}
-                  onClick={() =>
-                    updateExerciseDraft({
-                      cardioType: p.id,
-                    })
-                  }
-                  className="pill"
-                  style={
-                    exerciseView.cardioType === p.id
-                      ? {
-                          background: 'var(--ac)',
-                          color: 'var(--onac)',
-                        }
-                      : undefined
-                  }
-                >
-                  {p.l}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : c ? (
-          <div>
-            <div className="lbl mb-1.5">Muscle (optionnel)</div>
-            <MusclePicker
-              muscles={muscleOptions}
-              value={exerciseView.muscle}
-              onChange={(p) =>
-                updateExerciseDraft({
-                  muscle: p,
-                })
-              }
-              onAddMuscle={addMuscle}
-            />
-            <p className="text-[11px] faint mt-2">
-              Exercice chronométré, saisi en minutes et secondes.
+          {zzDup && (
+            <p
+              className="text-[11px] mt-2"
+              style={{
+                color: '#E5484D',
+              }}
+            >
+              {!String(exerciseView.name || '').trim()
+                ? 'Le nom ne peut pas être vide.'
+                : zzIsS(exerciseView) && zzIsS(zzClash(exerciseView))
+                  ? 'Un autre exercice porte déjà ce nom avec ce matériel.'
+                  : 'Un autre exercice porte déjà ce nom.'}
             </p>
+          )}
+          <p className="text-[10.5px] faint mt-2 leading-relaxed">
+            Renommer met à jour tes programmes, ta séance en cours et ton historique.
+          </p>
+        </div>
+        <div className="lbl mb-2">Type</div>
+        <div className="card p-4 mb-5">
+          <div className="mb-3">
+            <Segmented
+              options={[
+                {
+                  v: 'strength',
+                  l: 'Muscu',
+                },
+                {
+                  v: 'cardio',
+                  l: 'Cardio',
+                },
+                {
+                  v: 'timed',
+                  l: 'Durée',
+                },
+              ]}
+              value={
+                exerciseView.kind === 'cardio'
+                  ? 'cardio'
+                  : exerciseView.kind === 'timed'
+                    ? 'timed'
+                    : 'strength'
+              }
+              onChange={(p) =>
+                updateExerciseDraft((m) => ({
+                  kind: p,
+                  cardioType: p === 'cardio' ? m.cardioType || 'tapis' : null,
+                  muscle: p === 'cardio' ? m.muscle : m.muscle || 'autre',
+                  equip: p === 'strength' ? m.equip || 'autre' : m.equip,
+                }))
+              }
+            />
           </div>
-        ) : (
-          <>
+          {u ? (
             <div
-              className="pt-3 mb-3"
+              className="pt-3"
               style={{
                 borderTop: '1px solid var(--hairline)',
               }}
             >
-              <div className="lbl mb-1.5">Groupe musculaire</div>
+              <div className="lbl mb-1.5">Type de cardio</div>
+              <div className="flex flex-wrap gap-1.5">
+                {CARDIO_TYPES.map((p) => (
+                  <button
+                    key={p.id}
+                    onClick={() =>
+                      updateExerciseDraft({
+                        cardioType: p.id,
+                      })
+                    }
+                    className="pill"
+                    style={
+                      exerciseView.cardioType === p.id
+                        ? {
+                            background: 'var(--ac)',
+                            color: 'var(--onac)',
+                          }
+                        : undefined
+                    }
+                  >
+                    {p.l}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : c ? (
+            <div>
+              <div className="lbl mb-1.5">Muscle (optionnel)</div>
               <MusclePicker
                 muscles={muscleOptions}
                 value={exerciseView.muscle}
@@ -207,28 +197,272 @@ export function ExerciseDetailScreen({
                 }
                 onAddMuscle={addMuscle}
               />
+              <p className="text-[11px] faint mt-2">
+                Exercice chronométré, saisi en minutes et secondes.
+              </p>
             </div>
-            <div
-              className="pt-3"
+          ) : (
+            <>
+              <div
+                className="pt-3 mb-3"
+                style={{
+                  borderTop: '1px solid var(--hairline)',
+                }}
+              >
+                <div className="lbl mb-1.5">Groupe musculaire</div>
+                <MusclePicker
+                  muscles={muscleOptions}
+                  value={exerciseView.muscle}
+                  onChange={(p) =>
+                    updateExerciseDraft({
+                      muscle: p,
+                    })
+                  }
+                  onAddMuscle={addMuscle}
+                />
+              </div>
+              <div
+                className="pt-3"
+                style={{
+                  borderTop: '1px solid var(--hairline)',
+                }}
+              >
+                <div className="lbl mb-1.5">Équipement</div>
+                <EquipmentPicker
+                  equips={zzEqAll}
+                  value={exerciseView.equip}
+                  onChange={(p) =>
+                    updateExerciseDraft({
+                      equip: p,
+                    })
+                  }
+                  onAdd={zzAddEq}
+                />
+              </div>
+            </>
+          )}
+        </div>
+        <div className="lbl mb-2">Lien vidéo</div>
+        <div className="card p-4 mb-5">
+          <div className="flex items-center gap-2">
+            <VideoIcon size={16} className="faint shrink-0" />
+            <input
+              type="url"
+              inputMode="url"
+              value={exerciseView.video || ''}
+              onChange={(p) =>
+                updateExerciseDraft({
+                  video: p.target.value,
+                })
+              }
+              placeholder="Colle un lien YouTube, Insta…"
+              className="tinput flex-1"
               style={{
-                borderTop: '1px solid var(--hairline)',
+                minWidth: 0,
+              }}
+            />
+          </div>
+          {exerciseView.video && exerciseView.video.trim() && (
+            <a
+              href={
+                exerciseView.video.trim().match(/^https?:\/\//)
+                  ? exerciseView.video.trim()
+                  : 'https://' + exerciseView.video.trim()
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-ac w-full py-2.5 mt-2.5 flex items-center justify-center gap-2 text-[14px]"
+            >
+              <PlayIcon size={14} fill="currentColor" />
+              {' Ouvrir la vidéo'}
+            </a>
+          )}
+          <p className="text-[10.5px] faint mt-2 leading-relaxed">
+            Pour revoir l'exécution ou des conseils. Le lien s'ouvre aussi pendant la séance via le
+            menu ⋯.
+          </p>
+        </div>
+        <div className="lbl mb-2">Note définitive</div>
+        <div className="card p-4 mb-5">
+          <textarea
+            value={exerciseNoteDraft}
+            onChange={(p) => {
+              setExerciseNoteDraft(p.target.value);
+              setExerciseDirty(true);
+            }}
+            rows={2}
+            className="tinput w-full resize-none"
+            placeholder="ex. Coudes serrés, banc incliné 30°…"
+          />
+        </div>
+        <div className="text-center">
+          <ConfirmButton
+            onConfirm={() => {
+              zzFreeze([exerciseDraft.id]);
+              setExercises((p) => p.filter((m) => m.id !== exerciseDraft.id));
+              setLastOpenedExerciseId(null);
+              setExerciseDraft(null);
+              setExerciseDirty(false);
+            }}
+            className="text-[13px] py-2 px-4"
+            label="Retirer de la bibliothèque ?"
+          >
+            <span
+              style={{
+                color: '#E5484D',
               }}
             >
-              <div className="lbl mb-1.5">Équipement</div>
-              <EquipmentPicker
-                equips={zzEqAll}
-                value={exerciseView.equip}
-                onChange={(p) =>
-                  updateExerciseDraft({
-                    equip: p,
-                  })
-                }
-                onAdd={zzAddEq}
-              />
+              Supprimer l'exercice
+            </span>
+          </ConfirmButton>
+          <p className="text-[10.5px] faint mt-1">L'historique de tes séances n'est pas affecté.</p>
+        </div>
+        {exerciseDirty && (
+          <div
+            className="fixed bottom-0 left-0 right-0 z-40 px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3"
+            style={{
+              background: 'linear-gradient(to top, var(--bg) 62%, transparent)',
+            }}
+          >
+            <div className="max-w-md mx-auto">
+              <button
+                onClick={save}
+                disabled={zzDup}
+                className="btn-ac w-full py-3.5 disabled:opacity-45"
+              >
+                Enregistrer les modifications
+              </button>
             </div>
-          </>
+          </div>
+        )}
+        {unsavedChangesOpen && (
+          <div
+            className="fixed inset-0 z-[60] flex items-end justify-center"
+            style={{
+              background: 'var(--overlay)',
+            }}
+            onClick={() => setUnsavedChangesOpen(false)}
+          >
+            <div
+              className="w-full max-w-md rounded-t-3xl p-5 pb-8"
+              style={{
+                background: 'var(--surface)',
+              }}
+              onClick={(p) => p.stopPropagation()}
+            >
+              <div className="text-[16px] font-semibold tracking-tight mb-1">
+                Modifications non enregistrées
+              </div>
+              <p className="text-[13px] sub mb-4 leading-relaxed">
+                Tu as changé cet exercice sans enregistrer. Que veux-tu faire ?
+              </p>
+              <button
+                onClick={() => {
+                  setUnsavedChangesOpen(false);
+                  save();
+                }}
+                className="btn-ac w-full py-3 mb-2"
+              >
+                Enregistrer
+              </button>
+              <button
+                onClick={() => {
+                  setUnsavedChangesOpen(false);
+                  openExercise(exerciseView.id);
+                  setEditing(false);
+                }}
+                className="w-full py-3 rounded-xl text-[14px] font-medium"
+                style={{
+                  background: 'var(--surface2)',
+                  color: '#E5484D',
+                }}
+              >
+                Abandonner les modifications
+              </button>
+              <button
+                onClick={() => setUnsavedChangesOpen(false)}
+                className="w-full py-2.5 text-[13px] sub mt-1"
+              >
+                Continuer l'édition
+              </button>
+            </div>
+          </div>
         )}
       </div>
+    );
+  }
+
+  const muscle = u ? null : muscleOptions.find((m) => m.id === exerciseView.muscle);
+  const equip = u || c ? null : zzEqAll.find((m) => m.id === exerciseView.equip);
+  const cardio = u ? CARDIO_TYPES.find((m) => m.id === exerciseView.cardioType) : null;
+  const tags = [cardio, c ? { l: 'Durée' } : null, muscle, equip].filter(Boolean);
+  const video = (exerciseView.video || '').trim();
+  const note = (exerciseNoteDraft || '').trim();
+
+  return (
+    <div className="px-5 pt-5 pb-32">
+      <button onClick={closeExercise} className="flex items-center gap-1 text-[13px] sub mb-4">
+        <ChevronLeftIcon size={15} />
+        {' Exercices'}
+      </button>
+      <div className="flex items-start justify-between gap-3">
+        <h1
+          className="data font-bold uppercase tracking-tight leading-[0.9] mb-1 flex items-center gap-2 min-w-0"
+          style={{
+            fontSize: 'clamp(28px, 7.5vw, 38px)',
+          }}
+        >
+          {u && <HeartPulseIcon size={20} className="acc shrink-0" />}
+          {c && <TimerIcon size={20} className="acc shrink-0" />}
+          {exerciseView.name}
+        </h1>
+        <button onClick={openEdit} className="pill shrink-0 active-dim">
+          Modifier
+        </button>
+      </div>
+      <p className="text-[12.5px] sub mt-1">
+        {o.sessions}
+        {' séance'}
+        {o.sessions > 1 ? 's' : ''}
+        {o.lastDate ? (
+          <span>
+            {' · dernière fois '}
+            {formatShortDateRaw(o.lastDate)}
+          </span>
+        ) : null}
+      </p>
+      <div className="flex flex-wrap gap-1.5 mt-2.5 mb-5">
+        {tags.map((t) => (
+          <span
+            key={t.l}
+            className="text-[12px] sub rounded-full px-2.5 py-1"
+            style={{ background: 'var(--surface2)' }}
+          >
+            {t.l}
+          </span>
+        ))}
+      </div>
+      {(note || video) && (
+        <div className="card p-4 mb-5 space-y-3">
+          {note && (
+            <p className="text-[13px] flex gap-2 leading-snug">
+              <PinIcon size={14} className="acc shrink-0 mt-0.5" />
+              <span className="whitespace-pre-wrap">{note}</span>
+            </p>
+          )}
+          {video && (
+            <a
+              href={/^https?:\/\//.test(video) ? video : 'https://' + video}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 text-[13px] font-semibold acc"
+            >
+              <PlayIcon size={14} fill="currentColor" />
+              {' Ouvrir la vidéo'}
+            </a>
+          )}
+        </div>
+      )}
       <div className="lbl mb-2">Progression</div>
       <div className="card p-4 mb-5">
         {u ? (
@@ -637,150 +871,10 @@ export function ExerciseDetailScreen({
           </>
         );
       })()}
-      <div className="lbl mb-2">Lien vidéo</div>
-      <div className="card p-4 mb-5">
-        <div className="flex items-center gap-2">
-          <VideoIcon size={16} className="faint shrink-0" />
-          <input
-            type="url"
-            inputMode="url"
-            value={exerciseView.video || ''}
-            onChange={(p) =>
-              updateExerciseDraft({
-                video: p.target.value,
-              })
-            }
-            placeholder="Colle un lien YouTube, Insta…"
-            className="tinput flex-1"
-            style={{
-              minWidth: 0,
-            }}
-          />
-        </div>
-        {exerciseView.video && exerciseView.video.trim() && (
-          <a
-            href={
-              exerciseView.video.trim().match(/^https?:\/\//)
-                ? exerciseView.video.trim()
-                : 'https://' + exerciseView.video.trim()
-            }
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-ac w-full py-2.5 mt-2.5 flex items-center justify-center gap-2 text-[14px]"
-          >
-            <PlayIcon size={14} fill="currentColor" />
-            {' Ouvrir la vidéo'}
-          </a>
-        )}
-        <p className="text-[10.5px] faint mt-2 leading-relaxed">
-          Pour revoir l'exécution ou des conseils. Le lien s'ouvre aussi pendant la séance via le
-          menu ⋯.
-        </p>
-      </div>
-      <div className="lbl mb-2">Note définitive</div>
-      <div className="card p-4 mb-5">
-        <textarea
-          value={exerciseNoteDraft}
-          onChange={(p) => {
-            setExerciseNoteDraft(p.target.value);
-            setExerciseDirty(true);
-          }}
-          rows={2}
-          className="tinput w-full resize-none"
-          placeholder="ex. Coudes serrés, banc incliné 30°…"
-        />
-      </div>
-      <div className="text-center">
-        <ConfirmButton
-          onConfirm={() => {
-            zzFreeze([exerciseDraft.id]);
-            setExercises((p) => p.filter((m) => m.id !== exerciseDraft.id));
-            setLastOpenedExerciseId(null);
-            setExerciseDraft(null);
-            setExerciseDirty(false);
-          }}
-          className="text-[13px] py-2 px-4"
-          label="Retirer de la bibliothèque ?"
-        >
-          <span
-            style={{
-              color: '#E5484D',
-            }}
-          >
-            Supprimer l'exercice
-          </span>
-        </ConfirmButton>
-        <p className="text-[10.5px] faint mt-1">L'historique de tes séances n'est pas affecté.</p>
-      </div>
-      <div
-        className="fixed bottom-0 left-0 right-0 z-40 px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3"
-        style={{
-          background: 'linear-gradient(to top, var(--bg) 62%, transparent)',
-        }}
-      >
-        <div className="max-w-md mx-auto">
-          <button
-            onClick={saveExerciseDraft}
-            disabled={!exerciseDirty || zzDup}
-            className="btn-ac w-full py-3.5 disabled:opacity-45"
-          >
-            {exerciseDirty ? 'Enregistrer les modifications' : 'Aucune modification'}
-          </button>
-        </div>
-      </div>
-      {unsavedChangesOpen && (
-        <div
-          className="fixed inset-0 z-[60] flex items-end justify-center"
-          style={{
-            background: 'var(--overlay)',
-          }}
-          onClick={() => setUnsavedChangesOpen(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-t-3xl p-5 pb-8"
-            style={{
-              background: 'var(--surface)',
-            }}
-            onClick={(p) => p.stopPropagation()}
-          >
-            <div className="text-[16px] font-semibold tracking-tight mb-1">
-              Modifications non enregistrées
-            </div>
-            <p className="text-[13px] sub mb-4 leading-relaxed">
-              Tu as changé cet exercice sans enregistrer. Que veux-tu faire ?
-            </p>
-            <button
-              onClick={() => {
-                setUnsavedChangesOpen(false);
-                saveExerciseDraft();
-              }}
-              className="btn-ac w-full py-3 mb-2"
-            >
-              Enregistrer
-            </button>
-            <button
-              onClick={() => {
-                setUnsavedChangesOpen(false);
-                setLastOpenedExerciseId(null);
-                setExerciseDraft(null);
-                setExerciseDirty(false);
-              }}
-              className="w-full py-3 rounded-xl text-[14px] font-medium"
-              style={{
-                background: 'var(--surface2)',
-                color: '#E5484D',
-              }}
-            >
-              Abandonner les modifications
-            </button>
-            <button
-              onClick={() => setUnsavedChangesOpen(false)}
-              className="w-full py-2.5 text-[13px] sub mt-1"
-            >
-              Continuer l'édition
-            </button>
-          </div>
-        </div>
+      {!note && !video && (
+        <button onClick={openEdit} className="w-full py-3 text-[13px] font-medium acc active-dim">
+          + Ajouter une note ou un lien vidéo
+        </button>
       )}
     </div>
   );

@@ -138,7 +138,6 @@ import {
   formatShortDate,
   formatShortDateRaw,
   formatTime,
-  todayLabel,
   weekLabel,
 } from './lib/format';
 import { compressForUpload, cropSquareImage, resizeImage } from './lib/images';
@@ -264,7 +263,6 @@ export function App() {
   let [programNameDraft, setProgramNameDraft] = useState(null);
   let [zzRtEd, zzSetRtEd] = useState(null);
   let [programsView, setProgramsView] = useState('week');
-  let [newRoutineDay, setNewRoutineDay] = useState(null);
   let [finishSheetOpen, setFinishSheetOpen] = useState(false);
   let [autoClosedSession, setAutoClosedSession] = useState(null);
   let [sessionMinimized, setSessionMinimized] = useState(false);
@@ -608,6 +606,7 @@ export function App() {
   let [authEmail, setAuthEmail] = useState('');
   let [authPassword, setAuthPassword] = useState('');
   let [passwordRecovery, setPasswordRecovery] = useState(false);
+  let [settingsKey, setSettingsKey] = useState(0);
   let [newPassword, setNewPassword] = useState('');
   let [authMode, setAuthMode] = useState('signin');
   let supabaseRef = useRef(null);
@@ -634,6 +633,7 @@ export function App() {
   let [friendActivity, setFriendActivity] = useState([]);
   let friendshipsChannelRef = useRef(null);
   let [athletes, setAthletes] = useState([]);
+  let [athleteInfos, setAthleteInfos] = useState({});
   let [myCoach, setMyCoach] = useState(null);
   let [coachingOffers, setCoachingOffers] = useState([]);
   let [sentCoachingOffers, setSentCoachingOffers] = useState([]);
@@ -758,6 +758,25 @@ export function App() {
       setTab('workout');
     }
   }, [isLoaded, tab, settings.goalsOn]);
+  // liste des coachés ouverte : on charge où en est chacun
+  let athleteIds = athletes.map((a) => a.id).join(',');
+  useEffect(() => {
+    if (space === 'coaching' && tab === 'athletes' && athleteIds && !selectedAthlete) {
+      loadAthleteInfos(athleteIds.split(','));
+    }
+  }, [space, tab, athleteIds, !!selectedAthlete]);
+  // messages non lus de mes coachés : à compter une fois la liste des coachés chargée
+  useEffect(() => {
+    if (user && athleteIds) {
+      loadUnreadCounts();
+    }
+  }, [athleteIds, user?.id]);
+  // lien « mot de passe oublié » : le formulaire du nouveau mot de passe est dans la page Compte
+  useEffect(() => {
+    if (passwordRecovery && onboardingStep == null) {
+      setProfilePage('account');
+    }
+  }, [passwordRecovery]);
   // adresse propre : l'onglet ouvert s'affiche dans la barre d'adresse (/profil, /programmes…)
   useEffect(() => {
     let want = pathForTab(APP_ROOT, tab);
@@ -3067,14 +3086,18 @@ export function App() {
       t: "L'accueil",
       i: "C'est l'onglet Séance. Tout ce qui concerne ta semaine est ici.",
       l: [
+        ['Séance du jour', "En haut : la séance prévue aujourd'hui. Le gros bouton la lance."],
         [
-          'Démarrer une séance libre',
-          'Une séance sans programme : tu ajoutes les exercices au fur et à mesure.',
+          'Voir la semaine',
+          "Déplie ton programme jour par jour. Tu peux lancer n'importe quelle séance.",
         ],
-        ['Programme suivi', 'Ta semaine jour par jour. Le bouton ▶ lance la séance.'],
         [
-          'Suggérée',
-          "La prochaine séance dans l'ordre de ton programme, d'après la dernière que tu as faite.",
+          'Prochaine séance',
+          "Si tes séances n'ont pas de jours : la suivante dans l'ordre de ton programme.",
+        ],
+        [
+          'Séance libre',
+          'Une séance sans programme : tu ajoutes les exercices au fur et à mesure.',
         ],
         [
           'Objectif de la semaine 🔥',
@@ -3127,7 +3150,10 @@ export function App() {
           'Programme et séances',
           'Exemple : le programme « PPL » contient 3 séances : Push (pousser), Pull (tirer), Jambes.',
         ],
-        ['Jours', "Assigne chaque séance à des jours : ta semaine s'affiche sur l'accueil."],
+        [
+          'Semaine',
+          "Touche + sur un jour et coche les séances à faire. Ta semaine s'affiche sur l'accueil.",
+        ],
         [
           'Suivre',
           "Le programme suivi est celui affiché sur l'accueil. Il est surligné dans la liste.",
@@ -3216,9 +3242,8 @@ export function App() {
           'Modules',
           "Active ou coupe ce dont tu n'as pas besoin : suivi du corps, alimentation, bilans…",
         ],
-        ['Unité kg / lb', 'Tes charges et ton poids sont convertis automatiquement.'],
-        ['Entraînement', 'Minuteur de repos, affichage du RPE.'],
-        ['Objectif hebdo', 'Ton nombre de séances visé par semaine.'],
+        ['Entraînement', 'Unité kg / lb, minuteur de repos, RPE et objectif de la semaine.'],
+        ['Exercices, muscles, matériel', 'Ajoute tes muscles et ton matériel à la liste.'],
         ['Apparence', "Thème sombre, noir ou clair, et couleur d'accent."],
       ],
       n: "C'est tout ! Prochaine étape : crée ton programme ou lance une séance libre.",
@@ -3370,7 +3395,7 @@ export function App() {
         fsHide: true,
       }));
     return (
-      <div className="px-5 mt-5">
+      <div className="px-5 pb-4">
         <div className="card p-4">
           <div className="flex items-center justify-between">
             <span className="lbl">Tes premiers pas</span>
@@ -6087,6 +6112,7 @@ export function App() {
   let coachDataMaxWorkouts = 40;
   let {
     loadCoaching,
+    loadAthleteInfos,
     subscribeCoaching,
     unsubscribeCoaching,
     searchAthletes,
@@ -6129,6 +6155,7 @@ export function App() {
     setAthleteData,
     setAthleteDataLoading,
     setAthleteDataUpdatedAt,
+    setAthleteInfos,
     setAthletePeriod,
     setAthletes,
     setAthleteSearchResults,
@@ -6723,6 +6750,11 @@ export function App() {
         [o]: Date.now(),
       },
     }));
+  // dernier bilan ouvert, par coaché (début de la période du bilan)
+  let markReviewSeen = (id, start) =>
+    setSeen((u) =>
+      start > ((u.revs || {})[id] || 0) ? { ...u, revs: { ...(u.revs || {}), [id]: start } } : u,
+    );
   let myPrograms = programs.filter((o) => !o.solo && !o.forAthlete);
   let athletePrograms = programs.filter((o) => !o.solo && o.forAthlete);
   let followedProgram = myPrograms.find((o) => o.id === settings.followedProgramId) || null;
@@ -6853,8 +6885,8 @@ export function App() {
       ) {
         zzNoteSet(exerciseDraft.id, exerciseNoteDraft);
         setExerciseDirty(false);
-        setLastOpenedExerciseId(null);
-        setExerciseDraft(null);
+        setExerciseDraft((d) => d && { ...d, name: cleanName(d.name) });
+        return true;
       } else {
         zzWarn(
           zzIsS(exerciseDraft)
@@ -6863,6 +6895,7 @@ export function App() {
         );
       }
     }
+    return false;
   };
   let closeExercise = () => {
     if (exerciseDirty) {
@@ -6892,6 +6925,7 @@ export function App() {
       })();
     programsScreen = (
       <ExerciseDetailScreen
+        key={exerciseView.id}
         c={c}
         exerciseDirty={exerciseDirty}
         exerciseHistoryLimit={exerciseHistoryLimit}
@@ -6918,6 +6952,7 @@ export function App() {
         setExerciseNoteDraft={setExerciseNoteDraft}
         closeExercise={closeExercise}
         saveExerciseDraft={saveExerciseDraft}
+        openExercise={openExercise}
         zzAddEq={zzAddEq}
         zzChart={zzChart}
         zzClash={zzClash}
@@ -6967,7 +7002,6 @@ export function App() {
   } else if (currentProgram) {
     programsScreen = (
       <ProgramScreen
-        setNewRoutineDay={setNewRoutineDay}
         updateProgram={updateProgram}
         setProgramNav={setProgramNav}
         newRoutineName={newRoutineName}
@@ -6975,7 +7009,6 @@ export function App() {
         programsView={programsView}
         setProgramsView={setProgramsView}
         setCoachingTab={setCoachingTab}
-        newRoutineDay={newRoutineDay}
         athletes={athletes}
         setProgramNameDraft={setProgramNameDraft}
         swipeProps={swipeProps}
@@ -9180,6 +9213,10 @@ export function App() {
   let bodyEntryForPhoto = photoToDelete ? bodyEntryOfPhoto(photoToDelete) : null;
   let settingsScreen = (
     <SettingsScreen
+      key={'reglages' + settingsKey}
+      exercises={exercises}
+      syncStatus={syncStatus}
+      setProfilePage={setProfilePage}
       starterExerciseCount={starterExerciseCount}
       equipments={equipments}
       myPrograms={myPrograms}
@@ -9398,7 +9435,7 @@ export function App() {
         .app-scroll::-webkit-scrollbar { width: 0; height: 0; }
         .safe-top { padding-top: calc(env(safe-area-inset-top, 0px)); }
         .data { font-family: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif; font-weight: 600; }
-        .lbl { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
+        .lbl { font-size: 11px; letter-spacing: .13em; text-transform: uppercase; color: var(--sub); font-weight: 600; }
         .sub { color: var(--sub); }
         .faint { color: var(--faint); }
         .acc { color: var(--ac); }
@@ -9558,6 +9595,9 @@ export function App() {
             coachingTab={coachingTab}
             coachReviewView={coachReviewView}
             athletes={athletes}
+            athleteInfos={athleteInfos}
+            seenReviews={seen.revs || {}}
+            markReviewSeen={markReviewSeen}
             setAthletePeriod={setAthletePeriod}
             setUnreadAthleteMessages={setUnreadAthleteMessages}
             setSpaceSwitcherOpen={setSpaceSwitcherOpen}
@@ -9981,7 +10021,7 @@ export function App() {
                         {u.exercises?.length || 0}
                         {' exo'}
                         {(u.exercises?.length || 0) > 1 ? 's' : ''}
-                        {u.duration ? ` \xB7 ${Math.round(u.duration / 60)} min` : ''}
+                        {u.duration ? ` \xB7 ${Math.round(u.duration / 60000)} min` : ''}
                       </div>
                     </div>
                     <ChevronRightIcon size={15} className="faint shrink-0" />
@@ -10011,7 +10051,7 @@ export function App() {
                 className="flex items-center gap-1 text-[13px] sub"
               >
                 <ChevronLeftIcon size={15} />
-                {' Profil'}
+                {tab === 'settings' ? ' Réglages' : ' Profil'}
               </button>
             </div>
             <h1 className="data text-[34px] leading-none font-bold mt-2 mb-4">COMPTE</h1>
@@ -10750,6 +10790,8 @@ export function App() {
                 <button
                   key={o.id}
                   onClick={() => {
+                    // déjà sur Réglages : on revient à la première page des réglages
+                    if (c && o.id === 'settings') setSettingsKey((n) => n + 1);
                     setTab(o.id);
                     setAddExerciseOpen(false);
                     setExerciseSheet(null);

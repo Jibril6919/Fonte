@@ -41,11 +41,10 @@ export function PushSettings({ user, getSupabase }) {
   const supported = isPushSupported();
   return (
     <>
-      <div className="lbl mb-2">Notifications</div>
       <div className="card mb-7">
         <div className="flex items-center justify-between px-4 py-3.5">
           <div className="pr-3">
-            <div className="text-[14px]">Notifications</div>
+            <div className="text-[14px]">Notifications sur cet appareil</div>
             <div className="text-xs sub mt-0.5">
               Messages, demandes d'ami, propositions de coaching et programmes reçus, même quand
               FONTE est fermée.
