@@ -94,6 +94,7 @@ export function WorkoutScreen({
   zzRet,
   zzSetAlim,
   zzWk,
+  zzRtIds,
 }) {
   return activeSession && !sessionMinimized ? (
     <div className="pb-32">
@@ -665,6 +666,7 @@ export function WorkoutScreen({
                       startSession={startSession}
                       settings={settings}
                       setSettings={setSettings}
+                      knownRoutineIds={zzRtIds}
                     />
                   );
                 }

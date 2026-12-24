@@ -86,13 +86,11 @@ export function CoachingSpace({
   setPrograms,
   setSpace,
   setTab,
-  setToast,
   coachingMessage,
   space,
   unreadAthleteMessages,
   tab,
   setNewAthleteProgramName,
-  toast,
   setAthleteData,
   athleteSearch,
   updateCoachManages,
@@ -491,41 +489,6 @@ export function CoachingSpace({
           </p>
         )}
       </div>
-      {toast && (
-        <button
-          onClick={() => {
-            let zq = toast.act;
-            setToast(null);
-            if (zq) {
-              zq();
-            }
-          }}
-          className="fixed left-1/2 z-[90] w-[92%] max-w-md flex items-center gap-3 px-4 py-3 rounded-2xl text-left"
-          style={{
-            top: 'calc(env(safe-area-inset-top, 0px) + 10px)',
-            transform: 'translateX(-50%)',
-            background: 'var(--raise)',
-            border: '1px solid var(--hairline)',
-            boxShadow: '0 12px 34px rgba(0,0,0,.45)',
-          }}
-        >
-          <span
-            className="shrink-0 rounded-full"
-            style={{
-              width: 8,
-              height: 8,
-              background: 'var(--ac)',
-            }}
-          />
-          <div className="min-w-0 flex-1">
-            <div className="text-[13px] font-semibold tracking-tight truncate">{toast.name}</div>
-            <div className="text-[11.5px] sub truncate">{toast.text}</div>
-          </div>
-          {toast.act ? (
-            <span className="acc text-[11.5px] font-medium shrink-0">Ouvrir</span>
-          ) : null}
-        </button>
-      )}
       {zzChat && (
         <div
           className="fixed inset-0 z-[70] flex flex-col"

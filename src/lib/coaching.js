@@ -1,6 +1,7 @@
 // Logique sortie de App.jsx par scripts/extract-logic.cjs : même comportement qu'avant.
 // makeCoaching(deps) recrée ces fonctions à chaque affichage de App, avec les valeurs du moment.
 import { equipLabelFromId, muscleLabelFromId, norm, remapExercise, uid } from '../data/catalog';
+import { keepRoutineIds, sameProgram } from './coachProgram';
 import { startOfWeek } from './dates';
 import { setSyncAgain, setSyncBusy, syncAgain, syncBusy } from './sync';
 
@@ -289,6 +290,11 @@ export function makeCoaching(get) {
       setDietPlanSending(false);
     }
   };
+  /**
+   * Envoie au coaché un programme que je lui construis, seulement si son contenu a changé depuis
+   * le dernier envoi (la base fait foi : même réponse sur le téléphone et sur le PC).
+   * @returns true si le coaché a la bonne version, false si l'envoi a raté (à retenter)
+   */
   let syncAthleteProgram = async (o) => {
     const { connectSupabase, exercises, user, zzBk } = get();
     if (!!user && !!o?.forAthlete) {
@@ -370,6 +376,7 @@ export function makeCoaching(get) {
         let p = {
           name: o.name,
           routines: (o.routines || []).map((m) => ({
+            id: m.id,
             name: m.name,
             days: m.days || [],
             exercises: (m.exercises || []).map((x) => ({
@@ -389,15 +396,44 @@ export function makeCoaching(get) {
           })),
           exDefs: c,
         };
-        await u.from('coach_assignments').insert({
-          coach_id: user.id,
-          athlete_id: o.forAthlete,
-          action: 'upsert',
-          program: p,
-          program_ref: o.id,
-        });
-      } catch {}
+        let mine = (q) =>
+          q
+            .eq('coach_id', user.id)
+            .eq('athlete_id', o.forAthlete)
+            .eq('action', 'upsert')
+            .eq('program_ref', o.id);
+        let last = await mine(u.from('coach_assignments').select('id, program'))
+          .order('created_at', { ascending: false })
+          .limit(1);
+        if (last.error) {
+          return false;
+        }
+        let keep = last.data?.[0];
+        if (!sameProgram(keep?.program, p)) {
+          let sent = await u
+            .from('coach_assignments')
+            .insert({
+              coach_id: user.id,
+              athlete_id: o.forAthlete,
+              action: 'upsert',
+              program: p,
+              program_ref: o.id,
+            })
+            .select('id')
+            .single();
+          if (sent.error) {
+            return false;
+          }
+          keep = sent.data;
+        }
+        // versions plus anciennes que le coaché n'a pas encore reçues : seule la dernière compte
+        await mine(u.from('coach_assignments').delete()).is('applied_at', null).neq('id', keep.id);
+        return true;
+      } catch {
+        return false;
+      }
     }
+    return false;
   };
   let sendSettingsToAthlete = async (o, u, c) => {
     const { connectSupabase, setAthleteData, setCoachingMessage, setDietPlanSending, user } = get();
@@ -720,13 +756,16 @@ export function makeCoaching(get) {
               fromCoach: m.coach_id,
               coachProgId: m.program_ref,
               coachUpdatedAt: Date.now(),
-              routines: (m.program.routines || []).map((N) => ({
-                id: uid(),
+            };
+            let zzRo = (old) =>
+              keepRoutineIds(old, m.program.routines).map((N) => ({
+                id: N.id,
+                ...(N.coachRoutineId ? { coachRoutineId: N.coachRoutineId } : {}),
                 name: N.name,
                 days: N.days || [],
                 exercises: (N.exercises || []).map((_) => zzR(_)),
-              })),
-            };
+              }));
+            let zzFirst = zzRo([]); // remplit aussi la liste du matériel et des muscles à créer
             if (zzNE.length) {
               setEquipments((P) => [...P, ...zzNE]);
             }
@@ -741,6 +780,7 @@ export function makeCoaching(get) {
                   {
                     id: uid(),
                     ...w,
+                    routines: zzFirst,
                   },
                 ];
               }
@@ -748,6 +788,7 @@ export function makeCoaching(get) {
               v[_] = {
                 ...v[_],
                 ...w,
+                routines: zzRo(v[_].routines),
               };
               return v;
             });

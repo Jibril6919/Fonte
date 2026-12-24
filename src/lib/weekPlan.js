@@ -20,9 +20,11 @@ export const hasWeekDays = (program) =>
  * Une case dont le jour est passé et qui n'est pas remplie = séance ratée.
  * Tout repart à zéro chaque lundi.
  *
+ * @param knownIds  identifiants des séances de tous mes programmes. Une séance faite avec un
+ *   identifiant qui n'existe plus (programme renvoyé par le coach) est reconnue par son nom.
  * @returns {{ week: number, today: number, slots: Array<{routine, day, done: boolean, missed: boolean, key: string}>, missed: Array }}
  */
-export function weekPlan(program, history, now = Date.now()) {
+export function weekPlan(program, history, now = Date.now(), knownIds = null) {
   const week = startOfWeek(now);
   const d0 = new Date(week);
   const weekEnd = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 7).getTime();
@@ -41,7 +43,7 @@ export function weekPlan(program, history, now = Date.now()) {
   const ids = new Set(routines.map((r) => r.id));
   const routineOf = (h) => {
     if (h.routineId && ids.has(h.routineId)) return routines.find((r) => r.id === h.routineId);
-    if (h.routineId) return null; // séance d'un autre programme
+    if (h.routineId && (!knownIds || knownIds.has(h.routineId))) return null; // autre programme
     const n = norm(h.name || '');
     return n ? routines.find((r) => norm(r.name) === n) || null : null;
   };

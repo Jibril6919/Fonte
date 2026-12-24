@@ -53,9 +53,16 @@ function RoutineButton({ routine, done, missed, onStart }) {
   );
 }
 
-export function TodayPlan({ program, history, startSession, settings, setSettings }) {
+export function TodayPlan({
+  program,
+  history,
+  startSession,
+  settings,
+  setSettings,
+  knownRoutineIds,
+}) {
   const [open, setOpen] = useState(false);
-  const plan = weekPlan(program, history);
+  const plan = weekPlan(program, history, Date.now(), knownRoutineIds);
   const today = WEEKDAYS[plan.today];
   const hide = settings.planHide && settings.planHide.w === plan.week ? settings.planHide.k : [];
   const notes = plan.missed.filter((s) => !hide.includes(s.key));

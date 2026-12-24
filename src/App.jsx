@@ -72,6 +72,8 @@ import {
   IconWorkout,
 } from './components/icons';
 import { Avatar, ConfirmButton, NumberInput, Segmented, Toggle } from './components/ui';
+import { Toast } from './components/Toast';
+import { completeSet, hasPerf, prevForInput } from './lib/sets';
 import { APP_URL, SUPABASE_ANON_KEY, SUPABASE_URL } from './config';
 import {
   CARDIO_TYPES,
@@ -811,6 +813,8 @@ export function App() {
         name: zn,
         text: zo.text ? String(zo.text).slice(0, 70) : zo.image_url ? 'Photo' : 'Nouveau message',
         act: () => {
+          setSpace('coaching');
+          setTab(zo.athlete_id === user.id ? 'mycoach' : 'athletes');
           zzSetChat({
             coach: zo.coach_id,
             athlete: zo.athlete_id,
@@ -3741,8 +3745,9 @@ export function App() {
     for (let m of c) {
       for (let x of m) {
         let w = x.exercises.find((N) => u(N));
-        if (w && w.sets.length) {
-          return w.sets;
+        // une séance enregistrée à 0 × 0 (ancien bug) n'est pas une perf : on remonte plus loin
+        if (w && w.sets.some(hasPerf)) {
+          return w.sets.map(prevForInput);
         }
       }
     }
@@ -4429,14 +4434,18 @@ export function App() {
       Object.assign(c.exercises[o], u);
       return c;
     });
-  let zzRg = (o, u) => {
+  let showToast = (t, ms) => {
+    setToast({ act: null, ...t });
+    if (zzToastT.current) {
+      clearTimeout(zzToastT.current);
+    }
+    zzToastT.current = setTimeout(() => setToast(null), ms);
+  };
+  // fourchette validée : toutes les séries au nombre de reps visé (st = la série qu'on coche)
+  let zzRg = (o, u, st) => {
     try {
       let ex = activeSession && activeSession.exercises[o];
       if (!ex || ex.kind !== 'strength') {
-        return;
-      }
-      let st = ex.sets[u];
-      if (!st || st.done) {
         return;
       }
       let tg = ex.target || {};
@@ -4449,7 +4458,7 @@ export function App() {
       let ss = ex.sets.map((q, i) =>
         i === u
           ? {
-              ...q,
+              ...st,
               done: true,
             }
           : q,
@@ -4458,26 +4467,52 @@ export function App() {
         return;
       }
       let rg = lo && hi && lo !== hi;
-      setToast({
-        name: ex.name + (rg ? ' — fourchette validée' : ' — objectif atteint'),
-        text: `Toutes tes s\u00e9ries \u00e0 ${top} reps ou plus : monte la charge la prochaine fois.`,
-        act: null,
-      });
+      showToast(
+        {
+          name: ex.name + (rg ? ' — fourchette validée' : ' — objectif atteint'),
+          text: `Toutes tes s\u00e9ries \u00e0 ${top} reps ou plus : monte la charge la prochaine fois.`,
+        },
+        6000,
+      );
       try {
         if (navigator.vibrate) {
           navigator.vibrate([40, 60, 40]);
         }
       } catch (_) {}
-      if (zzToastT.current) {
-        clearTimeout(zzToastT.current);
-      }
-      zzToastT.current = setTimeout(() => setToast(null), 6000);
     } catch (_) {}
   };
   let toggleSetDone = (o, u) => {
-    zzRg(o, u);
+    let ex = activeSession && activeSession.exercises[o];
+    let st = ex && ex.sets[u];
+    if (!st) {
+      return;
+    }
+    let kind = (libraryExerciseOf(ex) || exerciseInfoByName(ex.name)).kind;
+    kind = kind === 'cardio' || kind === 'timed' ? kind : 'strength';
+    let prev = (prevSetsOf(ex) || [])[u];
+    if (!st.done) {
+      // cocher reprend les valeurs grises des cases vides ; rien à reprendre = rien à enregistrer
+      let full = completeSet(kind, st, prev);
+      if (!full) {
+        showToast(
+          {
+            name: ex.name,
+            text:
+              kind === 'strength'
+                ? 'Note tes reps avant de cocher la série.'
+                : 'Note ton temps avant de cocher.',
+          },
+          3500,
+        );
+        return;
+      }
+      zzRg(o, u, full);
+    }
     return updateActiveSession((c) => {
       let p = c.exercises[o].sets[u];
+      if (!p.done) {
+        Object.assign(p, completeSet(kind, p, prev));
+      }
       p.done = !p.done;
       if (p.done) {
         c.lastSetAt = Date.now();
@@ -5470,20 +5505,24 @@ export function App() {
   }, [exerciseSheet?.index, exerciseSheet?.type, exerciseSheet == null]);
   let sentProgramsRef = useRef({});
   useEffect(() => {
-    if (!user || !athletePrograms.length) {
+    // syncReady : attendre les programmes du cloud, pour ne pas envoyer une vieille version
+    if (!user || !syncReady || !athletePrograms.length) {
       return;
     }
     let o = setTimeout(() => {
-      athletePrograms.forEach((u) => {
+      athletePrograms.forEach(async (u) => {
         let c = JSON.stringify([u.name, u.routines]);
         if (sentProgramsRef.current[u.id] !== c) {
           sentProgramsRef.current[u.id] = c;
-          syncAthleteProgram(u);
+          let ok = await syncAthleteProgram(u);
+          if (!ok && sentProgramsRef.current[u.id] === c) {
+            delete sentProgramsRef.current[u.id];
+          }
         }
       });
     }, 2500);
     return () => clearTimeout(o);
-  }, [programs, user?.id]);
+  }, [programs, user?.id, syncReady]);
   useEffect(() => {
     if (!user) {
       return;
@@ -9321,6 +9360,7 @@ export function App() {
       zzRet={zzRet}
       zzSetAlim={zzSetAlim}
       zzWk={zzWk}
+      zzRtIds={zzRtIds}
     />
   );
   return (
@@ -9549,13 +9589,11 @@ export function App() {
             setPrograms={setPrograms}
             setSpace={setSpace}
             setTab={setTab}
-            setToast={setToast}
             coachingMessage={coachingMessage}
             space={space}
             unreadAthleteMessages={unreadAthleteMessages}
             tab={tab}
             setNewAthleteProgramName={setNewAthleteProgramName}
-            toast={toast}
             setAthleteData={setAthleteData}
             athleteSearch={athleteSearch}
             updateCoachManages={updateCoachManages}
@@ -9589,6 +9627,7 @@ export function App() {
           />
         )}
       </div>
+      <Toast toast={toast} onClose={() => setToast(null)} />
       {exerciseSheetView}
       {profilePage === 'history' && (
         <div
