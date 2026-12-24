@@ -277,7 +277,7 @@ export function FriendsScreen({
                                     {v.exercises?.length || 0}
                                     {' exo'}
                                     {(v.exercises?.length || 0) > 1 ? 's' : ''}
-                                    {v.duration ? ` \xB7 ${Math.round(v.duration / 60)} min` : ''}
+                                    {v.duration ? ` \xB7 ${Math.round(v.duration / 60000)} min` : ''}
                                     <ChevronRightIcon
                                       size={12}
                                       className="inline ml-1"
